@@ -1,0 +1,3 @@
+{"@timestamp":"2026-12-25T12:00:00Z","user":{"name":"alice"},"host":{"name":"linux-01"},"process":{"name":"nmap","command_line":"nmap -sV 10.0.0.1"}}
+{"@timestamp":"2026-12-25T12:01:00Z","user":{"name":"alice"},"host":{"name":"linux-01"},"process":{"name":"ls","command_line":"ls -la"}}
+{"@timestamp":"2026-12-25T12:02:00Z","user":{"name":"alice"},"host":{"name":"linux-01"},"process":{"name":"nc","command_line":"nc -l 4444"}}
