@@ -39,6 +39,15 @@ class CrossDomainBehavioralTests(unittest.TestCase):
   self.assertEqual([],RUNNERS[d["id"]](d,training,safe))
  def test_identity_correlation_does_not_cross_targets_or_failed_actions(self):
   d=yaml.safe_load((ROOT/"behavioral/detectors/identity/service_principal_sequence/detector.yaml").read_text())
-  e=[{"@timestamp":"2026-12-25T10:00:00Z","event":{"id":"x1","outcome":"success","action":"service_principal_credential_added"},"identity":{"target":{"id":"a","type":"service_principal"}}},{"@timestamp":"2026-12-25T10:10:00Z","event":{"id":"x2","outcome":"success","action":"privileged_role_assignment_added"},"identity":{"target":{"id":"b","type":"service_principal"}}}]
+  e=[{"@timestamp":"2026-12-25T10:00:00Z","event":{"id":"x1","outcome":"success","action":"service_principal_credential_added"},"identity":{"target":{"id":"a","type":"service_principal"},"actor":{"id":"actor-a"}}},{"@timestamp":"2026-12-25T10:10:00Z","event":{"id":"x2","outcome":"success","action":"privileged_role_assignment_added"},"identity":{"target":{"id":"b","type":"service_principal"},"actor":{"id":"actor-b"}}}]
   self.assertEqual([],RUNNERS[d["id"]](d,[],e))
+ def test_failed_identity_action_does_not_correlate(self):
+  d=yaml.safe_load((ROOT/"behavioral/detectors/identity/service_principal_sequence/detector.yaml").read_text())
+  e=[{"@timestamp":"2026-12-25T10:00:00Z","event":{"id":"x1","outcome":"failure","action":"service_principal_credential_added"},"identity":{"target":{"id":"a","type":"service_principal"},"actor":{"id":"actor-a"}}},{"@timestamp":"2026-12-25T10:10:00Z","event":{"id":"x2","outcome":"success","action":"privileged_role_assignment_added"},"identity":{"target":{"id":"a","type":"service_principal"},"actor":{"id":"actor-b"}}}]
+  self.assertEqual([],RUNNERS[d["id"]](d,[],e))
+ def test_event_id_is_mandatory(self):
+  d=yaml.safe_load((ROOT/"behavioral/detectors/endpoint/windows/process_lineage/detector.yaml").read_text())
+  e={"@timestamp":"2026-12-25T10:00:00Z","user":{"id":"u"},"host":{"id":"h"},"process":{"parent":{"name":"explorer.exe"},"name":"powershell.exe"}}
+  with self.assertRaisesRegex(ValueError,"event.id is required"):
+   RUNNERS[d["id"]](d,[],[e])
 if __name__=="__main__":unittest.main()
