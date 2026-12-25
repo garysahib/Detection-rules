@@ -563,7 +563,7 @@ detections:
     attack:
       techniques: ["T1562.007"]
     testing:
-      positive: ["aws-public-ingress-positive"]
+      positive: ["aws-public-ingress-positive", "aws-public-ingress-ipv6-positive"]
       negative: ["aws-private-ingress-negative", "aws-public-ingress-failed-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate all permission/range handling, protocol and port context, actual resource reachability, and backend execution."
