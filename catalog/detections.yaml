@@ -68,3 +68,275 @@ detections:
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
+  - id: "1a6a2b71-6f37-4e5a-9a21-8c4f0b8e1001"
+    path: "identity/workforce/authentication/mfa_factor_disabled.yml"
+    domain: identity
+    platform: workforce
+    behavior: mfa_control_change
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An identity provider records that an MFA factor or enforcement was disabled."
+    telemetry:
+      event_families: ["identity-audit"]
+      required_fields: ["event.action"]
+      source_requirements: "Identity provider audit events with reviewed action mapping and actor/target context."
+      normalized_contracts: ["Identity audit adapter contract"]
+    attack:
+      techniques: ["T1556.006"]
+    testing:
+      positive: ["identity-mfa-positive"]
+      negative: ["identity-mfa-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved MFA recovery and identity migrations."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "2b7b3c82-7a48-4f6b-8b32-9d5c1a9f2002"
+    path: "cloud/aws/iam/administrator_policy_attached.yml"
+    domain: cloud
+    platform: aws
+    behavior: iam_privilege_change
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An AWS IAM policy change attaches the AdministratorAccess managed policy."
+    telemetry:
+      event_families: ["cloudtrail-management-event"]
+      required_fields: ["eventSource","eventName","requestParameters.policyArn"]
+      source_requirements: "Complete CloudTrail IAM management-event coverage; preserve native eventSource, eventName, and requestParameters."
+      normalized_contracts: ["AWS CloudTrail native event"]
+    attack:
+      techniques: ["T1098"]
+    testing:
+      positive: ["aws-admin-policy-positive"]
+      negative: ["aws-admin-policy-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved privileged IAM changes; validate principal, target, and change record."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "3c8c4d93-8b59-407c-9c43-ae6d2b0a3003"
+    path: "network/dns/dns/dns_query_to_suspicious_dynamic_dns.yml"
+    domain: network
+    platform: dns
+    behavior: dynamic_dns_lookup
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A host resolves a domain in a reviewed dynamic-DNS namespace list."
+    telemetry:
+      event_families: ["dns-query"]
+      required_fields: ["dns.question.name"]
+      source_requirements: "Complete DNS query telemetry; maintain the namespace list and local allowlists."
+      normalized_contracts: ["ECS DNS fields"]
+    attack:
+      techniques: ["T1071.004"]
+    testing:
+      positive: ["dns-dynamic-positive"]
+      negative: ["dns-dynamic-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Legitimate dynamic-DNS services; tune with intelligence and allowlists."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "4d9d5ea4-9c60-418d-ad54-bf7e3c1b4004"
+    path: "edge/waf/waf/waf_request_blocked_for_exploit_signature.yml"
+    domain: edge
+    platform: waf
+    behavior: waf_exploit_block
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A WAF blocks a request classified as a high-impact exploit attempt."
+    telemetry:
+      event_families: ["waf-audit"]
+      required_fields: ["event.action","waf.rule.category"]
+      source_requirements: "WAF audit telemetry with terminal action and matched rule classification; generic block events are insufficient."
+      normalized_contracts: ["WAF adapter contract"]
+    attack:
+      techniques: ["T1190"]
+    testing:
+      positive: ["waf-exploit-positive"]
+      negative: ["waf-exploit-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Authorized vulnerability scanning and penetration testing."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "5eae6fb5-ad61-429e-be85-c08f4d2c5005"
+    path: "application/service-runtime/web/web_server_spawned_shell.yml"
+    domain: application
+    platform: service-runtime
+    behavior: web_server_shell_spawn
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A web server process launches a command interpreter."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["process.parent.name","process.name"]
+      source_requirements: "Complete process-creation telemetry with reliable parent-child lineage."
+      normalized_contracts: ["ECS"]
+    attack:
+      techniques: ["T1505.003"]
+    testing:
+      positive: ["web-shell-positive"]
+      negative: ["web-shell-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved diagnostics and maintenance scripts spawned by web services."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "6fbf70c6-be72-43af-9f96-d19e5e3d6006"
+    path: "database/postgresql/audit/privileged_role_grant.yml"
+    domain: database
+    platform: postgresql
+    behavior: database_privilege_grant
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A PostgreSQL audit event records a GRANT statement."
+    telemetry:
+      event_families: ["database-audit"]
+      required_fields: ["db.statement"]
+      source_requirements: "PostgreSQL pgAudit or equivalent statement-level audit; preserve SQL statement text."
+      normalized_contracts: ["PostgreSQL audit adapter contract"]
+    attack:
+      techniques: ["T1098"]
+    testing:
+      positive: ["postgres-grant-positive"]
+      negative: ["postgres-grant-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved DBA provisioning and migrations; parse target role and privilege scope."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "7c0a81d7-c83f-44b0-a07c-e3a1f6f47007"
+    path: "containers/kubernetes/kubernetes/privileged_workload_created.yml"
+    domain: containers
+    platform: kubernetes
+    behavior: privileged_workload_creation
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A Kubernetes workload creation requests privileged container execution."
+    telemetry:
+      event_families: ["kubernetes-audit"]
+      required_fields: ["kubernetes.audit.verb","kubernetes.workload.privileged"]
+      source_requirements: "Kubernetes audit events; inspect all containers and initContainers before deriving privileged=true."
+      normalized_contracts: ["Kubernetes audit adapter contract"]
+    attack:
+      techniques: ["T1610"]
+    testing:
+      positive: ["k8s-privileged-positive"]
+      negative: ["k8s-privileged-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved node agents and security sensors in controlled namespaces."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "8d1b92e8-d94f-45c1-b18d-f4b2a7f58008"
+    path: "ai/agents/mcp/sensitive_agent_tool_invocation.yml"
+    domain: ai
+    platform: agents
+    behavior: high_risk_agent_tool_use
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An AI agent invokes a tool classified as high risk by its runtime policy."
+    telemetry:
+      event_families: ["agent-tool-audit"]
+      required_fields: ["ai.agent.tool.risk"]
+      source_requirements: "Agent/MCP runtime audit events with a governed tool-risk taxonomy and agent/task identity."
+      normalized_contracts: ["AI agent tool audit contract"]
+    attack:
+      techniques: []
+    testing:
+      positive: ["ai-high-risk-tool-positive"]
+      negative: ["ai-high-risk-tool-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence for this rule."
+        limitations: "Requires a validated source-to-target field projection."
+    false_positive_guidance: "Approved agent tasks explicitly authorized to use privileged tools."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
