@@ -27,3 +27,8 @@ Backends should ingest the common finding contract rather than independently rei
 ## Promotion requirements
 
 Before a behavioral detector can move beyond experimental: validate source field semantics with sanitized real events; establish baseline maturity and contamination controls; measure false-positive rates over representative periods; test delayed, duplicate, missing, and reordered events; document privacy and retention; and obtain target-backend execution evidence. Synthetic replay is necessary but insufficient.
+
+
+## Cross-domain starter pack
+
+The [cross-domain behavioral starter pack](../detection-packs/cross-domain-behavioral-starter-pack.md) provides experimental Windows process-lineage, identity sequence, cloud API burst, and AI-agent tool behavior examples. It uses a separate generic finding schema; all examples are synthetic and require adopter validation.
