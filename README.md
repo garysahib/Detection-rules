@@ -2,7 +2,7 @@
 
 A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
 
-[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
 ## Core model
 
