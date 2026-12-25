@@ -1,0 +1,36 @@
+catalog_version: "1.0"
+detections:
+  - id: "3b85e3d1-1d70-4b7c-a20d-9b5aab8f1f31"
+    path: "endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml"
+    domain: endpoint
+    platform: windows
+    behavior: process_creation
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "PowerShell is launched with encoded-command arguments."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["process.name", "process.command_line"]
+      source_requirements: "Complete process-creation telemetry; alert-summary events alone are insufficient."
+      normalized_contracts: ["ECS"]
+    attack:
+      techniques: ["T1059.001"]
+    testing:
+      positive: ["synthetic-process-creation"]
+      negative: ["benign-encoded-administration"]
+      evidence_level: synthetic
+      gaps: "Validate field semantics and coverage against sanitized production events for each source adapter."
+    backends:
+      elastic:
+        status: partial
+        evidence: "Reference Elastic projection exists; validate in target Elastic version and data view."
+        limitations: "Requires ECS process.name and process.command_line semantics."
+      splunk:
+        status: partial
+        evidence: "Reference CIM Processes SPL exists; validate CIM population and search behavior in target Splunk."
+        limitations: "Requires CIM Processes mapping and data-model availability."
+    false_positive_guidance: "Review administrative scripts and software deployment tooling that legitimately use encoded PowerShell."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
