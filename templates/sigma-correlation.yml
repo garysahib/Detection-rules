@@ -1,0 +1,13 @@
+title: Example - Multi-Stage Suspicious Activity
+id: 2a4c6e80-1357-4b9d-8f02-468ace024681
+status: experimental
+description: Template for multi-event correlation; verify backend support and grouping semantics.
+correlation:
+  type: temporal
+  rules:
+    - first-stage-rule-id
+    - second-stage-rule-id
+  group-by:
+    - user.name
+  timespan: 10m
+level: high
