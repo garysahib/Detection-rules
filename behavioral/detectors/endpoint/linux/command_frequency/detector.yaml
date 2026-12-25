@@ -1,0 +1,46 @@
+id: linux-command-frequency-anomaly
+type: behavioral
+name: Linux command frequency and novelty
+version: 1.0
+status: experimental
+description: Detects new executable names, unusually frequent executable use, and explicit watchlist matches against a user-and-host training baseline.
+input:
+  event_type: process_execution
+  required_fields:
+    - "@timestamp"
+    - user.name
+    - host.name
+    - process.name
+algorithm:
+  baseline:
+    minimum_observations: 30
+    scope:
+      - user.name
+      - host.name
+    training_only: true
+  evaluation:
+    minimum_spike_count: 30
+    spike_multiplier: 10
+    minimum_baseline_share: 0.001
+    aggregate_by:
+      - user.name
+      - host.name
+      - process.executable_name
+signals:
+  - new_command
+  - frequency_spike
+  - watchlist_match
+watchlist:
+  executable_names:
+    - nc
+    - ncat
+    - socat
+    - chattr
+output:
+  include_raw_command_line: false
+  include_executable_name: true
+  include_aggregate_counts: true
+privacy:
+  argument_capture: prohibited
+  secret_redaction: required_at_adapter
+  raw_event_retention: governed_by_source
