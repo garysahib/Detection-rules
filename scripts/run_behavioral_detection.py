@@ -11,6 +11,7 @@ import sys
 from typing import Any
 
 import yaml
+import jsonschema
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
@@ -137,7 +138,12 @@ def main() -> int:
         if not detector_path.is_relative_to(ROOT):
             raise ValueError("detector path escapes repository")
         detector = yaml.safe_load(detector_path.read_text(encoding="utf-8"))
+        detector_schema = json.loads((ROOT / "behavioral/schemas/detector.schema.json").read_text(encoding="utf-8"))
+        finding_schema = json.loads((ROOT / "behavioral/schemas/finding.schema.json").read_text(encoding="utf-8"))
+        jsonschema.validate(detector, detector_schema)
         findings = run_detector(detector, load_jsonl(args.training), load_jsonl(args.evaluation))
+        for finding in findings:
+            jsonschema.validate(finding, finding_schema)
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(findings, indent=2) + "\n", encoding="utf-8")
         print(f"Behavioral replay: {len(findings)} finding(s).")
