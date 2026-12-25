@@ -1,0 +1,237 @@
+{
+  "record_type": "telemetry_delivery_evidence",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "graph_id": "2b39449980490222134c213000d47bd45f0101a4a0f71315dee8988966d145ff",
+  "telemetry_profile_digest": "9d836fd335f37973cd6e28ab08350dad1732fec2aea33b94a7a9abe1e5674234",
+  "evidence_id": "synthetic-delivery-01",
+  "receipts": [
+    {
+      "receipt_id": "receipt-cloud_compute-collection_health-a",
+      "expectation_id": "expect-a17a9678f3840cf33c615efc4165e64a53d2e300791862b03d973fb2ea529e4d",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute",
+        "native_id": "synthetic-node-01"
+      },
+      "source_id": "health-monitor",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:55:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 2,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "collector.status": 2
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    },
+    {
+      "receipt_id": "receipt-cloud_compute-cloud_control_activity-a",
+      "expectation_id": "expect-5bd7f89ab556bf33a304352dff41a88b7c4df911d086cf7ffd77d2b8e1ceb565",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute",
+        "native_id": "synthetic-node-01"
+      },
+      "source_id": "cloud-audit",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 2,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "actor.uid": 2,
+        "action": 2,
+        "outcome": 2
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    },
+    {
+      "receipt_id": "receipt-cloud_compute-process_activity-endpoint-sensor",
+      "expectation_id": "expect-56e1f2c49b22d607d6dea1280bdf3ebeb93449ccb0e73966f1d6b73832be15c8",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute",
+        "native_id": "synthetic-node-01"
+      },
+      "source_id": "endpoint-sensor",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 1,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "process.uid": 2,
+        "activity": 1
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    },
+    {
+      "receipt_id": "receipt-service-collection_health-a",
+      "expectation_id": "expect-d820e56315f184d732b00a800f15e3b1d2e4f35ef86124f35f5edef1b0ec22ef",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "source_id": "health-monitor",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:55:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 0,
+      "valid_count": 0,
+      "field_counts": {
+        "time": 0,
+        "asset.uid": 0,
+        "collector.status": 0
+      },
+      "last_event_at": null
+    },
+    {
+      "receipt_id": "receipt-service-application_audit-a",
+      "expectation_id": "expect-6341032a2e791b462f6504a27c8fffb3d9aa727fdaa4b7f1f1961ee15046e0d9",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "source_id": "app-audit",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 0,
+      "valid_count": 0,
+      "field_counts": {
+        "time": 0,
+        "asset.uid": 0,
+        "actor.uid": 0,
+        "action": 0,
+        "outcome": 0
+      },
+      "last_event_at": null
+    },
+    {
+      "receipt_id": "receipt-service-network_activity-a",
+      "expectation_id": "expect-daa5c1109addc90652812e868f5f1f5fc638217aa27517f3e86f5dd0b7974463",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "source_id": "network-monitor",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "partial",
+      "event_count": 2,
+      "valid_count": 2,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "source.uid": 2,
+        "destination.uid": 2,
+        "outcome": 2
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    },
+    {
+      "receipt_id": "receipt-application-collection_health-a",
+      "expectation_id": "expect-5d6f75c33ecabd4296d6c5590f3e748370c67c47674bb15e7fbfeaf52716ece2",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "source_id": "health-monitor",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:50:30Z",
+      "window_end": "2026-12-25T11:55:30Z",
+      "observed_at": "2026-12-25T11:55:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 2,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "collector.status": 2
+      },
+      "last_event_at": "2026-12-25T11:55:25Z"
+    },
+    {
+      "receipt_id": "receipt-workload-workload_audit-a",
+      "expectation_id": "expect-aeb6fdfe2f6415e58d8aa4821f65a71586025035870865e38df9e45430b46f0f",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload",
+        "native_id": "synthetic-deployment-uid-01"
+      },
+      "source_id": "kube-audit",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 2,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "actor.uid": 2,
+        "action": 2,
+        "outcome": 2
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    },
+    {
+      "receipt_id": "receipt-ai_agent-ai_tool_activity-a",
+      "expectation_id": "expect-d2b51393dc2f658ed174c832cdca7fec077e376ef3ec896eb74cf7c7948849d2",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_agent",
+        "native_id": "synthetic-agent-01"
+      },
+      "source_id": "ai-audit",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T11:00:30Z",
+      "window_end": "2026-12-25T12:00:30Z",
+      "observed_at": "2026-12-25T12:00:30Z",
+      "capture_status": "complete",
+      "event_count": 2,
+      "valid_count": 1,
+      "field_counts": {
+        "time": 2,
+        "asset.uid": 2,
+        "actor.uid": 2,
+        "tool.uid": 2,
+        "outcome": 1
+      },
+      "last_event_at": "2026-12-25T12:00:25Z"
+    }
+  ]
+}

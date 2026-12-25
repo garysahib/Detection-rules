@@ -1,0 +1,68 @@
+{
+  "record_type": "telemetry_monitor_policy",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "policy_id": "synthetic-monitor-v1",
+  "max_monitor_age_seconds": 60,
+  "monitors": [
+    {
+      "monitor_id": "synthetic-independent-observer",
+      "source_ids": [
+        "admin-audit",
+        "ai-audit",
+        "app-audit",
+        "cloud-audit",
+        "data-audit",
+        "endpoint-sensor",
+        "health-monitor",
+        "identity-audit",
+        "kube-audit",
+        "network-monitor",
+        "registry-audit",
+        "runtime-sensor"
+      ],
+      "slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ]
+    }
+  ]
+}
