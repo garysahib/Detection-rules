@@ -1,6 +1,6 @@
 # Wardlattice: autonomous defense vision and roadmap
 
-**Status: design direction, not an implementation or production readiness claim.**
+**Status: detection foundation and experimental simulation-only defense contracts; later stages are design direction, not production readiness claims.**
 
 Wardlattice aims to be an open autonomous defense platform capable of continuous, evidence-driven improvement, detection, and proportionate remediation across diverse enterprise environments. It is not intended to replace an organization's SIEM, EDR, identity provider, network controls, or change-management systems; it should integrate with them through explicit, independently governed contracts.
 
@@ -25,7 +25,7 @@ Wardlattice aims to be an open autonomous defense platform capable of continuous
 - **Accountability and recovery.** Record evidence, risk rationale, policy decisions, approval, execution status, outcome verification, and rollback in independently controlled audit storage. The executor must not be able to erase the evidence or falsely claim successful recovery.
 - **Evidence over marketing.** Clearly distinguish a schema check, deterministic fixture replay, target-platform runtime conformance, isolated operational pilot, and production authorization. None automatically proves the next.
 
-## Response governance model (proposed)
+## Response governance model (target architecture)
 
 | Policy outcome | Meaning | Illustrative behavior |
 |---|---|---|
@@ -42,8 +42,8 @@ Actual policies and risk thresholds are adopted and validated by each organizati
 | Stage | Intended deliverable | Evidence required to progress |
 |---|---|---|
 | Foundation (present) | Governed catalog, Sigma rules, source/normalization contracts, backend conformance and offline behavioral detection | Repository validation and synthetic replay; target-SIEM evidence remains adopter-owned. |
-| 1. Governed defense contracts (next) | Versioned findings, risk assessments, action proposals, policy decisions, approval records and execution/verification records; reference policy evaluator and simulation-only executor | Tests for invalid requests, missing evidence, policy denials, missing/expired approvals, changed scope and simulation-only behavior. |
-| 2. Context and risk | Asset and identity context, evidence correlation, explainable risk assessment and action-impact evaluation | Deterministic test cases, missing/stale context tests, risk calibration and reproducible decision traces. |
+| 1. Governed defense contracts (experimental reference) | Versioned findings, risk assessments, action proposals, policy decisions, approval records and execution/verification records; reference policy evaluator and simulation-only executor | Tests for invalid requests, missing evidence, policy denials, missing/expired approvals, changed scope and simulation-only behavior. |
+| 2. Context and risk (next) | Asset and identity context, evidence correlation, explainable risk assessment and action-impact evaluation | Deterministic test cases, missing/stale context tests, risk calibration and reproducible decision traces. |
 | 3. Controlled response | Constrained response adapter contract, scoped credentials, idempotency, independent authorization, durable audit, verification and rollback | Isolated-lab end-to-end testing and negative-path tests before any adopter-authorized operational pilot. |
 | 4. Governed continuous learning | Versioned baselines, drift detection, data-quality and poisoning safeguards, candidate evaluation, reviewed promotion and rollback | Regression and adversarial-data tests, provenance, measured false positives/negatives and reviewed promotion evidence. |
 | 5. Operational autonomy | Adopter-specific risk policies, approval workflow, limited pilots and health monitoring | Verified runtime outcomes, bounded impact, rollback rehearsals, operational owner sign-off and held-out evaluation. |
@@ -55,5 +55,6 @@ Stage order denotes planned work, not an entitlement to automatic deployment. Re
 - [Detection catalog](../../catalog/README.md) and [detection quality standard](../detection-quality-standard.md).
 - [Interoperability architecture](interoperability.md), [telemetry contracts](telemetry-contracts.md), and [adopter-owned SIEM conformance](adopter-siem-conformance.md).
 - [Behavioral detection architecture](behavioral-detections.md) and [cross-domain behavioral starter pack](../detection-packs/cross-domain-behavioral-starter-pack.md).
+- [Governed defense simulation](../../defense/README.md): deterministic offline policy decisions, synthetic context and approvals, risk scoring, denial/approval tests, and proposed verification criteria. No live authorization or execution, signature verification, durable audit, or production risk calibration is implemented.
 
 The existing offline behavioral engines use separate training and evaluation data; they do not autonomously learn from production feedback or perform remediation. Existing source adapters and backend examples do not establish production runtime compatibility. New defense functionality should be designed in separate, reviewable changes.

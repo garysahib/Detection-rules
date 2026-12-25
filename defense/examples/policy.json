@@ -1,0 +1,54 @@
+{
+  "contract_version": "1.0",
+  "record_type": "policy",
+  "policy_id": "synthetic-reference",
+  "policy_version": "1",
+  "mode": "simulation",
+  "enabled": true,
+  "allowed_tenants": [
+    "lab-tenant"
+  ],
+  "requesters": [
+    "detector-reference"
+  ],
+  "approvers": [
+    "lab-security-reviewer"
+  ],
+  "allowed_actions": [
+    {
+      "kind": "recommend_investigation",
+      "target_types": [
+        "endpoint",
+        "identity_session"
+      ],
+      "allow_auto_simulation": false
+    },
+    {
+      "kind": "tag_for_review",
+      "target_types": [
+        "endpoint",
+        "identity_session"
+      ],
+      "allow_auto_simulation": true
+    },
+    {
+      "kind": "isolate_endpoint",
+      "target_types": [
+        "endpoint"
+      ],
+      "allow_auto_simulation": false
+    },
+    {
+      "kind": "revoke_session",
+      "target_types": [
+        "identity_session"
+      ],
+      "allow_auto_simulation": false
+    }
+  ],
+  "prohibited_actions": [],
+  "min_confidence": 60,
+  "max_context_age_seconds": 300,
+  "max_proposal_ttl_seconds": 600,
+  "max_approval_ttl_seconds": 300
+}
