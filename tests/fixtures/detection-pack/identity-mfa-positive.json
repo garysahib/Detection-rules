@@ -1,0 +1,5 @@
+{
+  "event": {
+    "action": "mfa_factor_disabled"
+  }
+}
