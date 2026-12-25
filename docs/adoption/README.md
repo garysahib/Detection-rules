@@ -1,6 +1,6 @@
 # Adopt Wardlattice
 
-Wardlattice currently provides a reusable detection-engineering foundation for the [open autonomous defense platform](../architecture/autonomous-defense-roadmap.md). An optional [experimental defense simulation](../../defense/README.md) demonstrates risk-governed policy decisions without live action. You can adopt only the layers you need: detection content, source contracts, normalized schemas, backend projections, or the test framework. You do not need to use Falcon, OCSF exclusively, Elastic, or Splunk.
+Wardlattice currently provides a reusable detection-engineering foundation for the [open autonomous defense platform](../architecture/autonomous-defense-roadmap.md). An optional [experimental defense simulation](../../defense/README.md) demonstrates risk-governed policy decisions without live action. [Enterprise context and exposure triage](../../defense/enterprise-risk.md) demonstrates proactive zero-day/n-day prioritization from pre-normalized, independently controlled snapshots without requiring a particular scanner or SIEM. You can adopt only the layers you need: detection content, source contracts, normalized schemas, backend projections, or the test framework. You do not need to use Falcon, OCSF exclusively, Elastic, or Splunk.
 
 ## Start here
 
@@ -21,6 +21,7 @@ Wardlattice currently provides a reusable detection-engineering foundation for t
 | Normalization | Preferred OCSF contracts and version guidance | Local parser/runtime and operational SLOs |
 | SIEM backend | Conversion checks, projections, evidence format | SIEM tenant, data model, query execution |
 | Defense simulation | Versioned decision contracts, synthetic policy/context/approval fixtures and offline evaluator | Independently authenticated inputs, production enforcement, audit, approval and outcome verification; not implemented here |
+| Enterprise exposure context | Scoped inventory/exposure/signal contracts, offline CVE/advisory/zero-day triage and enrichment | Authentic inventory component matching, advisory/KEV/EPSS/CVSS sources, independent contextual approvals, patch validation and mitigation verification |
 | Runtime validation | Case IDs, expected outcomes, evidence validator | Adapter, test environment, execution provenance |
 
 ## Minimum adoption checklist

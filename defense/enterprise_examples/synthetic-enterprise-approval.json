@@ -1,0 +1,12 @@
+{
+  "contract_version": "1.0",
+  "record_type": "approval",
+  "approval_id": "synthetic-enterprise-approval-01",
+  "approver_id": "lab-security-reviewer",
+  "decision": "approve",
+  "decided_at": "2026-12-25T12:00:20Z",
+  "expires_at": "2026-12-25T12:04:00Z",
+  "proposal_digest": "922948dc0b06f54f233fd82c5c0458e71eb76f77e6881fb631c230a2b949f2ac",
+  "context_digest": "7bdf1da013f355b47ad816025013c827e7f8a4cd6e6928f68b150c7d69d12d20",
+  "policy_digest": "2ee9d09252ef8de64e85387556ee0aed07c2605abeb48511a82fba4a56aebb4f"
+}

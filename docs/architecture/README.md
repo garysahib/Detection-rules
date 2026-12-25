@@ -1,6 +1,6 @@
 # Wardlattice architecture
 
-The current architecture supports the detection-engineering foundation and an experimental [simulation-only defense decision reference](../../defense/README.md). See the [autonomous defense vision and roadmap](autonomous-defense-roadmap.md) for planned production response and governed learning layers, which are not yet implemented.
+The current architecture supports the detection-engineering foundation an experimental [simulation-only defense decision reference](../../defense/README.md), and [enterprise context / exposure triage](../../defense/enterprise-risk.md). See the [autonomous defense vision and roadmap](autonomous-defense-roadmap.md) for planned production response and governed learning layers, which are not yet implemented.
 
 Organize portable detections by **technology domain → platform/product → detection category**. This repository taxonomy is not a replacement for Sigma `logsource` taxonomy.
 
