@@ -2,7 +2,7 @@
 
 A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
 
-[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Contributing](CONTRIBUTING.md)
+[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
 ## Core model
 
@@ -21,4 +21,8 @@ Every detection is expected to document its hypothesis, telemetry prerequisites,
 
 The initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility projection → Elastic Security 9.5. AWS CloudTrail management API activity provides a second source example, and Splunk CIM provides a second backend reference. These examples are not platform dependencies and do not imply production validation.
 
-See [interoperability architecture](docs/architecture/interoperability.md), [source adapter guidance](sources/README.md), and [the contribution guide](CONTRIBUTING.md).
+## License
+
+Original project contributions are licensed under the [Apache License 2.0](LICENSE). Third-party rules, datasets, schemas, trademarks, and other imported materials may be subject to separate terms; their provenance and applicable license must be reviewed and retained. Do not assume this repository's license overrides upstream terms.
+
+See [interoperability architecture](docs/architecture/interoperability.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
