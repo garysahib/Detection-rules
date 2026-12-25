@@ -1,21 +1,28 @@
 # Wardlattice: autonomous defense vision and roadmap
 
-**Status: detection foundation, experimental simulation-only defense contracts, contextual exposure risk, offline intelligence correlation and an executable synthetic response lab; later stages are design direction, not production readiness claims.**
+**Status: detection foundation, experimental simulation-only defense contracts, contextual exposure risk, offline intelligence correlation, an executable synthetic response lab and an offline asset discovery graph; later stages are design direction, not production readiness claims.**
 
 Wardlattice aims to be an open autonomous defense platform capable of continuous, evidence-driven improvement, detection, and proportionate remediation across diverse enterprise environments. It is not intended to replace an organization's SIEM, EDR, identity provider, network controls, or change-management systems; it should integrate with them through explicit, independently governed contracts.
 
+## Foundational problem: know what we defend
+
+Enterprises continuously create applications, services, cloud infrastructure, identities, workloads and AI systems. Inventory and telemetry coverage often lag deployment. Wardlattice's target architecture first reconciles independently obtained inventory, then establishes the security signals each asset needs and checks whether those signals actually arrive with usable semantics. A blind spot is a finding for review, not evidence of safety. The existing detection, vulnerability, risk, learning and response layers become downstream consumers of verified context; do not authorize changes from a discovery claim alone.
+
 ## Target defense loop
 
-1. **Observe:** ingest events through source adapters, normalize where appropriate, and preserve provenance, collection coverage, and evidence references.
-2. **Learn:** build scoped behavioral baselines from approved, representative inputs; evaluate candidate changes against separate datasets.
-3. **Detect:** combine portable Sigma detections, behavioral analytics, and backend-native signals; retain the rationale, uncertainty, and evidence.
-4. **Assess:** determine threat risk and the separate operational risk of proposed actions, considering asset criticality, identity privilege, confidence, scope, blast radius, reversibility, and missing context.
-5. **Respond:** recommend or execute only approved actions through a separately controlled authorization and execution boundary. Require human approval for high-risk actions. Deny prohibited or unverifiable actions.
-6. **Verify:** independently check the intended state change and collateral impact; record the result, escalate failures, and use an explicitly authorized rollback if appropriate.
-7. **Improve:** use reviewed outcomes to propose changes to detections, baselines, and response policies. Never automatically promote untrusted feedback to security policy.
+1. **Discover:** reconcile inventory across cloud, Kubernetes, DNS/network, deployment, identity and AI sources; preserve uncertainty and history.
+2. **Assure telemetry:** define expected signals per asset, independently verify delivery/quality/freshness and map gaps to detection prerequisites.
+3. **Observe:** ingest events through source adapters, normalize where appropriate, and preserve provenance, collection coverage, and evidence references.
+4. **Learn:** build scoped behavioral baselines from approved, representative inputs; evaluate candidate changes against separate datasets.
+5. **Detect:** combine portable Sigma detections, behavioral analytics, and backend-native signals; retain the rationale, uncertainty, and evidence.
+6. **Assess:** determine threat risk and the separate operational risk of proposed actions, considering asset criticality, identity privilege, confidence, scope, blast radius, reversibility, and missing context.
+7. **Respond:** recommend or execute only approved actions through a separately controlled authorization and execution boundary. Require human approval for high-risk actions. Deny prohibited or unverifiable actions.
+8. **Verify:** independently check the intended state change and collateral impact; record the result, escalate failures, and use an explicitly authorized rollback if appropriate.
+9. **Improve:** use reviewed outcomes to propose changes to detections, baselines, and response policies. Never automatically promote untrusted feedback to security policy.
 
 ## Architecture principles
 
+- **Visibility before autonomy.** Inventory is never assumed complete; source claims, stale records, missing slices and conflicting attributes remain distinguishable. Verify telemetry independently before relying on detection or corrective action.
 - **Interoperability by design.** Sigma and OCSF are preferred, not mandatory for every source or backend. Adapters keep producer, normalized event, and enforcement-platform contracts independent.
 - **Independent enforcement.** An AI or detection component may propose an action but cannot grant itself permissions, approve its own proposal, alter its policy boundary, or disable auditing. A deterministic policy decision point must evaluate each request, with a separate least-privilege executor enforcing that decision.
 - **Risk-proportionate autonomy.** Threat severity is not permission to act. A severe threat may justify an immediate investigation but not an unapproved high-impact action. An explicit policy must classify both the proposed action and its target; unknown or stale context must fail closed for state-changing actions.
@@ -49,12 +56,19 @@ Actual policies and risk thresholds are adopted and validated by each organizati
 | 4. Governed continuous learning (offline candidate evaluation) | Versioned baselines, drift detection, data-quality and poisoning safeguards, candidate evaluation, reviewed promotion and rollback | Regression and adversarial-data tests, provenance, measured false positives/negatives and reviewed promotion evidence. |
 | 4b. Governed learning feedback (experimental local registry) | Exact independently reviewed baseline promotion and rollback, chronological holdout consumption, verified synthetic outcome review without automatic training | Local transaction and negative-path tests; authenticated reviewer, independent evidence, continuous collection and production rollout remain future work. |
 | 4a. Optional language-model reasoning (experimental) | Provider-neutral advisory selection over minimized independently computed facts; offline replay and optional loopback chat adapter | Grounding, malformed output and mocked transport regression tests; real server/model evaluation and authenticated isolation remain adopter work. |
-| 5. Operational autonomy | Adopter-specific risk policies, approval workflow, limited pilots and health monitoring | Verified runtime outcomes, bounded impact, rollback rehearsals, operational owner sign-off and held-out evaluation. |
+| 5a. Enterprise asset discovery (experimental offline graph) | Exact tenant-scoped asset identity and relationships, configured source/slice reconciliation, attributed claims and prior-bundle change review | Synthetic contract, scope, freshness, conflict, coverage and non-retirement tests; live collectors, verified completeness and persistent history remain future work. |
+| 5b. Inventory connectors (planned) | Vendor-neutral read-only export adapters for cloud, Kubernetes, DNS/network, CI/CD, identity and AI sources | Source/version fixtures; pagination, completeness, scope and fidelity verification. |
+| 5c. Telemetry profiles (planned) | Asset-kind/context-specific signal requirements and source contracts | Reviewed, versioned profiles with positive/negative signal examples. |
+| 5d. Telemetry assurance (planned) | Independently observe arrival, quality, freshness and missing/unknown evidence per scoped asset | Synthetic delivery/failure tests followed by adopter runtime evidence. |
+| 5e. Detection and risk coverage (planned) | Join asset and telemetry evidence to detection prerequisites and vulnerability/response context | Exact scoped bindings, gap tests and independently assessed risk evidence. |
+| 5f. Governed visibility remediation (planned) | Propose bounded corrections for visibility gaps, route high-risk changes to independent approval, verify signal recovery | Negative-path, approval, rollback and outcome evidence; synthetic first. |
+| 6. Operational autonomy | Adopter-specific risk policies, approval workflow, limited pilots and health monitoring | Verified runtime outcomes, bounded impact, rollback rehearsals, operational owner sign-off and held-out evaluation. |
 
-Stage order denotes planned work, not an entitlement to automatic deployment. Real-world autonomy must remain opt-in and independently controlled.
+The asset discovery and telemetry-assurance stages are prioritized before real operational autonomy. Stage order denotes planned work, not an entitlement to automatic deployment. Real-world autonomy must remain opt-in and independently controlled.
 
 ## Current foundation
 
+- [Enterprise asset discovery](../../defense/asset-discovery.md): offline reconciliation of normalized inventory claims and relationships, configured source/slice gaps, stale evidence, conflicts and prior-bundle review. Not live collection, authenticated completeness, telemetry assurance or authorization.
 - [Detection catalog](../../catalog/README.md) and [detection quality standard](../detection-quality-standard.md).
 - [Interoperability architecture](interoperability.md), [telemetry contracts](telemetry-contracts.md), and [adopter-owned SIEM conformance](adopter-siem-conformance.md).
 - [Behavioral detection architecture](behavioral-detections.md) and [cross-domain behavioral starter pack](../detection-packs/cross-domain-behavioral-starter-pack.md).

@@ -13,6 +13,8 @@ The [governed response lab](lab-response.md) is a separate executable synthetic-
 
 The [adaptive learning reference](adaptive-learning.md) independently evaluates scoped robust count baselines and reports drift and held-out accuracy. A candidate is not a deployment or an authorization.
 
+The [enterprise asset discovery reference](asset-discovery.md) reconciles normalized inventory exports into an offline asset graph, with source/slice coverage, freshness, conflicts and prior-bundle comparison. It is a prerequisite for future telemetry assurance and is not yet connected to the response authorization path.
+
 ## Quick start: synthetic examples
 
 From the repository root, install the existing pinned dependencies from `requirements-ci.txt` in a virtual environment. No new dependencies are required.

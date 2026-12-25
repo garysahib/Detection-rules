@@ -1,0 +1,1439 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wardlattice:discovery-v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "native_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 512,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:/@+~%-]*$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "minLength": 20,
+      "maxLength": 20
+    },
+    "asset_kind": {
+      "enum": [
+        "business_service",
+        "team",
+        "application",
+        "service",
+        "api",
+        "domain",
+        "certificate",
+        "cloud_account",
+        "cloud_compute",
+        "cluster",
+        "namespace",
+        "workload",
+        "container",
+        "host",
+        "network_resource",
+        "human_identity",
+        "service_identity",
+        "database",
+        "storage",
+        "artifact",
+        "software_component",
+        "ai_model",
+        "ai_agent",
+        "ai_tool"
+      ]
+    },
+    "relationship_kind": {
+      "enum": [
+        "contains",
+        "runs_on",
+        "depends_on",
+        "communicates_with",
+        "exposes",
+        "authenticates_as",
+        "owned_by",
+        "uses_component",
+        "deployed_from",
+        "stores_data",
+        "uses_model",
+        "uses_tool",
+        "routes_to"
+      ]
+    },
+    "source_kind": {
+      "enum": [
+        "cloud_control_plane",
+        "kubernetes_api",
+        "dns",
+        "certificate_inventory",
+        "network",
+        "api_gateway",
+        "identity",
+        "cicd",
+        "registry",
+        "edr",
+        "cnapp",
+        "ai_runtime",
+        "cmdb",
+        "other"
+      ]
+    },
+    "slice": {
+      "type": "object",
+      "properties": {
+        "namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/asset_kind"
+        }
+      },
+      "required": [
+        "namespace",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    "asset_key": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "namespace": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "$ref": "#/$defs/asset_kind"
+        },
+        "native_id": {
+          "$ref": "#/$defs/native_id"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "namespace",
+        "kind",
+        "native_id"
+      ],
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "independence_group": {
+          "$ref": "#/$defs/id"
+        },
+        "max_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2592000
+        },
+        "expected_slices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slice"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "relationship_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship_kind"
+          },
+          "minItems": 0,
+          "maxItems": 13,
+          "uniqueItems": true
+        },
+        "relationship_targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slice"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "source_id",
+        "source_kind",
+        "independence_group",
+        "max_age_seconds",
+        "expected_slices",
+        "relationship_kinds",
+        "relationship_targets"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "discovery_profile"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/id"
+        },
+        "profile_version": {
+          "$ref": "#/$defs/id"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "tenant_id",
+        "profile_id",
+        "profile_version",
+        "sources"
+      ],
+      "additionalProperties": false
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "lifecycle": {
+          "enum": [
+            "active",
+            "inactive",
+            "retirement_reported",
+            "unknown"
+          ]
+        },
+        "environment": {
+          "enum": [
+            "production",
+            "nonproduction",
+            "unknown"
+          ]
+        },
+        "network_exposure": {
+          "enum": [
+            "internet_exposed",
+            "internal_only",
+            "unknown"
+          ]
+        },
+        "criticality": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "lifecycle",
+        "environment",
+        "network_exposure",
+        "criticality"
+      ],
+      "additionalProperties": false
+    },
+    "observation": {
+      "type": "object",
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "attributes": {
+          "$ref": "#/$defs/attributes"
+        }
+      },
+      "required": [
+        "asset",
+        "evidence_id",
+        "observed_at",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "to": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "kind": {
+          "$ref": "#/$defs/relationship_kind"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "evidence_id",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "batch": {
+      "type": "object",
+      "properties": {
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "slice": {
+          "$ref": "#/$defs/slice"
+        },
+        "collected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "coverage_evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "asset_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "relationship_count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4096
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/observation"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      },
+      "required": [
+        "batch_id",
+        "tenant_id",
+        "source_id",
+        "slice",
+        "collected_at",
+        "coverage",
+        "coverage_evidence_id",
+        "asset_count",
+        "relationship_count",
+        "observations",
+        "relationships"
+      ],
+      "additionalProperties": false
+    },
+    "bundle": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "discovery_bundle"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "bundle_id": {
+          "$ref": "#/$defs/id"
+        },
+        "batches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/batch"
+          },
+          "minItems": 0,
+          "maxItems": 512
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "tenant_id",
+        "bundle_id",
+        "batches"
+      ],
+      "additionalProperties": false
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "asset_id": {
+      "type": "string",
+      "pattern": "^asset-[0-9a-f]{64}$",
+      "minLength": 70,
+      "maxLength": 70
+    },
+    "relationship_id": {
+      "type": "string",
+      "pattern": "^relationship-[0-9a-f]{64}$",
+      "minLength": 77,
+      "maxLength": 77
+    },
+    "relationship_claim": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "independence_group": {
+          "$ref": "#/$defs/id"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "collected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "claim_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "fresh": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_kind",
+        "independence_group",
+        "batch_id",
+        "evidence_id",
+        "observed_at",
+        "collected_at",
+        "claim_digest",
+        "fresh"
+      ],
+      "additionalProperties": false
+    },
+    "asset_claim": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "independence_group": {
+          "$ref": "#/$defs/id"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "collected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "claim_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "fresh": {
+          "type": "boolean"
+        },
+        "attributes": {
+          "$ref": "#/$defs/attributes"
+        }
+      },
+      "required": [
+        "source_id",
+        "source_kind",
+        "independence_group",
+        "batch_id",
+        "evidence_id",
+        "observed_at",
+        "collected_at",
+        "claim_digest",
+        "fresh",
+        "attributes"
+      ],
+      "additionalProperties": false
+    },
+    "asset_node": {
+      "type": "object",
+      "properties": {
+        "asset_id": {
+          "$ref": "#/$defs/asset_id"
+        },
+        "key": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "status": {
+          "enum": [
+            "observed_current",
+            "stale_only"
+          ]
+        },
+        "fresh_source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "stale_source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "attributed_independence_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "corroboration": {
+          "enum": [
+            "multiple_attributed_groups",
+            "single_attributed_group",
+            "no_fresh_claim"
+          ]
+        },
+        "latest_observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "attributes": {
+          "type": "object",
+          "properties": {
+            "lifecycle": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "conflicting",
+                    "unknown"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "active",
+                        "inactive",
+                        "retirement_reported"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reported_values": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "retirement_reported"
+                    ]
+                  },
+                  "minItems": 0,
+                  "maxItems": 3,
+                  "uniqueItems": true
+                },
+                "unknown_source_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "status",
+                "value",
+                "reported_values",
+                "unknown_source_ids"
+              ],
+              "additionalProperties": false
+            },
+            "environment": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "conflicting",
+                    "unknown"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "production",
+                        "nonproduction"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reported_values": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "production",
+                      "nonproduction"
+                    ]
+                  },
+                  "minItems": 0,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                },
+                "unknown_source_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "status",
+                "value",
+                "reported_values",
+                "unknown_source_ids"
+              ],
+              "additionalProperties": false
+            },
+            "network_exposure": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "conflicting",
+                    "unknown"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "internet_exposed",
+                        "internal_only"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reported_values": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "internet_exposed",
+                      "internal_only"
+                    ]
+                  },
+                  "minItems": 0,
+                  "maxItems": 2,
+                  "uniqueItems": true
+                },
+                "unknown_source_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "status",
+                "value",
+                "reported_values",
+                "unknown_source_ids"
+              ],
+              "additionalProperties": false
+            },
+            "criticality": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "enum": [
+                    "reported",
+                    "conflicting",
+                    "unknown"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "low",
+                        "medium",
+                        "high",
+                        "critical"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reported_values": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "critical"
+                    ]
+                  },
+                  "minItems": 0,
+                  "maxItems": 4,
+                  "uniqueItems": true
+                },
+                "unknown_source_ids": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "minItems": 0,
+                  "maxItems": 128,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "status",
+                "value",
+                "reported_values",
+                "unknown_source_ids"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "lifecycle",
+            "environment",
+            "network_exposure",
+            "criticality"
+          ],
+          "additionalProperties": false
+        },
+        "review_reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset_claim"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "asset_id",
+        "key",
+        "status",
+        "fresh_source_ids",
+        "stale_source_ids",
+        "attributed_independence_groups",
+        "corroboration",
+        "latest_observed_at",
+        "attributes",
+        "review_reasons",
+        "claims"
+      ],
+      "additionalProperties": false
+    },
+    "edge": {
+      "type": "object",
+      "properties": {
+        "relationship_id": {
+          "$ref": "#/$defs/relationship_id"
+        },
+        "from_asset_id": {
+          "$ref": "#/$defs/asset_id"
+        },
+        "to_asset_id": {
+          "$ref": "#/$defs/asset_id"
+        },
+        "from_key": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "to_key": {
+          "$ref": "#/$defs/asset_key"
+        },
+        "kind": {
+          "$ref": "#/$defs/relationship_kind"
+        },
+        "status": {
+          "enum": [
+            "observed_current",
+            "stale_only"
+          ]
+        },
+        "fresh_source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "stale_source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "attributed_independence_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "corroboration": {
+          "enum": [
+            "multiple_attributed_groups",
+            "single_attributed_group",
+            "no_fresh_claim"
+          ]
+        },
+        "latest_observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "endpoint_status": {
+          "type": "object",
+          "properties": {
+            "from": {
+              "enum": [
+                "observed_current",
+                "stale_only",
+                "not_observed"
+              ]
+            },
+            "to": {
+              "enum": [
+                "observed_current",
+                "stale_only",
+                "not_observed"
+              ]
+            }
+          },
+          "required": [
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        "review_reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relationship_claim"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "relationship_id",
+        "from_asset_id",
+        "to_asset_id",
+        "from_key",
+        "to_key",
+        "kind",
+        "status",
+        "fresh_source_ids",
+        "stale_source_ids",
+        "attributed_independence_groups",
+        "corroboration",
+        "latest_observed_at",
+        "endpoint_status",
+        "review_reasons",
+        "claims"
+      ],
+      "additionalProperties": false
+    },
+    "coverage_record": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "source_kind": {
+          "$ref": "#/$defs/source_kind"
+        },
+        "independence_group": {
+          "$ref": "#/$defs/id"
+        },
+        "slice": {
+          "$ref": "#/$defs/slice"
+        },
+        "status": {
+          "enum": [
+            "claimed_complete",
+            "partial",
+            "unknown",
+            "missing",
+            "stale",
+            "stale_records_review_required"
+          ]
+        },
+        "declared_coverage": {
+          "oneOf": [
+            {
+              "enum": [
+                "complete",
+                "partial",
+                "unknown"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "batch_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coverage_evidence_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "collected_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asset_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "relationship_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stale_asset_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stale_relationship_count": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "batch_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "source_id",
+        "source_kind",
+        "independence_group",
+        "slice",
+        "status",
+        "declared_coverage",
+        "batch_id",
+        "coverage_evidence_id",
+        "collected_at",
+        "asset_count",
+        "relationship_count",
+        "stale_asset_count",
+        "stale_relationship_count",
+        "batch_digest"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "enterprise_asset_graph"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "model": {
+          "const": "asset-reconciliation-v1"
+        },
+        "mode": {
+          "const": "offline"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evaluated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "graph_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "bundle_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "profile_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/asset_node"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        },
+        "relationships": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edge"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        },
+        "coverage": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/coverage_record"
+          },
+          "minItems": 1,
+          "maxItems": 512
+        },
+        "summary": {
+          "type": "object",
+          "properties": {
+            "observed_assets": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "stale_only_assets": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "assets_with_attribute_conflicts": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "relationships": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "relationships_with_unobserved_or_stale_endpoints": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "expected_slices": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "slices_claimed_complete": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "slices_requiring_review": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4096
+            },
+            "configured_coverage": {
+              "enum": [
+                "review_required",
+                "all_configured_slices_claim_complete"
+              ]
+            },
+            "enterprise_visibility": {
+              "const": "not_established"
+            },
+            "telemetry_readiness": {
+              "const": "not_assessed"
+            }
+          },
+          "required": [
+            "observed_assets",
+            "stale_only_assets",
+            "assets_with_attribute_conflicts",
+            "relationships",
+            "relationships_with_unobserved_or_stale_endpoints",
+            "expected_slices",
+            "slices_claimed_complete",
+            "slices_requiring_review",
+            "configured_coverage",
+            "enterprise_visibility",
+            "telemetry_readiness"
+          ],
+          "additionalProperties": false
+        },
+        "live_authorization": {
+          "const": false
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "model",
+        "mode",
+        "tenant_id",
+        "evaluated_at",
+        "graph_id",
+        "bundle_digest",
+        "profile_digest",
+        "assets",
+        "relationships",
+        "coverage",
+        "summary",
+        "live_authorization"
+      ],
+      "additionalProperties": false
+    },
+    "comparison": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "asset_graph_comparison"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "mode": {
+          "const": "offline"
+        },
+        "previous_graph_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "previous_bundle_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "current_graph": {
+          "$ref": "#/$defs/graph"
+        },
+        "asset_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_id": {
+                "$ref": "#/$defs/asset_id"
+              },
+              "key": {
+                "$ref": "#/$defs/asset_key"
+              },
+              "status": {
+                "enum": [
+                  "not_observed_review_required",
+                  "stale_review_required",
+                  "newly_observed",
+                  "observed_again",
+                  "claims_changed_review",
+                  "still_observed"
+                ]
+              },
+              "previous_status": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "observed_current",
+                      "stale_only"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "current_status": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "observed_current",
+                      "stale_only"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "asset_id",
+              "key",
+              "status",
+              "previous_status",
+              "current_status"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8192
+        },
+        "relationship_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "relationship_id": {
+                "$ref": "#/$defs/relationship_id"
+              },
+              "from_asset_id": {
+                "$ref": "#/$defs/asset_id"
+              },
+              "to_asset_id": {
+                "$ref": "#/$defs/asset_id"
+              },
+              "kind": {
+                "$ref": "#/$defs/relationship_kind"
+              },
+              "status": {
+                "enum": [
+                  "not_observed_review_required",
+                  "stale_review_required",
+                  "newly_observed",
+                  "observed_again",
+                  "claims_changed_review",
+                  "still_observed"
+                ]
+              },
+              "previous_status": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "observed_current",
+                      "stale_only"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "current_status": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "observed_current",
+                      "stale_only"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "relationship_id",
+              "from_asset_id",
+              "to_asset_id",
+              "kind",
+              "status",
+              "previous_status",
+              "current_status"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 0,
+          "maxItems": 8192
+        },
+        "absence_is_retirement": {
+          "const": false
+        },
+        "live_authorization": {
+          "const": false
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "mode",
+        "previous_graph_id",
+        "previous_bundle_digest",
+        "current_graph",
+        "asset_changes",
+        "relationship_changes",
+        "absence_is_retirement",
+        "live_authorization"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

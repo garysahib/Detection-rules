@@ -1,0 +1,202 @@
+{
+  "record_type": "discovery_profile",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "profile_id": "lab-inventory-policy",
+  "profile_version": "1",
+  "sources": [
+    {
+      "source_id": "lab-cloud",
+      "source_kind": "cloud_control_plane",
+      "independence_group": "lab-cloud-inventory",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "lab-cnapp",
+      "source_kind": "cnapp",
+      "independence_group": "lab-cloud-inventory",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "lab-kube",
+      "source_kind": "kubernetes_api",
+      "independence_group": "lab-kubernetes-api",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        }
+      ],
+      "relationship_kinds": [
+        "runs_on",
+        "exposes",
+        "authenticates_as",
+        "routes_to"
+      ],
+      "relationship_targets": [
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ]
+    },
+    {
+      "source_id": "lab-cicd",
+      "source_kind": "cicd",
+      "independence_group": "lab-deployment",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        }
+      ],
+      "relationship_kinds": [
+        "deployed_from",
+        "runs_on",
+        "depends_on"
+      ],
+      "relationship_targets": [
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        }
+      ]
+    },
+    {
+      "source_id": "lab-dns",
+      "source_kind": "dns",
+      "independence_group": "lab-dns-authority",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "lab-identity",
+      "source_kind": "identity",
+      "independence_group": "lab-identity-provider",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "lab-registry",
+      "source_kind": "registry",
+      "independence_group": "lab-artifact-registry",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "lab-ai",
+      "source_kind": "ai_runtime",
+      "independence_group": "lab-ai-runtime",
+      "max_age_seconds": 3600,
+      "expected_slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        }
+      ],
+      "relationship_kinds": [
+        "uses_model",
+        "uses_tool"
+      ],
+      "relationship_targets": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        }
+      ]
+    },
+    {
+      "source_id": "lab-network",
+      "source_kind": "network",
+      "independence_group": "lab-network-observer",
+      "max_age_seconds": 600,
+      "expected_slices": [
+        {
+          "namespace": "network.lab",
+          "kind": "api"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    }
+  ]
+}

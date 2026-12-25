@@ -4,9 +4,9 @@
 
 *Defense that learns. Protection that acts.*
 
-Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
+Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to continuously discover enterprise assets, establish the reliability of their security telemetry, and turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
 
-**Current status:** detection-engineering foundation, offline behavioral reference engines, an experimental [governed defense simulation](defense/README.md), [enterprise context and vulnerability-aware triage](defense/enterprise-risk.md), [offline vulnerability intelligence correlation](defense/vulnerability-intelligence.md), and an executable [governed response laboratory](defense/lab-response.md). Continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+**Current status:** detection-engineering foundation, offline behavioral reference engines, an experimental [governed defense simulation](defense/README.md), [enterprise context and vulnerability-aware triage](defense/enterprise-risk.md), [offline vulnerability intelligence correlation](defense/vulnerability-intelligence.md), an experimental [asset discovery and inventory graph](defense/asset-discovery.md), and an executable [governed response laboratory](defense/lab-response.md). Live discovery collectors, telemetry assurance, continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
 
 Formerly known as Detection-rules; the existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
 
@@ -14,8 +14,10 @@ Formerly known as Detection-rules; the existing detection IDs, paths, schemas, e
 
 ## The defense loop (target architecture)
 
-**Observe → Learn → Detect → Assess → Respond → Verify → Improve**
+**Discover → Assure telemetry → Observe → Learn → Detect → Assess → Respond → Verify → Improve**
 
+- Continuously reconcile enterprise assets across independent sources; surface newly observed assets, missing inventory and uncertain relationships.
+- Establish which security signals each asset should produce; verify actual delivery, freshness, quality and detection prerequisites. Never equate missing data with safety.
 - Collect and normalize evidence across enterprise telemetry sources; preserve provenance and coverage limits.
 - Learn approved behavioral baselines and detect abnormal or policy-violating activity.
 - Assess threat risk separately from the operational risk of a proposed defense action.
@@ -23,6 +25,10 @@ Formerly known as Detection-rules; the existing detection IDs, paths, schemas, e
 - Verify outcomes, audit every decision, roll back when safe and appropriate, and feed reviewed outcomes into future improvements.
 
 The AI or analytics layer may propose actions, but it must never authorize its own permissions or bypass the independent policy enforcement boundary.
+
+## Enterprise asset discovery and telemetry assurance
+
+The offline [asset discovery graph](defense/asset-discovery.md) reconciles exact, tenant-scoped identities and directed relationships from independently acquired normalized inventory exports. It preserves source provenance, separates current and stale sightings, reports coverage claims and conflicts, and compares snapshots without treating missing assets as retired. Live collection, persistent historical inventory, telemetry verification and detection coverage mapping are planned, not yet implemented.
 
 ## Governed defense simulation (experimental)
 
