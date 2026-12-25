@@ -1,0 +1,144 @@
+{
+  "contract_version": "1.0",
+  "record_type": "enterprise_snapshot",
+  "snapshot_id": "lab-low-impact-enterprise",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01"
+  },
+  "captured_at": "2026-12-25T12:00:10Z",
+  "coverage": "reviewed",
+  "asset": {
+    "provenance": {
+      "source_id": "fixture-inventory",
+      "evidence_id": "inventory-01",
+      "observed_at": "2026-12-25T12:00:00Z"
+    },
+    "criticality": "low",
+    "identity_privilege": "no",
+    "dependency_impact": "low",
+    "network_exposure": "internet_exposed",
+    "protected": false
+  },
+  "signals": [
+    {
+      "signal_id": "signal-01",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-endpoint",
+        "evidence_id": "network-independent-event-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "category": "exploit_like_behavior",
+      "confidence": 85
+    },
+    {
+      "signal_id": "signal-02",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-network",
+        "evidence_id": "network-independent-event-02",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "category": "suspicious_activity",
+      "confidence": 80
+    }
+  ],
+  "exposures": [
+    {
+      "exposure_id": "lab-unassigned-01",
+      "component_id": "lab-component-a",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-asset-matcher",
+        "evidence_id": "match-zero-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "classification": "suspected_zero_day",
+      "cve_id": null,
+      "advisory_id": null,
+      "disclosed_at": null,
+      "applicability": "suspected_affected",
+      "patch_status": "unavailable",
+      "mitigation_status": "unverified",
+      "exploitation_status": "observed_local",
+      "exploitation_evidence": {
+        "source_id": "fixture-local-review",
+        "evidence_id": "independent-local-review-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "cvss": null,
+      "epss": null,
+      "kev": null
+    },
+    {
+      "exposure_id": "lab-known-01",
+      "component_id": "lab-component-b",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-asset-matcher",
+        "evidence_id": "match-known-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "classification": "known_vulnerability",
+      "cve_id": "CVE-2099-0001",
+      "advisory_id": "synthetic-advisory-01",
+      "disclosed_at": "2026-11-25T00:00:00Z",
+      "applicability": "affected",
+      "patch_status": "available",
+      "mitigation_status": "none",
+      "exploitation_status": "reported_in_wild",
+      "exploitation_evidence": {
+        "source_id": "fixture-advisory-review",
+        "evidence_id": "external-report-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "cvss": {
+        "version": "4.0",
+        "base_tenths": 72,
+        "reference_type": "cve",
+        "reference_id": "CVE-2099-0001",
+        "provenance": {
+          "source_id": "fixture-cvss",
+          "evidence_id": "cvss-snapshot-01",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      },
+      "epss": {
+        "cve_id": "CVE-2099-0001",
+        "probability_basis_points": 3000,
+        "provenance": {
+          "source_id": "fixture-epss",
+          "evidence_id": "epss-snapshot-01",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      },
+      "kev": {
+        "cve_id": "CVE-2099-0001",
+        "status": "listed",
+        "provenance": {
+          "source_id": "fixture-kev",
+          "evidence_id": "kev-snapshot-01",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      }
+    }
+  ]
+}
