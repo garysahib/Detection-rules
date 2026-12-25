@@ -17,7 +17,7 @@ This package is the Splunk-specific projection and deployment layer. Portable Si
 
 ## Initial detection
 
-`splunk/spl/suspicious_powershell_encoded_command.spl` is a Splunk-native equivalent of the portable Sigma rule at `endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml`. It queries OCSF Process Activity events directly and does not assume CIM acceleration. It is a reference search, not a production-ready scheduled alert.
+`splunk/spl/suspicious_powershell_encoded_command.spl` is a Splunk-native equivalent of the portable Sigma rule at `endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml`. It queries the Splunk CIM Processes data model populated from the OCSF-to-CIM projection. It sets `summariesonly=false`, so it does not rely exclusively on accelerated summaries; the CIM data model and field mappings must still exist and be populated. It is a reference search, not a production-ready scheduled alert.
 
 Before enabling it:
 1. Confirm process-creation coverage and OCSF field extraction using sanitized events from the actual source.
