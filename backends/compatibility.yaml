@@ -1,0 +1,39 @@
+compatibility_version: "1.0"
+policy:
+  conversion_success_means: "The pinned pySigma backend can compile the rule; it does not prove runtime semantic equivalence."
+  runtime_validation_required: true
+detections:
+  - rule: endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml
+    id: 3b85e3d1-1d70-4b7c-a20d-9b5aab8f1f31
+    backends:
+      elasticsearch:
+        status: partial
+        target: elasticsearch
+        format: default
+        pipeline: null
+        runtime_validation: not-tested
+        notes: "Compilation smoke test only. Validate ECS field mappings and query behavior in the target Elastic release."
+      splunk:
+        status: partial
+        target: splunk
+        format: default
+        pipeline: null
+        runtime_validation: not-tested
+        notes: "Compilation smoke test only. Validate CIM mapping, field names, and query behavior in the target Splunk release."
+  - rule: cloud/aws/cloudtrail/cloudtrail_logging_disabled_or_trail_deleted.yml
+    id: 7c1d0f8e-2c94-4e43-9a61-8f0d4a6b2e31
+    backends:
+      elasticsearch:
+        status: not-tested
+        target: elasticsearch
+        format: default
+        pipeline: null
+        runtime_validation: not-tested
+        notes: "No reviewed CloudTrail-to-backend field pipeline yet."
+      splunk:
+        status: not-tested
+        target: splunk
+        format: default
+        pipeline: null
+        runtime_validation: not-tested
+        notes: "No reviewed CloudTrail-to-backend field pipeline yet."
