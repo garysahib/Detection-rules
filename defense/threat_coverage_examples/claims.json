@@ -1,0 +1,44 @@
+{
+  "record_type": "threat_control_claims",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "threat_model_digest": "1276dc613a5578a4bc424f937c23f97d91e97b9ee68ad7f629820c5032932fa8",
+  "claims": [
+    {
+      "scenario_id": "threat-97a2fa69a661419cd0d8cbd28c691da5a3bba35f53a72e84bf0f7f878cc8ce81",
+      "control_id": "bounded_tool_permissions",
+      "source_id": "control-reviewer",
+      "evidence_id": "control-0",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "method": "configuration_review",
+      "state": "reported_effective"
+    },
+    {
+      "scenario_id": "threat-97a2fa69a661419cd0d8cbd28c691da5a3bba35f53a72e84bf0f7f878cc8ce81",
+      "control_id": "bounded_tool_permissions",
+      "source_id": "independent-tester",
+      "evidence_id": "control-1",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "method": "independent_test",
+      "state": "reported_ineffective"
+    },
+    {
+      "scenario_id": "threat-c22cede78e973c06648d3e0529ea6a911c2987b762eb3152a41f4b56731e4968",
+      "control_id": "protected_transport",
+      "source_id": "independent-tester",
+      "evidence_id": "control-2",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "method": "independent_test",
+      "state": "reported_ineffective"
+    },
+    {
+      "scenario_id": "threat-ac5e37710d1411d291481ef08ddbded97caafb5cb38559238b4fc130efa1142d",
+      "control_id": "tamper_resistant_audit",
+      "source_id": "independent-tester",
+      "evidence_id": "control-3",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "method": "independent_test",
+      "state": "reported_effective"
+    }
+  ]
+}
