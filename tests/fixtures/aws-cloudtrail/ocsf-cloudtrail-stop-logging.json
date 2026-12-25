@@ -1,0 +1,26 @@
+{
+  "activity_id": 99,
+  "activity_name": "Other",
+  "category_uid": 6,
+  "category_name": "Application Activity",
+  "class_uid": 6003,
+  "class_name": "API Activity",
+  "type_uid": 600399,
+  "type_name": "API Activity: Other",
+  "severity_id": 1,
+  "severity": "Informational",
+  "status_id": 1,
+  "status": "Success",
+  "time": 1798137000000,
+  "metadata": {
+    "version": "1.1.0",
+    "uid": "22222222-3333-4444-8555-666666666666",
+    "product": {"vendor_name": "Amazon Web Services", "name": "AWS CloudTrail", "feature": {"name": "Management Events"}}
+  },
+  "cloud": {"provider": "AWS", "region": "us-west-2", "account": {"uid": "111122223333"}},
+  "api": {"service": {"name": "cloudtrail.amazonaws.com"}, "operation": "StopLogging"},
+  "actor": {"user": {"type": "AssumedRole", "uid": "AROAEXAMPLE:security-admin", "name": "arn:aws:sts::111122223333:assumed-role/SecurityAdmin/security-admin"}},
+  "src_endpoint": {"ip": "198.51.100.25"},
+  "http_request": {"user_agent": "aws-cli/2.31.0"},
+  "unmapped": {"cloudtrail": {"eventVersion": "1.08", "eventSource": "cloudtrail.amazonaws.com", "eventName": "StopLogging", "requestParameters": {"name": "organization-trail"}, "responseElements": null, "requestID": "EXAMPLE-STOPLOGGING-REQUEST", "readOnly": false, "eventType": "AwsApiCall", "managementEvent": true}}
+}
