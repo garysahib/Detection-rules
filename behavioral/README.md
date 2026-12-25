@@ -42,7 +42,7 @@ Install dependencies from `requirements-ci.txt`. Output is a JSON array conformi
 ## Behavioral safety principles
 
 - Training and evaluation data are separate; evaluation events never update the baseline.
-- Training data must be approved, time-bounded, representative, and protected from unreviewed contamination. The engine does not independently establish trustworthiness or prevent poisoning.
+- Training data must be approved, time-bounded, representative, and protected from unreviewed contamination. The detector's governance fields are declarative metadata; the engine does not independently attest approval, establish trustworthiness, or prevent poisoning.
 - No automatic baseline promotion or online learning.
 - A cold-start entity is not anomaly-scored until it meets the configured minimum training observations.
 - Baselines are scoped by user and host.
