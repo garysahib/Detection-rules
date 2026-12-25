@@ -1,0 +1,247 @@
+{
+  "record_type": "environment_context_claims",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "graph_id": "2b39449980490222134c213000d47bd45f0101a4a0f71315dee8988966d145ff",
+  "bundle_id": "synthetic-context-01",
+  "asset_claims": [
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "dns.lab",
+        "kind": "domain",
+        "native_id": "payments.example.invalid"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-0",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "edge",
+        "data_classification": "public",
+        "authentication": "none",
+        "authorization": "none",
+        "privilege": "none"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-1",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "edge",
+        "data_classification": "confidential",
+        "authentication": "enterprise_sso",
+        "authorization": "role_based",
+        "privilege": "limited"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-2",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "prod",
+        "data_classification": "restricted",
+        "authentication": "workload_identity",
+        "authorization": "role_based",
+        "privilege": "elevated"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload",
+        "native_id": "synthetic-deployment-uid-01"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-3",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "prod",
+        "data_classification": "confidential",
+        "authentication": "workload_identity",
+        "authorization": "role_based",
+        "privilege": "limited"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "identity.lab",
+        "kind": "service_identity",
+        "native_id": "synthetic-service-identity-01"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-4",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "identity",
+        "data_classification": "restricted",
+        "authentication": "workload_identity",
+        "authorization": "role_based",
+        "privilege": "administrator"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_agent",
+        "native_id": "synthetic-agent-01"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-5",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "prod",
+        "data_classification": "restricted",
+        "authentication": "workload_identity",
+        "authorization": "role_based",
+        "privilege": "elevated"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_tool",
+        "native_id": "synthetic-tool-01"
+      },
+      "source_id": "architect-inventory",
+      "evidence_id": "context-6",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "tools",
+        "data_classification": "unknown",
+        "authentication": "api_key",
+        "authorization": "unknown",
+        "privilege": "unknown"
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "source_id": "network-context",
+      "evidence_id": "conflict-app",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "trust_zone": "prod",
+        "data_classification": "restricted",
+        "authentication": "workload_identity",
+        "authorization": "role_based",
+        "privilege": "administrator"
+      }
+    }
+  ],
+  "flow_claims": [
+    {
+      "from": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "dns.lab",
+        "kind": "domain",
+        "native_id": "payments.example.invalid"
+      },
+      "to": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "flow_kind": "api_request",
+      "source_id": "network-context",
+      "evidence_id": "flow-0",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "data_classification": "public",
+        "authentication": "none",
+        "encryption": "encrypted"
+      }
+    },
+    {
+      "from": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service",
+        "native_id": "synthetic-service-uid-01"
+      },
+      "to": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "flow_kind": "api_request",
+      "source_id": "network-context",
+      "evidence_id": "flow-1",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "data_classification": "restricted",
+        "authentication": "workload_identity",
+        "encryption": "plaintext"
+      }
+    },
+    {
+      "from": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "to": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload",
+        "native_id": "synthetic-deployment-uid-01"
+      },
+      "flow_kind": "deployment",
+      "source_id": "network-context",
+      "evidence_id": "flow-2",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "data_classification": "confidential",
+        "authentication": "workload_identity",
+        "encryption": "encrypted"
+      }
+    },
+    {
+      "from": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_agent",
+        "native_id": "synthetic-agent-01"
+      },
+      "to": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_tool",
+        "native_id": "synthetic-tool-01"
+      },
+      "flow_kind": "tool_invocation",
+      "source_id": "network-context",
+      "evidence_id": "flow-3",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "attributes": {
+        "data_classification": "restricted",
+        "authentication": "api_key",
+        "encryption": "unknown"
+      }
+    }
+  ]
+}
