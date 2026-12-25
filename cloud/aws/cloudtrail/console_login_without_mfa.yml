@@ -1,0 +1,28 @@
+title: AWS Console Login Without MFA
+id: 9e2c3f41-5b6d-4a70-8c91-2d3e4f5a6001
+status: experimental
+description: Detects successful AWS ConsoleLogin events where CloudTrail records MFAUsed as No. This does not establish whether an external identity provider enforced MFA before federation; validate that control separately.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1078/004/
+tags:
+  - attack.initial-access
+  - attack.t1078.004
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_source:
+    eventSource: signin.amazonaws.com
+  selection_event:
+    eventName: ConsoleLogin
+  selection_success:
+    responseElements.ConsoleLogin: Success
+  selection_mfa:
+    additionalEventData.MFAUsed: No
+  condition: selection_source and selection_event and selection_success and selection_mfa
+falsepositives:
+  - Federated sign-ins where MFA is enforced by an external identity provider but CloudTrail records MFAUsed as No; validate the upstream IdP and federation flow.
+level: high
