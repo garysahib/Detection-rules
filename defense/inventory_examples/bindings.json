@@ -1,0 +1,58 @@
+{
+  "record_type": "inventory_bindings",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "bindings": [
+    {
+      "binding_id": "cloud",
+      "source_id": "lab-cloud",
+      "slice": {
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute"
+      },
+      "adapter": "aws_ec2_projection_v1",
+      "scope": {
+        "account_id": "000000000000",
+        "region": "us-west-2"
+      }
+    },
+    {
+      "binding_id": "kube",
+      "source_id": "lab-kube",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload"
+      },
+      "adapter": "kubernetes_list_projection_v1",
+      "scope": {
+        "cluster_uid": "synthetic-cluster-a",
+        "resource_kind": "Deployment"
+      }
+    },
+    {
+      "binding_id": "service",
+      "source_id": "lab-kube",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service"
+      },
+      "adapter": "kubernetes_list_projection_v1",
+      "scope": {
+        "cluster_uid": "synthetic-cluster-a",
+        "resource_kind": "Service"
+      }
+    },
+    {
+      "binding_id": "ai",
+      "source_id": "lab-ai",
+      "slice": {
+        "namespace": "ai.lab",
+        "kind": "ai_agent"
+      },
+      "adapter": "generic_inventory_projection_v1",
+      "scope": {
+        "authority_id": "synthetic-ai-runtime"
+      }
+    }
+  ]
+}

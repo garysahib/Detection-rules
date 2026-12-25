@@ -1,0 +1,111 @@
+{
+  "record_type": "inventory_exports",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "export_id": "synthetic-export-01",
+  "exports": [
+    {
+      "binding_id": "cloud",
+      "scope": {
+        "account_id": "000000000000",
+        "region": "us-west-2"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "collection_status": "complete",
+      "pages": [
+        {
+          "cursor_in": null,
+          "cursor_out": "next-page-hash",
+          "declared_count": 1,
+          "rows": [
+            {
+              "instance_id": "i-00000000000000001",
+              "state": "running"
+            }
+          ]
+        },
+        {
+          "cursor_in": "next-page-hash",
+          "cursor_out": null,
+          "declared_count": 1,
+          "rows": [
+            {
+              "instance_id": "i-00000000000000002",
+              "state": "stopped"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "binding_id": "kube",
+      "scope": {
+        "cluster_uid": "synthetic-cluster-a",
+        "resource_kind": "Deployment"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "collection_status": "complete",
+      "pages": [
+        {
+          "cursor_in": null,
+          "cursor_out": null,
+          "declared_count": 1,
+          "rows": [
+            {
+              "uid": "synthetic-deploy-1",
+              "resource_kind": "Deployment"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "binding_id": "service",
+      "scope": {
+        "cluster_uid": "synthetic-cluster-a",
+        "resource_kind": "Service"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "collection_status": "complete",
+      "pages": [
+        {
+          "cursor_in": null,
+          "cursor_out": null,
+          "declared_count": 1,
+          "rows": [
+            {
+              "uid": "synthetic-service-1",
+              "resource_kind": "Service"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "binding_id": "ai",
+      "scope": {
+        "authority_id": "synthetic-ai-runtime"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "collection_status": "partial",
+      "pages": [
+        {
+          "cursor_in": null,
+          "cursor_out": null,
+          "declared_count": 1,
+          "rows": [
+            {
+              "native_id": "agent-1",
+              "attributes": {
+                "lifecycle": "active",
+                "environment": "nonproduction",
+                "network_exposure": "unknown",
+                "criticality": "unknown"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
