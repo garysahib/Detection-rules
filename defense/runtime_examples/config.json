@@ -458,6 +458,21 @@
         ],
         "max_age_seconds": 3600,
         "min_samples": 1
+      },
+      {
+        "signal_id": "repository_change",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "activity",
+          "repository.change_id"
+        ],
+        "source_ids": [
+          "repo-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
       }
     ],
     "rules": [
@@ -680,6 +695,17 @@
         "signal_ids": [
           "collection_health",
           "ai_tool_activity"
+        ]
+      },
+      {
+        "rule_id": "base-source_repository",
+        "asset_kind": "source_repository",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "repository_change",
+          "authentication",
+          "administrative_change"
         ]
       },
       {

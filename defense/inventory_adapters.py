@@ -9,6 +9,7 @@ ADAPTERS = {
     "aws_ec2_projection_v1": ("cloud_control_plane", {"cloud_compute"}),
     "kubernetes_list_projection_v1": ("kubernetes_api", {"workload", "service", "namespace"}),
     "generic_inventory_projection_v1": (None, None),
+    "github_repository_projection_v1": ("cicd", {"source_repository"}),
 }
 UNKNOWN = {"lifecycle": "unknown", "environment": "unknown", "network_exposure": "unknown", "criticality": "unknown"}
 
@@ -33,6 +34,11 @@ def scope_value(adapter, value):
         identifier(value["cluster_uid"], "native_id")
         require(value["resource_kind"] in ("Pod", "Deployment", "StatefulSet", "DaemonSet", "Job", "CronJob", "Service", "Namespace"),
                 "unsupported_kubernetes_kind")
+    elif adapter == "github_repository_projection_v1":
+        exact(value,"installation_id app_id owner_id repository_selection","invalid_github_projection_scope")
+        for k in ("installation_id","app_id","owner_id"):
+            require(isinstance(value[k],str) and 1<=len(value[k])<=20 and value[k].isascii() and value[k].isdigit() and value[k][0]!="0","invalid_github_scope_id")
+        require(value["repository_selection"] in ("all","selected"),"invalid_github_selection")
     else:
         exact(value, "authority_id", "invalid_generic_projection_scope")
         identifier(value["authority_id"])
@@ -55,6 +61,12 @@ def _row(adapter, scope, row, kind):
         require(expected == kind, "kubernetes_asset_kind_mismatch")
         # UID rather than name; the mere presence of an object is not readiness.
         return identifier(row["uid"], "native_id"), attrs
+    if adapter=="github_repository_projection_v1":
+        validate("repository_metadata",row)
+        require(kind=="source_repository" and row["owner_id"]==scope["owner_id"],"github_repository_scope_mismatch")
+        # Repository access and archived status do not establish application runtime state.
+        attrs["lifecycle"]="inactive" if row["archived"] or row["disabled"] else "unknown"
+        return "github.com/repository/"+row["repository_id"],attrs
     exact(row, "native_id attributes", "invalid_generic_projection_row")
     validate("attributes", row["attributes"])
     return identifier(row["native_id"], "native_id"), deepcopy(row["attributes"])
@@ -135,6 +147,8 @@ def normalize(exports, bindings, profile, evaluated_at):
                 observations.append({"asset": {"tenant_id": tenant, **b["slice"], "native_id": native},
                                      "evidence_id": "row-" + digest([evidence, index, row_index, row]),
                                      "observed_at": collected, "attributes": attrs})
+                if b["adapter"]=="github_repository_projection_v1":
+                    observations[-1]["repository_metadata"]=deepcopy(row)
         # An incomplete cursor chain can never claim complete; an explicit
         # complete declaration with an open continuation is contradictory.
         require(status != "complete" or predecessor is None, "inventory_unfinished_pagination")

@@ -52,7 +52,8 @@
         "software_component",
         "ai_model",
         "ai_agent",
-        "ai_tool"
+        "ai_tool",
+        "source_repository"
       ]
     },
     "relationship_kind": {
@@ -281,6 +282,9 @@
         },
         "attributes": {
           "$ref": "#/$defs/attributes"
+        },
+        "repository_metadata": {
+          "$ref": "#/$defs/repository_metadata"
         }
       },
       "required": [
@@ -516,6 +520,9 @@
         },
         "attributes": {
           "$ref": "#/$defs/attributes"
+        },
+        "repository_metadata": {
+          "$ref": "#/$defs/repository_metadata"
         }
       },
       "required": [
@@ -1432,6 +1439,77 @@
         "relationship_changes",
         "absence_is_retirement",
         "live_authorization"
+      ],
+      "additionalProperties": false
+    },
+    "repository_metadata": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "const": "github"
+        },
+        "repository_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "not": {
+            "pattern": "\\s"
+          }
+        },
+        "owner_id": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,19}$",
+          "not": {
+            "pattern": "\\s"
+          }
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 140,
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9_.-]+$",
+          "not": {
+            "pattern": "\\s"
+          }
+        },
+        "default_branch": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[A-Za-z0-9_.@+%/-]+$",
+              "not": {
+                "pattern": "\\s"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visibility": {
+          "enum": [
+            "public",
+            "private",
+            "internal"
+          ]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "disabled": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provider",
+        "repository_id",
+        "owner_id",
+        "full_name",
+        "default_branch",
+        "visibility",
+        "archived",
+        "disabled"
       ],
       "additionalProperties": false
     }
