@@ -1,4 +1,7 @@
+# Default owner for repository-wide changes.
 * @garysahib
+
+# Detection domains: replace/add team handles as ownership is delegated.
 /endpoint/ @garysahib
 /network/ @garysahib
 /edge/ @garysahib
@@ -8,4 +11,12 @@
 /application/ @garysahib
 /database/ @garysahib
 /ai/ @garysahib
+/data/ @garysahib
+/devsecops/ @garysahib
+
+# Shared engineering controls.
+/.github/ @garysahib
+/pipelines/ @garysahib
+/scripts/ @garysahib
+/tests/ @garysahib
 /elastic/ @garysahib
