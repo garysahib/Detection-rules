@@ -1,0 +1,26 @@
+title: Linux SSH Authorized Keys File Modified
+id: a03d4e52-6c7f-4b81-9d02-3e4f5a6b7002
+status: experimental
+description: Detects creation or change events for a user's SSH authorized_keys file. Requires file auditing or integrity telemetry with reliable path and event-type semantics; read events alone are not sufficient.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1098/004/
+tags:
+  - attack.persistence
+  - attack.t1098.004
+logsource:
+  product: linux
+  category: file_access
+detection:
+  selection_action:
+    event.type:
+      - creation
+      - change
+  selection_path:
+    file.path|endswith: /.ssh/authorized_keys
+  condition: selection_action and selection_path
+falsepositives:
+  - Approved SSH key rotation, user onboarding, configuration management, and break-glass access changes.
+level: high

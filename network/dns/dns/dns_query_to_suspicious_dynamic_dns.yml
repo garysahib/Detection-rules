@@ -1,7 +1,7 @@
 title: DNS Query to Dynamic DNS Namespace
 id: 3c8c4d93-8b59-407c-9c43-ae6d2b0a3003
 status: experimental
-description: Detects DNS queries to a configurable list of dynamic-DNS namespaces frequently abused for resilient command-and-control. The list is intentionally maintained as a reviewed local selection; populate it from current threat intelligence before deployment.
+description: "Detects DNS queries to a reviewed list of dynamic-DNS namespaces. This is an investigative indicator only: namespace membership does not establish command-and-control activity. Maintain the list from current intelligence and local allowlists before deployment."
 author: Detection Engineering
 date: 2026/12/25
 modified: 2026/12/25

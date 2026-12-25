@@ -2,7 +2,7 @@
 
 A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
 
-[Adopt this project](docs/adoption/README.md) · [Add a source](docs/adoption/add-a-source.md) · [Add a backend](docs/adoption/add-a-backend.md) · [Architecture](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Adopter SIEM testing](docs/architecture/adopter-siem-conformance.md) · [Detection catalog](catalog/README.md) · [Cross-domain detection starter pack](docs/detection-packs/cross-domain-starter-pack.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+[Adopt this project](docs/adoption/README.md) · [Add a source](docs/adoption/add-a-source.md) · [Add a backend](docs/adoption/add-a-backend.md) · [Architecture](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Adopter SIEM testing](docs/architecture/adopter-siem-conformance.md) · [Detection catalog](catalog/README.md) · [Cross-domain detection starter pack](docs/detection-packs/cross-domain-starter-pack.md) · [Detection quality coverage phase 1](docs/detection-packs/detection-quality-coverage-phase1.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
 ## Core model
 

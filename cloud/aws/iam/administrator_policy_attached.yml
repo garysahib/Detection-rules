@@ -21,7 +21,7 @@ detection:
       - AttachUserPolicy
       - AttachRolePolicy
   selection_admin:
-    requestParameters.policyArn|contains: AdministratorAccess
+    requestParameters.policyArn: arn:aws:iam::aws:policy/AdministratorAccess
   condition: selection_source and selection_operation and selection_admin
 falsepositives:
   - Approved break-glass or platform administration changes; verify principal, target, and change record.

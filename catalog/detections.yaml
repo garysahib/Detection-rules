@@ -51,10 +51,10 @@ detections:
     attack:
       techniques: ["T1562.001"]
     testing:
-      positive: ["cloudtrail-stop-logging-positive"]
+      positive: ["cloudtrail-stop-logging-positive", "cloudtrail-delete-trail-positive"]
       negative: ["cloudtrail-unrelated-api-negative"]
       evidence_level: synthetic
-      gaps: "Validate event coverage, operation semantics, and field mapping against sanitized production events. DeleteTrail is covered by rule logic but needs its own positive fixture."
+      gaps: "Synthetic replay only. Validate event coverage, operation semantics, and field mapping against sanitized production events."
     backends:
       elastic:
         status: not-tested
@@ -86,7 +86,7 @@ detections:
       techniques: ["T1556.006"]
     testing:
       positive: ["identity-mfa-positive"]
-      negative: ["identity-mfa-negative"]
+      negative: ["identity-mfa-negative", "identity-mfa-enabled-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
     backends:
@@ -120,7 +120,7 @@ detections:
       techniques: ["T1098"]
     testing:
       positive: ["aws-admin-policy-positive"]
-      negative: ["aws-admin-policy-negative"]
+      negative: ["aws-admin-policy-negative", "aws-admin-custom-policy-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
     backends:
@@ -154,7 +154,7 @@ detections:
       techniques: ["T1071.004"]
     testing:
       positive: ["dns-dynamic-positive"]
-      negative: ["dns-dynamic-negative"]
+      negative: ["dns-dynamic-negative", "dns-dynamic-boundary-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
     backends:
@@ -256,7 +256,7 @@ detections:
       techniques: ["T1098"]
     testing:
       positive: ["postgres-grant-positive"]
-      negative: ["postgres-grant-negative"]
+      negative: ["postgres-grant-negative", "postgres-grantor-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate native event shape, field semantics, collection coverage, false positives, and backend execution before promotion."
     backends:
@@ -337,6 +337,109 @@ detections:
         evidence: "No target Splunk execution evidence for this rule."
         limitations: "Requires a validated source-to-target field projection."
     false_positive_guidance: "Approved agent tasks explicitly authorized to use privileged tools."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+
+  - id: "9e2c3f41-5b6d-4a70-8c91-2d3e4f5a6001"
+    path: "cloud/aws/cloudtrail/console_login_without_mfa.yml"
+    domain: cloud
+    platform: aws
+    behavior: console_authentication_without_mfa
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A successful AWS console sign-in is recorded without MFA."
+    telemetry:
+      event_families: ["cloudtrail-management-event"]
+      required_fields: ["eventSource", "eventName", "responseElements.ConsoleLogin", "additionalEventData.MFAUsed"]
+      source_requirements: "Preserve native CloudTrail ConsoleLogin fields; collect sign-in events across all relevant accounts and regions."
+      normalized_contracts: ["AWS CloudTrail native event"]
+    attack:
+      techniques: ["T1078.004"]
+    testing:
+      positive: ["aws-console-no-mfa-positive"]
+      negative: ["aws-console-no-mfa-mfa-negative", "aws-console-no-mfa-failure-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate CloudTrail event variants, federation paths, collection coverage, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated native CloudTrail field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated native CloudTrail field projection."
+    false_positive_guidance: "Investigate emergency access and documented exceptions; verify whether MFA is enforced upstream through federation because this event field may not represent every external IdP control."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "a03d4e52-6c7f-4b81-9d02-3e4f5a6b7002"
+    path: "endpoint/linux/file_access/ssh_authorized_keys_modified.yml"
+    domain: endpoint
+    platform: linux
+    behavior: ssh_authorized_keys_change
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A Linux user's SSH authorized_keys file is created or changed."
+    telemetry:
+      event_families: ["file-integrity", "file-audit"]
+      required_fields: ["event.type", "file.path"]
+      source_requirements: "File creation/change telemetry with reliable absolute paths; distinguish file writes from reads and metadata-only access."
+      normalized_contracts: ["ECS-compatible file event"]
+    attack:
+      techniques: ["T1098.004"]
+    testing:
+      positive: ["linux-authorized-keys-positive"]
+      negative: ["linux-authorized-keys-other-file-negative", "linux-authorized-keys-read-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate coverage, path normalization, symlink behavior, and event.type semantics for each endpoint source."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated file event projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated file event projection."
+    false_positive_guidance: "Approved SSH key rotation, user onboarding, configuration management, and break-glass access changes; correlate actor, account, and change ticket."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "b14e5f63-7d80-4c92-ae13-4f5a6b7c8003"
+    path: "application/service-runtime/java/java_process_spawned_shell.yml"
+    domain: application
+    platform: service-runtime
+    behavior: java_runtime_shell_spawn
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A Java runtime process launches a Unix command interpreter."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["process.parent.name", "process.name"]
+      source_requirements: "Complete Linux process-creation telemetry with trustworthy parent-child lineage and process-name normalization."
+      normalized_contracts: ["ECS"]
+    attack:
+      techniques: ["T1059.004"]
+    testing:
+      positive: ["java-shell-positive"]
+      negative: ["java-shell-unrelated-child-negative", "java-shell-unrelated-parent-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate JVM process naming, container visibility, process lineage, false positives, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires ECS-compatible process lineage."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires a validated process projection."
+    false_positive_guidance: "Approved JVM-based maintenance jobs, diagnostics, build tools, and application launchers; tune by service identity and deployment context."
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
