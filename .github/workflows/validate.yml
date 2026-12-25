@@ -42,5 +42,7 @@ jobs:
         run: python scripts/validate_pipeline_policy.py
       - name: Validate OCSF fixture contract
         run: python scripts/validate_ocsf_contract.py
+      - name: Validate source adapter and fixture contracts
+        run: python scripts/validate_telemetry_contracts.py
       - name: Run validator unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v

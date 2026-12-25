@@ -1,0 +1,18 @@
+manifest_version: "1.0.0"
+source:
+  id: "crowdstrike.falcon"
+  producer: "CrowdStrike"
+  integration: "falcon-custom-pipeline"
+  adapter_version: "unverified-reference"
+  event_family: "Process Activity / Launch"
+fixture:
+  path: "tests/fixtures/falcon/ocsf-process-activity-launch.json"
+  kind: "synthetic"
+  redaction: "Synthetic data; no customer or endpoint data."
+contract:
+  type: "ocsf"
+  version: "1.1.0"
+  ocsf_class_uid: 1007
+validation:
+  level: "repository-contract"
+  expected_outcome: "valid"
