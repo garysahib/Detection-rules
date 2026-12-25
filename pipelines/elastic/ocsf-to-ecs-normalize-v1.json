@@ -1,0 +1,41 @@
+{
+  "description": "Non-destructive Elastic compatibility projection from OCSF Process Activity (class_uid 1007) to ECS fields. Validate OCSF version and producer mappings before use.",
+  "processors": [
+    {
+      "script": {
+        "description": "Project OCSF Process Activity fields into ECS without deleting OCSF or vendor fields.",
+        "lang": "painless",
+        "source": "if (ctx.class_uid == 1007) { if (ctx.device instanceof Map && ctx.device.hostname != null) { if (!(ctx.host instanceof Map)) { ctx.host = new HashMap(); } if (ctx.host.name == null) { ctx.host.name = ctx.device.hostname; } } if (ctx.process instanceof Map) { if (ctx.process.cmd_line != null && ctx.process.command_line == null) { ctx.process.command_line = ctx.process.cmd_line; } if (ctx.process.pid != null && ctx.process.uid != null && ctx.process.entity_id == null) { ctx.process.entity_id = ctx.process.uid; } if (ctx.process.file instanceof Map && ctx.process.file.path != null && ctx.process.executable == null) { ctx.process.executable = ctx.process.file.path; } if (ctx.process.parent_process instanceof Map) { def p = ctx.process.parent_process; if (!(ctx.process.parent instanceof Map)) { ctx.process.parent = new HashMap(); } if (ctx.process.parent.name == null && p.name != null) { ctx.process.parent.name = p.name; } if (ctx.process.parent.command_line == null && p.cmd_line != null) { ctx.process.parent.command_line = p.cmd_line; } if (ctx.process.parent.pid == null && p.pid != null) { ctx.process.parent.pid = p.pid; } if (p.file instanceof Map && p.file.path != null && ctx.process.parent.executable == null) { ctx.process.parent.executable = p.file.path; } } } if (ctx.actor instanceof Map && ctx.actor.user instanceof Map) { if (!(ctx.user instanceof Map)) { ctx.user = new HashMap(); } if (ctx.user.name == null && ctx.actor.user.name != null) { ctx.user.name = ctx.actor.user.name; } if (ctx.user.id == null && ctx.actor.user.uid != null) { ctx.user.id = ctx.actor.user.uid; } } if (ctx.time != null && ctx['@timestamp'] == null) { ctx['@timestamp'] = ctx.time; } if (ctx.metadata instanceof Map && ctx.metadata.product instanceof Map && ctx.metadata.product.name != null) { if (!(ctx.event instanceof Map)) { ctx.event = new HashMap(); } if (ctx.event.provider == null) { ctx.event.provider = ctx.metadata.product.name; } } if (!(ctx.event instanceof Map)) { ctx.event = new HashMap(); } if (ctx.event.kind == null) { ctx.event.kind = 'event'; } if (ctx.event.category == null) { ctx.event.category = ['process']; } if (ctx.event.type == null) { ctx.event.type = ['start']; } }"
+      }
+    },
+    {
+      "set": {
+        "if": "ctx.class_uid == 1007",
+        "field": "labels.normalization_pipeline",
+        "value": "ocsf-to-ecs-normalize-v1",
+        "override": false
+      }
+    },
+    {
+      "set": {
+        "field": "labels.normalization_contract",
+        "value": "OCSF",
+        "override": false
+      }
+    }
+  ],
+  "on_failure": [
+    {
+      "set": {
+        "field": "error.message",
+        "value": "{{ _ingest.on_failure_message }}"
+      }
+    },
+    {
+      "set": {
+        "field": "labels.normalization_pipeline",
+        "value": "ocsf-to-ecs-normalize-v1"
+      }
+    }
+  ]
+}

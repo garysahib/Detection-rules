@@ -2,11 +2,15 @@
 
 Version-controlled ingest pipeline definitions live here. Pipeline IDs are versioned; deploy a new version and switch the index/data-stream default only after simulation and non-production validation.
 
-- Keep the vendor/source payload unless a documented privacy or storage policy requires removal.
-- Normalize stable fields to ECS; preserve vendor fields for source fidelity.
-- Enrichment must be deterministic, bounded, observable, and safe when lookups fail.
-- Do not silently drop events in the normalization pipeline. Put filtering/sampling in a separate, explicitly approved pipeline and measure the dropped-event count.
-- Hydration should use cached/reference data or an enrichment processor with a defined timeout/failure policy. Do not make an unbounded external API call per event.
-- Record pipeline version and transformation outcome in fields such as `event.ingested`, `tags`, or a dedicated pipeline metadata field.
+## Event contract
 
-`crowdstrike-falcon-normalize-v1.json` is an illustrative adapter for the classic Falcon SIEM Connector / Event Streams envelope (`metadata` + `event`). It is not asserted to match every custom Falcon/FDR schema. It is non-destructive and maps only fields that exist. Review and adapt its source paths to your actual pre-processed document before deployment.
+OCSF is the normalized event contract. Keep the original CrowdStrike payload and the OCSF event available for forensic fidelity and replay. This repository's Elastic adapters project selected OCSF fields into ECS fields used by Elastic Security and portable Sigma detections; OCSF and ECS are separate schemas, not substitutes.
+
+- Keep vendor/source payload unless an approved privacy or storage policy requires removal.
+- Normalize to OCSF before the Elastic-specific OCSF-to-ECS compatibility projection.
+- Enrichment must be deterministic, bounded, observable, and safe when lookups fail.
+- Do not silently drop events in normalization. Put filtering/sampling in a separate, explicitly approved stage and measure dropped-event counts.
+- Hydration should use cached/reference data or bounded enrichment with timeout/failure policy. Do not make an unbounded external API call per event.
+- Record schema/pipeline versions and transformation outcomes. Preserve enrichment source, observation time, and confidence.
+
+`ocsf-to-ecs-normalize-v1.json` is an illustrative Elastic ingest pipeline for OCSF Process Activity events (class_uid 1007). It expects an OCSF-shaped document at the event root. Confirm your OCSF schema version, producer mappings, and actual field paths before deployment.
