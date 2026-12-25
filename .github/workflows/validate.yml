@@ -38,5 +38,7 @@ jobs:
           fi
       - name: Enforce repository rule metadata and unique UUIDs
         run: python scripts/validate_rule_metadata.py
+      - name: Validate enterprise telemetry pipeline policy
+        run: python scripts/validate_pipeline_policy.py
       - name: Run validator unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
