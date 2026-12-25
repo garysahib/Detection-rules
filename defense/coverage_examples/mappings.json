@@ -1,0 +1,116 @@
+{
+  "record_type": "asset_coverage_mapping",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "mapping_id": "synthetic-coverage-01",
+  "detection_mappings": [
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute",
+        "native_id": "synthetic-node-01"
+      },
+      "detection_id": "3e9a1c43-6d8f-4192-b4c5-6a7d9e0f3003",
+      "catalog_entry_digest": "9f025dac40625376ca0089435103f7e310efd3311d7218f31a7c2dedca125523",
+      "event_signals": {
+        "cloud_control_plane_audit": "cloud_control_activity"
+      },
+      "field_signals": {
+        "@timestamp": {
+          "signal_id": "cloud_control_activity",
+          "field": "time"
+        },
+        "event.outcome": {
+          "signal_id": "cloud_control_activity",
+          "field": "outcome"
+        },
+        "cloud.actor.id": {
+          "signal_id": "cloud_control_activity",
+          "field": "actor.uid"
+        },
+        "cloud.api.operation": {
+          "signal_id": "cloud_control_activity",
+          "field": "action"
+        }
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload",
+        "native_id": "synthetic-deployment-uid-01"
+      },
+      "detection_id": "7c0a81d7-c83f-44b0-a07c-e3a1f6f47007",
+      "catalog_entry_digest": "dbe196a694c2a43edcfa270c38f5f4955f55b6c5b20c27a87f14e0fb220a8f48",
+      "event_signals": {
+        "kubernetes-audit": "workload_audit"
+      },
+      "field_signals": {
+        "kubernetes.audit.verb": {
+          "signal_id": "workload_audit",
+          "field": "action"
+        },
+        "kubernetes.workload.privileged": {
+          "signal_id": "workload_audit",
+          "field": "workload.privileged"
+        }
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_agent",
+        "native_id": "synthetic-agent-01"
+      },
+      "detection_id": "8d1b92e8-d94f-45c1-b18d-f4b2a7f58008",
+      "catalog_entry_digest": "18931b37a24ed372796b6e74948cd8ec002905f1e9d7f5b342bd74acf6267a11",
+      "event_signals": {
+        "agent-tool-audit": "ai_tool_activity"
+      },
+      "field_signals": {
+        "ai.agent.tool.risk": {
+          "signal_id": "ai_tool_activity",
+          "field": "tool.risk"
+        }
+      }
+    },
+    {
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "enterprise.lab",
+        "kind": "application",
+        "native_id": "synthetic-payments-application"
+      },
+      "detection_id": "5eae6fb5-ad61-429e-be85-c08f4d2c5005",
+      "catalog_entry_digest": "b271efc2c25537635c115b271567c1ed6b7a27eb36142babc8b34fda09393e85",
+      "event_signals": {
+        "process_creation": "process_activity"
+      },
+      "field_signals": {
+        "process.name": {
+          "signal_id": "process_activity",
+          "field": "process.name"
+        }
+      }
+    }
+  ],
+  "exposure_bindings": [
+    {
+      "binding_id": "cloud-exposure",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute",
+        "native_id": "synthetic-node-01"
+      },
+      "scope": {
+        "tenant_id": "lab-enterprise",
+        "target_type": "endpoint",
+        "target_id": "synthetic-node-01"
+      }
+    }
+  ]
+}
