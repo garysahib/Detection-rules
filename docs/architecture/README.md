@@ -12,4 +12,4 @@ Organize portable detections by **technology domain → platform/product → det
 - CI validates syntax, metadata, policy, fixture contracts, and behavior independently.
 - Generated artifacts belong in build/deployment output, not hand-authored source folders.
 
-See [vendor-neutral interoperability](interoperability.md). Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.
+See [vendor-neutral interoperability](interoperability.md) and [universal telemetry contracts](telemetry-contracts.md). Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.
