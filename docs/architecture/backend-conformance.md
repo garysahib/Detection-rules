@@ -6,9 +6,9 @@ The portable Sigma rule is the source of truth. This framework compiles declared
 
 ## Pinned toolchain and plugin registration
 
-The isolated backend validation environment is defined in `requirements-backend-ci.txt`. After installing the pinned packages, CI registers the Elasticsearch and Splunk backends with Sigma CLI using `sigma plugin install`. Package installation alone does not guarantee that a backend is registered as an available conversion target in current Sigma CLI releases.
+The isolated backend validation environment is defined in `requirements-backend-ci.txt`. CI registers the Elasticsearch and Splunk plugins with Sigma CLI. The Elasticsearch plugin's configured conversion target is `eql`; the Splunk target is `splunk`.
 
-The current reference targets are `elasticsearch` and `splunk`. Both run with `--without-pipeline` so this first pass preserves the rule's declared field names rather than silently applying an unrelated vendor mapping. A production deployment should use a reviewed processing pipeline and explicit field projection. Elasticsearch query output is the backend's default format; backend-specific formats can be declared explicitly as the conformance matrix expands.
+The current reference targets run with `--without-pipeline` so this first pass preserves the rule's declared field names rather than silently applying an unrelated vendor mapping. A production deployment should use a reviewed processing pipeline and explicit field projection. Successful compilation does not establish that the target data model is populated or that query semantics match the source rule.
 
 ## Compatibility states
 
@@ -21,7 +21,11 @@ A successful converter run only proves that the pinned converter emitted a query
 
 ## Current scope
 
-The first conformance entry compiles the PowerShell encoded-command Sigma rule for Elasticsearch and Splunk. Both remain `partial`. The Splunk CIM Processes projection and its native SPL reference remain separately maintained; the generic Sigma-to-SPL output is not a replacement for the CIM-based search.
+The first conformance entry compiles the PowerShell encoded-command Sigma rule for Elasticsearch/EQL and Splunk SPL. Both remain `partial`. The Splunk CIM Processes projection and its native SPL reference remain separately maintained; generic Sigma-to-SPL output is not a replacement for the CIM-based search.
+
+## Adopter runtime evidence
+
+Compilation is only the maintainer-side static check. Adopters can execute the shared positive and negative fixtures in their own non-production or isolated-lab SIEM and submit results using the [adopter-driven conformance contract](adopter-siem-conformance.md). That contract validates evidence completeness and expected outcomes without requiring the repository to host a SIEM or receive credentials. Evidence is still reviewed; the evidence validator does not independently attest to execution.
 
 ## Promotion evidence
 
@@ -32,4 +36,4 @@ Before changing a backend to `supported`, attach:
 4. Query semantics review, including case/null/time behavior and any backend-specific processing.
 5. Operational evidence for scheduling, permissions, performance, alert routing, and rollback.
 
-Never promote a backend based on compilation alone.
+Never promote a backend based on compilation alone or a structurally valid evidence file alone.
