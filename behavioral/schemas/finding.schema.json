@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/detection-rules/behavioral/finding.schema.json",
+  "title": "Behavioral detection finding",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "detector_id", "signal", "severity", "entity", "window", "evidence", "explanation"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "detector_id": {"type": "string", "minLength": 1},
+    "signal": {"enum": ["new_command", "frequency_spike", "watchlist_match"]},
+    "severity": {"enum": ["low", "medium", "high"]},
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["user", "host", "executable"],
+      "properties": {
+        "user": {"type": "string", "minLength": 1},
+        "host": {"type": "string", "minLength": 1},
+        "executable": {"type": "string", "minLength": 1}
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": {
+        "start": {"type": "string", "format": "date-time"},
+        "end": {"type": "string", "format": "date-time"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evaluation_count", "baseline_count", "baseline_observations", "baseline_share", "evaluation_share"],
+      "properties": {
+        "evaluation_count": {"type": "integer", "minimum": 1},
+        "baseline_count": {"type": "integer", "minimum": 0},
+        "baseline_observations": {"type": "integer", "minimum": 0},
+        "baseline_share": {"type": "number", "minimum": 0, "maximum": 1},
+        "evaluation_share": {"type": "number", "minimum": 0, "maximum": 1}
+      }
+    },
+    "explanation": {"type": "string", "minLength": 1}
+  }
+}
