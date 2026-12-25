@@ -8,6 +8,8 @@ The portable Sigma rule is the source of truth. This framework compiles declared
 
 The isolated backend validation environment is defined in `requirements-backend-ci.txt`. It is separate from the repository's existing syntax-validation dependencies so backend upgrades do not silently change unrelated validators.
 
+Sigma CLI target names are backend-specific. The current Elasticsearch reference uses the `eql` target (not a generic `elasticsearch` target). The Splunk reference uses the `splunk` target with `--without-pipeline` so this first pass preserves the rule's declared field names rather than silently applying an unrelated vendor mapping. A production Splunk deployment should use a reviewed processing pipeline and explicit CIM field projection.
+
 ## Compatibility states
 
 - `supported`: conversion, field mapping, and target-runtime behavior have been validated with documented evidence.
@@ -19,7 +21,7 @@ A successful converter run only proves that the pinned converter emitted a query
 
 ## Current scope
 
-The first conformance entry compiles the PowerShell encoded-command Sigma rule for Elasticsearch and Splunk. Both remain `partial`. The Splunk CIM Processes projection and its native SPL reference remain separately maintained; the generated generic SPL query is not a replacement for the CIM-based search.
+The first conformance entry compiles the PowerShell encoded-command Sigma rule for Elasticsearch EQL and Splunk SPL. Both remain `partial`. The Splunk CIM Processes projection and its native SPL reference remain separately maintained; the generic Sigma-to-SPL output is not a replacement for the CIM-based search.
 
 ## Promotion evidence
 
