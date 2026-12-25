@@ -11,7 +11,7 @@ detections:
       - "process.command_line"
     targets:
       elasticsearch:
-        sigma_target: "eql"
+        sigma_target: "elasticsearch"
         without_pipeline: true
         field_model: "ECS"
         required_query_terms:
