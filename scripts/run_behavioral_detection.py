@@ -40,14 +40,13 @@ def get_field(obj: dict[str, Any], dotted: str) -> Any:
     return value
 
 
-def normalize_event(event: dict[str, Any]) -> tuple[tuple[str, str], str, dt.datetime]:
+def normalize_event(event: dict[str, Any]) -> tuple[tuple[str, str], str, dt.datetime, str | None]:
     user = get_field(event, "user.name")
     host = get_field(event, "host.name")
     executable = get_field(event, "process.executable") or get_field(event, "process.name")
     timestamp = event.get("@timestamp")
     if not all(isinstance(v, str) and v.strip() for v in (user, host, executable, timestamp)):
         raise ValueError("event requires non-empty @timestamp, user.name, host.name, and process.name or process.executable")
-    # Keep only the executable basename. Never retain command-line arguments.
     executable_name = pathlib.PurePosixPath(executable.strip()).name.lower()
     if not executable_name:
         raise ValueError("process executable must have a basename")
@@ -57,7 +56,34 @@ def normalize_event(event: dict[str, Any]) -> tuple[tuple[str, str], str, dt.dat
         raise ValueError(f"invalid @timestamp {timestamp!r}") from exc
     if parsed.tzinfo is None:
         raise ValueError("@timestamp must include a timezone")
-    return (user.strip(), host.strip()), executable_name, parsed.astimezone(dt.timezone.utc)
+    event_id = event.get("event", {}).get("id") if isinstance(event.get("event"), dict) else None
+    if event_id is not None and (not isinstance(event_id, str) or not event_id.strip()):
+        raise ValueError("event.id must be a non-empty string when present")
+    return (user.strip(), host.strip()), executable_name, parsed.astimezone(dt.timezone.utc), event_id
+
+
+def deduplicate(events: list[dict[str, Any]]) -> list[tuple[tuple[str, str], str, dt.datetime]]:
+    """Drop repeated event.id values within this input set; retain events without IDs."""
+    seen: dict[str, tuple[tuple[str, str], str, dt.datetime]] = {}
+    normalized = []
+    for event in events:
+        key, executable, timestamp, event_id = normalize_event(event)
+        current = (key, executable, timestamp)
+        if event_id is not None:
+            previous = seen.get(event_id)
+            if previous is not None:
+                if previous != current:
+                    raise ValueError(f"conflicting records share event.id {event_id!r}")
+                continue
+            seen[event_id] = current
+        normalized.append(current)
+    return normalized
+
+
+def window_start(timestamp: dt.datetime, window_minutes: int) -> dt.datetime:
+    epoch = int(timestamp.timestamp())
+    width = window_minutes * 60
+    return dt.datetime.fromtimestamp((epoch // width) * width, tz=dt.timezone.utc)
 
 
 def run_detector(detector: dict[str, Any], training: list[dict[str, Any]], evaluation: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -70,31 +96,33 @@ def run_detector(detector: dict[str, Any], training: list[dict[str, Any]], evalu
     minimum_spike_count = int(eval_cfg["minimum_spike_count"])
     spike_multiplier = float(eval_cfg["spike_multiplier"])
     minimum_share = float(eval_cfg["minimum_baseline_share"])
+    window_minutes = int(eval_cfg["window_minutes"])
+    if window_minutes < 1 or window_minutes > 1440:
+        raise ValueError("evaluation.window_minutes must be between 1 and 1440")
     watchlist = {str(v).lower() for v in detector.get("watchlist", {}).get("executable_names", [])}
+
     baseline: dict[tuple[str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
     totals: collections.Counter[tuple[str, str]] = collections.Counter()
-    eval_counts: dict[tuple[str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
-    eval_times: dict[tuple[str, str], list[dt.datetime]] = collections.defaultdict(list)
-
-    for event in training:
-        key, executable, _ = normalize_event(event)
+    for key, executable, _ in deduplicate(training):
         baseline[key][executable] += 1
         totals[key] += 1
-    for event in evaluation:
-        key, executable, timestamp = normalize_event(event)
-        eval_counts[key][executable] += 1
-        eval_times[key].append(timestamp)
+
+    windows: dict[tuple[tuple[str, str], dt.datetime], collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    window_times: dict[tuple[tuple[str, str], dt.datetime], list[dt.datetime]] = collections.defaultdict(list)
+    for key, executable, timestamp in deduplicate(evaluation):
+        start = window_start(timestamp, window_minutes)
+        window_key = (key, start)
+        windows[window_key][executable] += 1
+        window_times[window_key].append(timestamp)
 
     findings = []
     signals = set(detector["signals"])
-    for key, commands in sorted(eval_counts.items()):
+    for (key, start), commands in sorted(windows.items(), key=lambda item: (item[0][0], item[0][1])):
         user, host = key
         baseline_total = totals[key]
-        # No anomaly inference from an immature/cold-start baseline.
         mature = baseline_total >= minimum_observations
         evaluation_total = sum(commands.values())
-        start = min(eval_times[key]).isoformat().replace("+00:00", "Z")
-        end = max(eval_times[key]).isoformat().replace("+00:00", "Z")
+        end = start + dt.timedelta(minutes=window_minutes)
         for executable, count in sorted(commands.items()):
             prior = baseline[key][executable]
             baseline_share = prior / baseline_total if baseline_total else 0.0
@@ -103,7 +131,7 @@ def run_detector(detector: dict[str, Any], training: list[dict[str, Any]], evalu
             if mature and "new_command" in signals and prior == 0:
                 candidates.append(("new_command", "medium", "Executable was not observed in the mature training baseline."))
             if mature and "frequency_spike" in signals and count >= minimum_spike_count and baseline_share >= minimum_share and evaluation_share >= baseline_share * spike_multiplier:
-                candidates.append(("frequency_spike", "high", "Executable share in the evaluation batch exceeded its training share by the configured multiplier and minimum count."))
+                candidates.append(("frequency_spike", "high", "Executable share in this bounded event-time window exceeded its training share by the configured multiplier and minimum count."))
             if "watchlist_match" in signals and executable in watchlist:
                 candidates.append(("watchlist_match", "high", "Executable matched the detector's explicit watchlist policy."))
             for signal, severity, explanation in candidates:
@@ -113,7 +141,10 @@ def run_detector(detector: dict[str, Any], training: list[dict[str, Any]], evalu
                     "signal": signal,
                     "severity": severity,
                     "entity": {"user": user, "host": host, "executable": executable},
-                    "window": {"start": start, "end": end},
+                    "window": {
+                        "start": start.isoformat().replace("+00:00", "Z"),
+                        "end": end.isoformat().replace("+00:00", "Z")
+                    },
                     "evidence": {
                         "evaluation_count": count,
                         "baseline_count": prior,

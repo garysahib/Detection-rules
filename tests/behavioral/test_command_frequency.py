@@ -51,6 +51,62 @@ class CommandFrequencyTests(unittest.TestCase):
         self.assertEqual(1, len(spike))
         self.assertEqual("grep", spike[0]["entity"]["executable"])
         self.assertEqual(30, spike[0]["evidence"]["evaluation_count"])
+        self.assertEqual("2026-12-25T11:00:00Z", spike[0]["window"]["start"])
+        self.assertEqual("2026-12-25T12:00:00Z", spike[0]["window"]["end"])
+
+    def test_separate_windows_do_not_combine_to_meet_minimum_count(self):
+        training = []
+        for index in range(30):
+            training.append({
+                "@timestamp": f"2026-12-01T10:{index:02d}:00Z",
+                "user": {"name": "bob"}, "host": {"name": "linux-02"},
+                "process": {"name": "grep" if index == 0 else "ls"}
+            })
+        evaluation = [{
+            "@timestamp": f"2026-12-25T11:{index:02d}:00Z",
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        } for index in range(30)]
+        evaluation.extend([{
+            "@timestamp": f"2026-12-25T12:{index:02d}:00Z",
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        } for index in range(30)])
+        findings = run_detector(self.detector, training, evaluation)
+        spikes = [item for item in findings if item["signal"] == "frequency_spike"]
+        self.assertEqual(2, len(spikes))
+        self.assertTrue(all(item["evidence"]["evaluation_count"] == 30 for item in spikes))
+        self.assertNotEqual(spikes[0]["window"]["start"], spikes[1]["window"]["start"])
+
+    def test_duplicate_event_ids_are_counted_once(self):
+        training = []
+        for index in range(30):
+            training.append({
+                "@timestamp": f"2026-12-01T10:{index:02d}:00Z",
+                "event": {"id": f"train-{index}"},
+                "user": {"name": "bob"}, "host": {"name": "linux-02"},
+                "process": {"name": "grep" if index == 0 else "ls"}
+            })
+        evaluation = [{
+            "@timestamp": "2026-12-25T11:01:00Z",
+            "event": {"id": "same-event"},
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        } for _ in range(40)]
+        findings = run_detector(self.detector, training, evaluation)
+        self.assertFalse(any(item["signal"] == "frequency_spike" for item in findings))
+
+    def test_conflicting_duplicate_event_id_fails_closed(self):
+        event = {
+            "@timestamp": "2026-12-25T11:01:00Z",
+            "event": {"id": "collision"},
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        }
+        conflicting = dict(event)
+        conflicting["process"] = {"name": "bash"}
+        with self.assertRaisesRegex(ValueError, "conflicting records share event.id"):
+            run_detector(self.detector, [event, conflicting], self.evaluation)
 
     def test_cold_start_suppresses_new_command_but_not_watchlist(self):
         findings = run_detector(self.detector, self.training[:5], self.evaluation)
