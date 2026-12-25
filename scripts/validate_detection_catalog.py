@@ -148,12 +148,15 @@ def validate() -> list[str]:
 
         try:
             source = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
-            require(isinstance(source, dict) and str(source.get("id")) == (rid if detector_type == "sigma" else str(source.get("id"))),
-                    f"{prefix}: source ID is missing or does not match catalog UUID", errors)
             if detector_type == "sigma":
+                require(isinstance(source, dict) and str(source.get("id")) == rid,
+                        f"{prefix}: Sigma UUID does not match catalog UUID", errors)
+
                 require(isinstance(source, dict) and source.get("status") == record.get("lifecycle"),
                         f"{prefix}: catalog lifecycle must match Sigma status", errors)
             else:
+                require(isinstance(source, dict) and bool(source.get("id")),
+                        f"{prefix}: behavioral detector ID is required", errors)
                 require(isinstance(source, dict) and source.get("type") == "behavioral",
                         f"{prefix}: behavioral source must declare type: behavioral", errors)
                 require(isinstance(source, dict) and source.get("status") == record.get("lifecycle"),
