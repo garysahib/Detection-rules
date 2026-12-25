@@ -1,0 +1,1743 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/wardlattice/defense/enterprise-risk-v1.json",
+  "title": "Wardlattice enterprise context and exposure risk contracts v1",
+  "description": "Offline, scoped enterprise context, risk profile, exposure triage and decision. A validated record is not an attestation or live authorization.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/snapshot"
+    },
+    {
+      "$ref": "#/$defs/profile"
+    },
+    {
+      "$ref": "#/$defs/triage"
+    },
+    {
+      "$ref": "#/$defs/decision"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "target_type": {
+      "enum": [
+        "endpoint",
+        "identity_session"
+      ]
+    },
+    "criticality": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical",
+        "unknown"
+      ]
+    },
+    "risk_band": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_type": {
+          "$ref": "#/$defs/target_type"
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "target_type",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "source_ref": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "source_id",
+        "evidence_id",
+        "observed_at"
+      ],
+      "additionalProperties": false
+    },
+    "asset": {
+      "type": "object",
+      "properties": {
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "criticality": {
+          "$ref": "#/$defs/criticality"
+        },
+        "identity_privilege": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "dependency_impact": {
+          "$ref": "#/$defs/criticality"
+        },
+        "network_exposure": {
+          "enum": [
+            "internet_exposed",
+            "internal",
+            "isolated",
+            "unknown"
+          ]
+        },
+        "protected": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "provenance",
+        "criticality",
+        "identity_privilege",
+        "dependency_impact",
+        "network_exposure",
+        "protected"
+      ],
+      "additionalProperties": false
+    },
+    "signal": {
+      "type": "object",
+      "properties": {
+        "signal_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "category": {
+          "enum": [
+            "exploit_like_behavior",
+            "suspicious_activity",
+            "control_failure",
+            "exposure_observation"
+          ]
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "signal_id",
+        "scope",
+        "provenance",
+        "category",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "cve_id": {
+      "type": "string",
+      "minLength": 13,
+      "maxLength": 32,
+      "pattern": "^CVE-[0-9]{4}-[0-9]{4,}$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "cvss": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "enum": [
+            "3.0",
+            "3.1",
+            "4.0"
+          ]
+        },
+        "base_tenths": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "reference_type": {
+          "enum": [
+            "cve",
+            "advisory"
+          ]
+        },
+        "reference_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "version",
+        "base_tenths",
+        "provenance",
+        "reference_type",
+        "reference_id"
+      ],
+      "additionalProperties": false
+    },
+    "epss": {
+      "type": "object",
+      "properties": {
+        "probability_basis_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "cve_id": {
+          "$ref": "#/$defs/cve_id"
+        }
+      },
+      "required": [
+        "probability_basis_points",
+        "provenance",
+        "cve_id"
+      ],
+      "additionalProperties": false
+    },
+    "kev": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "listed",
+            "not_listed"
+          ]
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "cve_id": {
+          "$ref": "#/$defs/cve_id"
+        }
+      },
+      "required": [
+        "status",
+        "provenance",
+        "cve_id"
+      ],
+      "additionalProperties": false
+    },
+    "exposure": {
+      "type": "object",
+      "properties": {
+        "exposure_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "component_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "classification": {
+          "enum": [
+            "suspected_zero_day",
+            "known_vulnerability"
+          ]
+        },
+        "cve_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cve_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "advisory_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "disclosed_at": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/timestamp"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "applicability": {
+          "enum": [
+            "affected",
+            "suspected_affected",
+            "not_affected",
+            "unknown"
+          ]
+        },
+        "patch_status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "applied",
+            "unknown"
+          ]
+        },
+        "mitigation_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "none",
+            "unknown"
+          ]
+        },
+        "exploitation_status": {
+          "enum": [
+            "observed_local",
+            "reported_in_wild",
+            "no_known_exploitation",
+            "unknown"
+          ]
+        },
+        "cvss": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cvss"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "epss": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/epss"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kev": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/kev"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exploitation_evidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/source_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "exposure_id",
+        "component_id",
+        "scope",
+        "provenance",
+        "classification",
+        "cve_id",
+        "advisory_id",
+        "disclosed_at",
+        "applicability",
+        "patch_status",
+        "mitigation_status",
+        "exploitation_status",
+        "cvss",
+        "epss",
+        "kev",
+        "exploitation_evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "classification": {
+                "const": "known_vulnerability"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "disclosed_at": {
+                "$ref": "#/$defs/timestamp"
+              }
+            },
+            "anyOf": [
+              {
+                "properties": {
+                  "cve_id": {
+                    "$ref": "#/$defs/cve_id"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "advisory_id": {
+                    "$ref": "#/$defs/identifier"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "cve_id": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "epss": {
+                "type": "null"
+              },
+              "kev": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "exploitation_status": {
+                "enum": [
+                  "observed_local",
+                  "reported_in_wild"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "exploitation_evidence": {
+                "$ref": "#/$defs/source_ref"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "exploitation_evidence": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "snapshot": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "enterprise_snapshot"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "captured_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "coverage": {
+          "enum": [
+            "reviewed",
+            "partial",
+            "unknown"
+          ]
+        },
+        "asset": {
+          "$ref": "#/$defs/asset"
+        },
+        "signals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/signal"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "exposures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exposure"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "snapshot_id",
+        "scope",
+        "captured_at",
+        "coverage",
+        "asset",
+        "signals",
+        "exposures"
+      ],
+      "additionalProperties": false
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "enterprise_profile"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "profile_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "mode": {
+          "const": "simulation"
+        },
+        "max_snapshot_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_inventory_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "max_signal_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_exposure_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "max_intel_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 604800
+        },
+        "min_signal_confidence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "min_independent_sources": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10
+        },
+        "source_allowlists": {
+          "type": "object",
+          "properties": {
+            "inventory": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "signal": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "exposure": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "cvss": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "epss": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "kev": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            },
+            "exploitation": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/identifier"
+              },
+              "minItems": 1,
+              "maxItems": 64,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "inventory",
+            "signal",
+            "exposure",
+            "cvss",
+            "epss",
+            "kev",
+            "exploitation"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "profile_id",
+        "profile_version",
+        "mode",
+        "max_snapshot_age_seconds",
+        "max_inventory_age_seconds",
+        "max_signal_age_seconds",
+        "max_exposure_age_seconds",
+        "max_intel_age_seconds",
+        "min_signal_confidence",
+        "min_independent_sources",
+        "source_allowlists"
+      ],
+      "additionalProperties": false
+    },
+    "recommendation": {
+      "enum": [
+        "verify_inventory_and_sources",
+        "verify_affected_component",
+        "investigate_behavior",
+        "escalate_incident_review",
+        "review_compensating_controls",
+        "prioritize_patch_validation",
+        "verify_patch_effectiveness",
+        "monitor_for_advisory",
+        "review_intelligence_conflict"
+      ]
+    },
+    "gap": {
+      "enum": [
+        "no_cve",
+        "no_disclosure",
+        "no_cvss",
+        "no_epss",
+        "no_kev",
+        "patch_unknown",
+        "exploit_status_unknown",
+        "applicability_unknown",
+        "mitigation_unknown",
+        "conflicting_exploitation_status",
+        "patch_requires_verification"
+      ]
+    },
+    "factors": {
+      "type": "object",
+      "properties": {
+        "cvss_points": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "applicability_floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "exploit_floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "kev_floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "zero_day_floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "epss_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "internet_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "asset_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "cvss_points",
+        "applicability_floor",
+        "exploit_floor",
+        "kev_floor",
+        "zero_day_floor",
+        "epss_points",
+        "internet_points",
+        "asset_points"
+      ],
+      "additionalProperties": false
+    },
+    "exposure_risk": {
+      "type": "object",
+      "properties": {
+        "exposure_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "component_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "cve_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/cve_id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "advisory_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classification": {
+          "enum": [
+            "suspected_zero_day",
+            "known_vulnerability"
+          ]
+        },
+        "applicability": {
+          "enum": [
+            "affected",
+            "suspected_affected",
+            "not_affected",
+            "unknown"
+          ]
+        },
+        "patch_status": {
+          "enum": [
+            "available",
+            "unavailable",
+            "applied",
+            "unknown"
+          ]
+        },
+        "mitigation_status": {
+          "enum": [
+            "verified",
+            "unverified",
+            "none",
+            "unknown"
+          ]
+        },
+        "exploitation_status": {
+          "enum": [
+            "observed_local",
+            "reported_in_wild",
+            "no_known_exploitation",
+            "unknown"
+          ]
+        },
+        "disclosure_age_days": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3652058
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "score": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "band": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/risk_band"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factors": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/factors"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intel": {
+          "type": "object",
+          "properties": {
+            "cvss": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/cvss"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "epss": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/epss"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "kev": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/kev"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "cvss",
+            "epss",
+            "kev"
+          ],
+          "additionalProperties": false
+        },
+        "provenance": {
+          "$ref": "#/$defs/source_ref"
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          },
+          "minItems": 0,
+          "maxItems": 10,
+          "uniqueItems": true
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recommendation"
+          },
+          "minItems": 0,
+          "maxItems": 9,
+          "uniqueItems": true
+        },
+        "exploitation_evidence": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/source_ref"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "exposure_id",
+        "component_id",
+        "cve_id",
+        "advisory_id",
+        "classification",
+        "applicability",
+        "patch_status",
+        "mitigation_status",
+        "exploitation_status",
+        "disclosure_age_days",
+        "score",
+        "band",
+        "factors",
+        "intel",
+        "provenance",
+        "gaps",
+        "recommendations",
+        "exploitation_evidence"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "applicability": {
+                "enum": [
+                  "affected",
+                  "suspected_affected"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "score": {
+                "type": "integer"
+              },
+              "band": {
+                "$ref": "#/$defs/risk_band"
+              },
+              "factors": {
+                "$ref": "#/$defs/factors"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "score": {
+                "type": "null"
+              },
+              "band": {
+                "type": "null"
+              },
+              "factors": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "review_reason": {
+      "enum": [
+        "snapshot_stale_or_future",
+        "inventory_stale_or_future",
+        "source_not_allowlisted",
+        "scope_mismatch",
+        "duplicate_signal_or_evidence",
+        "duplicate_exposure_or_component_vulnerability",
+        "signal_stale_or_future",
+        "exposure_stale_or_future",
+        "intelligence_stale_or_future",
+        "future_disclosure",
+        "unknown_inventory",
+        "coverage_incomplete",
+        "unknown_applicability",
+        "conflicting_applicability",
+        "intelligence_identity_mismatch",
+        "conflicting_intelligence"
+      ]
+    },
+    "no_execution": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "not_executed"
+        },
+        "live_authorization": {
+          "const": false
+        }
+      },
+      "required": [
+        "status",
+        "live_authorization"
+      ],
+      "additionalProperties": false
+    },
+    "triage": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "enterprise_triage"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "evaluation_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "evaluated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "mode": {
+          "const": "simulation"
+        },
+        "snapshot_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "snapshot_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "profile_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "profile_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "profile_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "model": {
+          "const": "enterprise-risk-v1"
+        },
+        "status": {
+          "enum": [
+            "assessed",
+            "review_required"
+          ]
+        },
+        "review_reasons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/review_reason"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "coverage": {
+          "enum": [
+            "reviewed",
+            "partial",
+            "unknown"
+          ]
+        },
+        "max_exposure_score": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "exposure_assessments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exposure_risk"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recommendation"
+          },
+          "minItems": 0,
+          "maxItems": 9,
+          "uniqueItems": true
+        },
+        "execution": {
+          "$ref": "#/$defs/no_execution"
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "evaluation_id",
+        "evaluated_at",
+        "mode",
+        "snapshot_id",
+        "scope",
+        "snapshot_digest",
+        "profile_digest",
+        "profile_id",
+        "profile_version",
+        "model",
+        "status",
+        "review_reasons",
+        "coverage",
+        "max_exposure_score",
+        "exposure_assessments",
+        "recommendations",
+        "execution"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "assessed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "review_reasons": {
+                "maxItems": 0
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "review_reasons": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "contextual_risk": {
+      "type": "object",
+      "properties": {
+        "base_threat_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "effective_threat_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "effective_action_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "effective_criticality": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "effective_privilege": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "network_exposure": {
+          "enum": [
+            "internet_exposed",
+            "internal",
+            "isolated"
+          ]
+        },
+        "distinct_signal_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "correlated_signal_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "correlated_evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "correlation_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "network_points": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "max_exposure_score": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "enterprise_priority_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "enterprise_priority_band": {
+          "$ref": "#/$defs/risk_band"
+        }
+      },
+      "required": [
+        "base_threat_score",
+        "effective_threat_score",
+        "effective_action_score",
+        "effective_criticality",
+        "effective_privilege",
+        "network_exposure",
+        "distinct_signal_sources",
+        "correlated_signal_ids",
+        "correlated_evidence_ids",
+        "correlation_points",
+        "network_points",
+        "max_exposure_score",
+        "enterprise_priority_score",
+        "enterprise_priority_band"
+      ],
+      "additionalProperties": false
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "enterprise_decision"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "evaluation_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "evaluated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "mode": {
+          "const": "simulation"
+        },
+        "proposal_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "base_context_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "snapshot_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "profile_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "approval_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "effective_context_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "triage": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/triage"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "risk": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/contextual_risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "enum": [
+            "deny",
+            "approval_required",
+            "recommend_only",
+            "auto_simulation",
+            "approved_simulation"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "base_policy_denied",
+            "enterprise_review_required",
+            "effective_policy_decision"
+          ]
+        },
+        "defense_decision": {
+          "oneOf": [
+            {
+              "$ref": "https://example.invalid/wardlattice/defense/decision-contract-v1.json#/$defs/result"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "$ref": "#/$defs/no_execution"
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "evaluation_id",
+        "evaluated_at",
+        "mode",
+        "proposal_digest",
+        "base_context_digest",
+        "policy_digest",
+        "snapshot_digest",
+        "profile_digest",
+        "approval_digest",
+        "effective_context_digest",
+        "triage",
+        "risk",
+        "decision",
+        "reason",
+        "defense_decision",
+        "execution"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "enum": [
+                  "auto_simulation",
+                  "approved_simulation",
+                  "approval_required",
+                  "recommend_only"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "triage": {
+                "$ref": "#/$defs/triage"
+              },
+              "defense_decision": {
+                "$ref": "https://example.invalid/wardlattice/defense/decision-contract-v1.json#/$defs/result"
+              },
+              "effective_context_digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "base_policy_denied"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "triage": {
+                "type": "null"
+              },
+              "decision": {
+                "const": "deny"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "enterprise_review_required"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "decision": {
+                "const": "deny"
+              },
+              "defense_decision": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "effective_policy_decision"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "triage": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/triage"
+                  },
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "assessed"
+                      }
+                    }
+                  }
+                ]
+              },
+              "defense_decision": {
+                "$ref": "https://example.invalid/wardlattice/defense/decision-contract-v1.json#/$defs/result"
+              },
+              "effective_context_digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "base_policy_denied"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "allOf": [
+                  {
+                    "$ref": "https://example.invalid/wardlattice/defense/decision-contract-v1.json#/$defs/result"
+                  },
+                  {
+                    "properties": {
+                      "decision": {
+                        "const": "deny"
+                      }
+                    }
+                  }
+                ]
+              },
+              "effective_context_digest": {
+                "type": "null"
+              },
+              "risk": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "reason": {
+                "const": "enterprise_review_required"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "triage": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/triage"
+                  },
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "review_required"
+                      }
+                    }
+                  }
+                ]
+              },
+              "effective_context_digest": {
+                "type": "null"
+              },
+              "risk": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "deny"
+              },
+              "defense_decision": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "properties": {
+                  "decision": {
+                    "const": "deny"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approval_required"
+              },
+              "defense_decision": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "properties": {
+                  "decision": {
+                    "const": "approval_required"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "recommend_only"
+              },
+              "defense_decision": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "properties": {
+                  "decision": {
+                    "const": "recommend_only"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "auto_simulation"
+              },
+              "defense_decision": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "properties": {
+                  "decision": {
+                    "const": "auto_simulation"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approved_simulation"
+              },
+              "defense_decision": {
+                "type": "object"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "defense_decision": {
+                "properties": {
+                  "decision": {
+                    "const": "approved_simulation"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

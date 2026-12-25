@@ -3,3 +3,5 @@
 Store sanitized fixtures and expected outcomes. Organize by positive and negative cases, then domain or rule ID. Keep fixture schemas documented.
 
 The experimental [defense simulation](../defense/README.md) uses synthetic records under `defense/examples/` and `tests/test_defense_simulation.py` for contract, risk, independent approval, denial, and simulation-only regression tests. Run them with `python -m unittest discover -s tests -p 'test_defense_simulation.py' -v`. These are not live authorization, identity attestation or enforcement tests.
+
+The [enterprise risk reference](../defense/enterprise-risk.md) uses synthetic snapshots and intelligence records under `defense/enterprise_examples/` and `tests/test_enterprise_risk.py`. Run `python -m unittest discover -s tests -p 'test_enterprise_risk.py' -v`. Tests cover zero-day and disclosed-CVE triage, evidence/source/freshness checks, context-bound approvals and no real execution. Fictional CVE-shaped IDs are not real vulnerability intelligence.
