@@ -1,0 +1,23 @@
+version: "1.0"
+description: Deterministic positive and negative replay cases for supported Sigma rules.
+cases:
+  - id: powershell-encoded-positive
+    description: PowerShell encoded command should match.
+    rule: endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml
+    event: tests/fixtures/detection-replay/powershell-encoded.json
+    expected_match: true
+  - id: powershell-benign-negative
+    description: Ordinary PowerShell execution should not match.
+    rule: endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml
+    event: tests/fixtures/detection-replay/powershell-benign.json
+    expected_match: false
+  - id: cloudtrail-stop-logging-positive
+    description: CloudTrail StopLogging API activity should match.
+    rule: cloud/aws/cloudtrail/cloudtrail_logging_disabled_or_trail_deleted.yml
+    event: tests/fixtures/aws-cloudtrail/ocsf-cloudtrail-stop-logging.json
+    expected_match: true
+  - id: cloudtrail-unrelated-api-negative
+    description: Unrelated CloudTrail management API activity should not match.
+    rule: cloud/aws/cloudtrail/cloudtrail_logging_disabled_or_trail_deleted.yml
+    event: tests/fixtures/aws-cloudtrail/ocsf-api-activity.json
+    expected_match: false

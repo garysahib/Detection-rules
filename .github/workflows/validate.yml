@@ -48,5 +48,7 @@ jobs:
         run: python scripts/validate_telemetry_contracts.py
       - name: Validate source-to-backend interoperability matrix
         run: python scripts/validate_interoperability.py
+      - name: Replay detection positive and negative fixtures
+        run: python scripts/run_detection_tests.py
       - name: Run validator unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
