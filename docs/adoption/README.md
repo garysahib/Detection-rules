@@ -1,6 +1,6 @@
-# Adopt this detection library
+# Adopt Wardlattice
 
-This project is a reusable detection-engineering library. You can adopt only the layers you need: detection content, source contracts, normalized schemas, backend projections, or the test framework. You do not need to use Falcon, OCSF exclusively, Elastic, or Splunk.
+Wardlattice currently provides a reusable detection-engineering foundation for the planned [open autonomous defense platform](../architecture/autonomous-defense-roadmap.md). You can adopt only the layers you need: detection content, source contracts, normalized schemas, backend projections, or the test framework. You do not need to use Falcon, OCSF exclusively, Elastic, or Splunk.
 
 ## Start here
 
