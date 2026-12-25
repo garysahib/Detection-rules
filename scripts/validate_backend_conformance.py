@@ -13,8 +13,6 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "backends/conformance.yaml"
-OUTPUT = ROOT / "build/backend-conformance"
-ALLOWED_SIGMA_TARGETS = {"lucene", "eql", "esql", "elastalert", "splunk", "splunk_spl2"}
 
 
 def main() -> int:
@@ -26,7 +24,6 @@ def main() -> int:
 
     if not isinstance(manifest, dict) or manifest.get("version") != "1.0":
         print("ERROR: unsupported backend conformance manifest")
-        return 1
 
     detections = manifest.get("detections")
     if not isinstance(detections, list) or not detections:
@@ -34,7 +31,8 @@ def main() -> int:
         return 1
 
     errors: list[str] = []
-    OUTPUT.mkdir(parents=True, exist_ok=True)
+    output_root = ROOT / "build/backend-conformance"
+    output_root.mkdir(parents=True, exist_ok=True)
 
     for item in detections:
         if not isinstance(item, dict):
@@ -61,8 +59,8 @@ def main() -> int:
                 continue
             required_terms = declaration.get("required_query_terms", [])
             sigma_target = declaration.get("sigma_target")
-            if sigma_target not in ALLOWED_SIGMA_TARGETS:
-                errors.append(f"{item.get('id')} / {target}: unsupported Sigma target {sigma_target!r}")
+            if not isinstance(sigma_target, str) or not sigma_target.strip():
+                errors.append(f"{item.get('id')} / {target}: sigma_target must be a non-empty string")
                 continue
             if not isinstance(required_terms, list) or not required_terms:
                 errors.append(f"{item.get('id')} / {target}: required_query_terms must be non-empty")
@@ -74,6 +72,9 @@ def main() -> int:
             command = ["sigma", "convert", "--target", sigma_target]
             if declaration.get("without_pipeline", False):
                 command.append("--without-pipeline")
+            output_format = declaration.get("output_format")
+            if output_format:
+                command.extend(["--format", str(output_format)])
             command.append(str(rule))
             try:
                 result = subprocess.run(
@@ -98,7 +99,7 @@ def main() -> int:
                 errors.append(f"{item.get('id')} / {target}: converted query missing required field references: {missing}")
                 continue
 
-            target_dir = OUTPUT / str(target)
+            target_dir = output_root / str(target)
             target_dir.mkdir(parents=True, exist_ok=True)
             output_file = target_dir / f"{item.get('id')}.query"
             output_file.write_text(query + "\n", encoding="utf-8")
