@@ -6,7 +6,7 @@
 
 Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
 
-**Current status:** detection-engineering foundation, with offline behavioral reference engines and synthetic tests. Autonomous remediation, continuous learning, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+**Current status:** detection-engineering foundation, offline behavioral reference engines, and an experimental [governed defense simulation](defense/README.md). Continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
 
 Formerly known as Detection-rules; the existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
 
@@ -23,6 +23,10 @@ Formerly known as Detection-rules; the existing detection IDs, paths, schemas, e
 - Verify outcomes, audit every decision, roll back when safe and appropriate, and feed reviewed outcomes into future improvements.
 
 The AI or analytics layer may propose actions, but it must never authorize its own permissions or bypass the independent policy enforcement boundary.
+
+## Governed defense simulation (experimental)
+
+The first offline defense decision engine evaluates scoped proposals against separately controlled policy, evidence, asset context and approval records. It separates threat risk from action-impact risk, requires independent approval for medium/high/critical action risk, and never authorizes or performs live changes. [Run the synthetic examples and inspect the security boundaries](defense/README.md).
 
 ## Core model (implemented foundation)
 

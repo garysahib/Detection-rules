@@ -1,0 +1,30 @@
+{
+  "contract_version": "1.0",
+  "record_type": "context",
+  "context_id": "lab-context-01",
+  "captured_at": "2026-12-25T12:00:10Z",
+  "requester_id": "detector-reference",
+  "finding": {
+    "finding_id": "synthetic-finding-01",
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01",
+    "observed_at": "2026-12-25T12:00:00Z",
+    "severity": "critical",
+    "confidence": 90,
+    "evidence_ids": [
+      "fixture-event-01",
+      "fixture-event-02"
+    ]
+  },
+  "target": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01",
+    "observed_at": "2026-12-25T12:00:05Z",
+    "criticality": "low",
+    "privilege": "no",
+    "protected": false,
+    "state": "active"
+  }
+}

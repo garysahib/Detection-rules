@@ -1,0 +1,872 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/wardlattice/defense/decision-contract-v1.json",
+  "title": "Wardlattice simulation-only defense contracts v1",
+  "description": "Proposals, separate trusted inputs, and simulation result. Schema validity does not imply authenticity, policy authorization, or execution.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/proposal"
+    },
+    {
+      "$ref": "#/$defs/context"
+    },
+    {
+      "$ref": "#/$defs/policy"
+    },
+    {
+      "$ref": "#/$defs/approval"
+    },
+    {
+      "$ref": "#/$defs/result"
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "kind": {
+      "enum": [
+        "recommend_investigation",
+        "tag_for_review",
+        "isolate_endpoint",
+        "revoke_session"
+      ]
+    },
+    "target_type": {
+      "enum": [
+        "endpoint",
+        "identity_session"
+      ]
+    },
+    "criticality": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical",
+        "unknown"
+      ]
+    },
+    "risk_band": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "action": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_type": {
+          "$ref": "#/$defs/target_type"
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        }
+      },
+      "required": [
+        "kind",
+        "tenant_id",
+        "target_type",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "proposal": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "proposal"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "proposal_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "requester_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "finding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "proposal_id",
+        "requester_id",
+        "finding_id",
+        "issued_at",
+        "expires_at",
+        "action"
+      ],
+      "additionalProperties": false
+    },
+    "finding": {
+      "type": "object",
+      "properties": {
+        "finding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "tenant_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_type": {
+          "$ref": "#/$defs/target_type"
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "severity": {
+          "enum": [
+            "informational",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "finding_id",
+        "tenant_id",
+        "target_type",
+        "target_id",
+        "observed_at",
+        "severity",
+        "confidence",
+        "evidence_ids"
+      ],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target_type": {
+          "$ref": "#/$defs/target_type"
+        },
+        "target_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "criticality": {
+          "$ref": "#/$defs/criticality"
+        },
+        "privilege": {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ]
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "inactive",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "tenant_id",
+        "target_type",
+        "target_id",
+        "observed_at",
+        "criticality",
+        "privilege",
+        "protected",
+        "state"
+      ],
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "context"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "context_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "captured_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "requester_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "finding": {
+          "$ref": "#/$defs/finding"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "context_id",
+        "captured_at",
+        "requester_id",
+        "finding",
+        "target"
+      ],
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/kind"
+        },
+        "target_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/target_type"
+          },
+          "minItems": 1,
+          "maxItems": 2,
+          "uniqueItems": true
+        },
+        "allow_auto_simulation": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "target_types",
+        "allow_auto_simulation"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "policy"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "policy_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "mode": {
+          "const": "simulation"
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "allowed_tenants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "requesters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "prohibited_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/kind"
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "min_confidence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "max_context_age_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_proposal_ttl_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        },
+        "max_approval_ttl_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "policy_id",
+        "policy_version",
+        "mode",
+        "enabled",
+        "allowed_tenants",
+        "requesters",
+        "approvers",
+        "allowed_actions",
+        "prohibited_actions",
+        "min_confidence",
+        "max_context_age_seconds",
+        "max_proposal_ttl_seconds",
+        "max_approval_ttl_seconds"
+      ],
+      "additionalProperties": false
+    },
+    "approval": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "approval"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "approval_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "approver_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "decided_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "proposal_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "context_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "approval_id",
+        "approver_id",
+        "decision",
+        "decided_at",
+        "expires_at",
+        "proposal_digest",
+        "context_digest",
+        "policy_digest"
+      ],
+      "additionalProperties": false
+    },
+    "score": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "band": {
+          "$ref": "#/$defs/risk_band"
+        }
+      },
+      "required": [
+        "score",
+        "band"
+      ],
+      "additionalProperties": false
+    },
+    "risk": {
+      "type": "object",
+      "properties": {
+        "threat": {
+          "$ref": "#/$defs/score"
+        },
+        "action": {
+          "$ref": "#/$defs/score"
+        },
+        "confidence": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "asset_criticality": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        },
+        "privilege": {
+          "enum": [
+            "yes",
+            "no"
+          ]
+        },
+        "threat_factors": {
+          "type": "object",
+          "properties": {
+            "severity": {
+              "enum": [
+                "informational",
+                "low",
+                "medium",
+                "high",
+                "critical"
+              ]
+            },
+            "severity_points": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "asset_points": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "severity",
+            "severity_points",
+            "asset_points"
+          ],
+          "additionalProperties": false
+        },
+        "action_factors": {
+          "type": "object",
+          "properties": {
+            "floor_points": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "asset_points": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "privilege_points": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "floor_points",
+            "asset_points",
+            "privilege_points"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "threat",
+        "action",
+        "confidence",
+        "asset_criticality",
+        "privilege",
+        "threat_factors",
+        "action_factors"
+      ],
+      "additionalProperties": false
+    },
+    "plan": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "const": "planned_not_executed"
+        },
+        "expected_outcome": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "verification_criteria": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "rollback_consideration": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "status",
+        "expected_outcome",
+        "verification_criteria",
+        "rollback_consideration"
+      ],
+      "additionalProperties": false
+    },
+    "approval_reference": {
+      "type": "object",
+      "properties": {
+        "approval_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "approver_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        }
+      },
+      "required": [
+        "approval_id",
+        "approver_id",
+        "decision"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "record_type": {
+          "const": "result"
+        },
+        "contract_version": {
+          "const": "1.0"
+        },
+        "evaluation_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "evaluated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "mode": {
+          "const": "simulation"
+        },
+        "proposal_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "requester_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "finding_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "policy_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "policy_version": {
+          "$ref": "#/$defs/identifier"
+        },
+        "proposal_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "policy_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "context_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "approval_digest": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approval": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/approval_reference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "risk": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/risk"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "enum": [
+            "deny",
+            "approval_required",
+            "recommend_only",
+            "auto_simulation",
+            "approved_simulation"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "policy_disabled",
+            "duplicate_policy_action",
+            "expired_proposal",
+            "invalid_proposal_window",
+            "proposal_from_future",
+            "requester_not_allowed",
+            "requester_mismatch",
+            "tenant_not_allowed",
+            "finding_mismatch",
+            "target_mismatch",
+            "stale_or_future_context",
+            "unknown_target_context",
+            "inactive_target",
+            "insufficient_confidence",
+            "unsupported_action",
+            "prohibited_action",
+            "action_not_allowlisted",
+            "target_type_not_allowed",
+            "protected_target",
+            "approval_binding_mismatch",
+            "approval_not_independent",
+            "approver_not_allowed",
+            "approval_invalid_window",
+            "approval_rejected",
+            "approval_required",
+            "recommend_only",
+            "low_risk_allowlisted",
+            "approval_valid"
+          ]
+        },
+        "plan": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/plan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "execution": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_executed"
+            },
+            "live_authorization": {
+              "const": false
+            }
+          },
+          "required": [
+            "status",
+            "live_authorization"
+          ],
+          "additionalProperties": false
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "const": "not_performed"
+            },
+            "reason": {
+              "const": "simulation_only"
+            }
+          },
+          "required": [
+            "status",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "record_type",
+        "contract_version",
+        "evaluation_id",
+        "evaluated_at",
+        "mode",
+        "proposal_id",
+        "requester_id",
+        "finding_id",
+        "action",
+        "policy_id",
+        "policy_version",
+        "proposal_digest",
+        "policy_digest",
+        "context_digest",
+        "approval_digest",
+        "approval",
+        "evidence_ids",
+        "risk",
+        "decision",
+        "reason",
+        "plan",
+        "execution",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "enum": [
+                  "auto_simulation",
+                  "approved_simulation"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "plan": {
+                "$ref": "#/$defs/plan"
+              },
+              "risk": {
+                "$ref": "#/$defs/risk"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "plan": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "decision": {
+                "const": "approved_simulation"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "approval": {
+                "$ref": "#/$defs/approval_reference"
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

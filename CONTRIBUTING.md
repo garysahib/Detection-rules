@@ -1,6 +1,6 @@
 # Contributing to Wardlattice
 
-Review the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md) for the project's direction. The current contribution workflow supports detection content, integrations, and test evidence. Future response and learning features must introduce their own reviewed security contracts and tests; do not add live actuators or credentials as part of detection changes.
+Review the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md) for the project's direction. The current contribution workflow supports detection content, integrations, and test evidence. The experimental [defense simulation](defense/README.md) has separate versioned proposal, context, policy, approval and result contracts. Defense changes require threat-boundary review, negative-path tests and accurate evidence claims; do not add live actuators, credential handling or production approval claims to the simulation reference. Future response and learning features require independent security designs and review.
 
 Start with the [adoption guide](docs/adoption/README.md). It explains how to reuse this repository and how to add a source adapter or SIEM backend without coupling the two.
 
