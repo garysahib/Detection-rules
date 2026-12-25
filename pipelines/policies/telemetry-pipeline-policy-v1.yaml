@@ -1,0 +1,80 @@
+policy_version: "1.0.0"
+policy_id: "telemetry-pipeline-enterprise-baseline"
+mode: "enforce"
+scope:
+  sources: ["crowdstrike_falcon"]
+  normalized_contract: "ocsf"
+  elastic_projection: "ecs"
+  target_elastic_version: "9.5"
+integrity:
+  preserve_original_event: true
+  preserve_normalized_event: true
+  immutable_source_reference_required: true
+  require_event_id_or_deterministic_fingerprint: true
+  record_pipeline_version: true
+  record_schema_version: true
+  record_transformation_outcome: true
+schema:
+  unknown_schema_version: "quarantine"
+  malformed_event: "quarantine"
+  missing_required_fields: "quarantine"
+  schema_drift: "alert_and_quarantine"
+  allow_silent_coercion: false
+filtering:
+  pre_detection_sampling: false
+  pre_detection_drop: false
+  security_stream_must_be_complete: true
+  cost_optimization_stream_must_be_separate: true
+  every_exclusion_requires_policy_id_and_reason: true
+enrichment:
+  optional_failure_behavior: "retain_original_event"
+  external_lookup_required: false
+  per_event_external_lookup: false
+  require_source: true
+  require_observed_at: true
+  require_confidence: true
+  require_ttl_seconds: true
+  overwrite_endpoint_observed_values: false
+  maximum_lookup_timeout_ms: 500
+  maximum_retries: 2
+hydration:
+  enabled: true
+  bounded: true
+  cache_preferred: true
+  require_provenance: true
+  require_freshness_metadata: true
+  stale_data_behavior: "retain_with_stale_marker"
+  failure_behavior: "retain_event_and_emit_metric"
+transport_and_storage:
+  encryption_in_transit: "required"
+  encryption_at_rest: "required"
+  secrets_from_source_control: false
+  least_privilege_identity: true
+  workload_identity_preferred: true
+resilience:
+  idempotent_processing: true
+  retry_with_backoff: true
+  dead_letter_queue: true
+  replay_supported: true
+  backpressure_protection: true
+  poison_event_isolation: true
+observability:
+  required_metrics:
+    - events_received
+    - events_normalized
+    - events_projected
+    - events_quarantined
+    - events_dropped
+    - enrichment_failures
+    - hydration_failures
+    - processing_latency
+    - source_to_detection_lag
+    - schema_drift_count
+  alert_on_unexplained_event_loss: true
+  audit_policy_decisions: true
+deployment:
+  automatic_production_deployment: false
+  require_nonproduction_simulation: true
+  require_mapping_validation: true
+  require_security_owner_approval: true
+  rollback_plan_required: true
