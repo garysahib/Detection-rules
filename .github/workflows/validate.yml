@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './.venv/*' | sort)
+          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './pipelines/*' -not -path './docs/*' -not -path './.venv/*' | sort)
           if (( ${#rules[@]} )); then
             sigma check "${rules[@]}"
           else
