@@ -443,3 +443,208 @@ detections:
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
+
+  - id: "c21f6a74-8b93-4d15-ae26-7f8091a2b301"
+    path: "identity/workforce/authorization/high_privilege_oauth_consent.yml"
+    domain: identity
+    platform: workforce
+    behavior: high_privilege_oauth_consent
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An OAuth application is granted a high-impact directory or application permission."
+    telemetry:
+      event_families: ["identity-audit"]
+      required_fields: ["event.action", "oauth.scope"]
+      source_requirements: "Provider audit events with successful consent semantics and individual normalized granted scopes; preserve actor, app publisher, target, and consent context."
+      normalized_contracts: ["Identity audit adapter contract"]
+    attack:
+      techniques: ["T1098.003"]
+    testing:
+      positive: ["oauth-high-privilege-positive"]
+      negative: ["oauth-low-privilege-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate provider-specific scope meaning, grant success semantics, actor/publisher context, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated identity audit and OAuth scope projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated identity audit and OAuth scope projection."
+    false_positive_guidance: "Approved enterprise application onboarding and administrative consent after security review; verify publisher, requesting principal, tenant policy, and requested scope."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "d32a7b85-9ca4-4e26-bf37-8091a2b3c402"
+    path: "identity/privileged-access/service_principal_credential_added.yml"
+    domain: identity
+    platform: privileged-access
+    behavior: service_principal_credential_addition
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A new credential is added to a service principal, potentially enabling persistent application access."
+    telemetry:
+      event_families: ["identity-audit"]
+      required_fields: ["event.action", "identity.type"]
+      source_requirements: "Provider audit events that distinguish credential creation from rotation, renewal, and generic application updates; retain actor, target, credential type, and expiry."
+      normalized_contracts: ["Identity audit adapter contract"]
+    attack:
+      techniques: ["T1098.001"]
+    testing:
+      positive: ["service-principal-credential-positive"]
+      negative: ["service-principal-update-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate provider action semantics, credential type, actor/target identity, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated identity audit projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated identity audit projection."
+    false_positive_guidance: "Approved workload identity onboarding and credential rotation; correlate actor, application owner, credential type, expiry, and change record."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "e43b8c96-adb5-4f37-c048-91a2b3c4d503"
+    path: "cloud/aws/iam/iam_access_key_created.yml"
+    domain: cloud
+    platform: aws
+    behavior: iam_access_key_creation
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An IAM access key is created for a principal, potentially establishing persistent programmatic access."
+    telemetry:
+      event_families: ["cloudtrail-management-event"]
+      required_fields: ["eventSource", "eventName", "requestParameters.userName"]
+      source_requirements: "Complete CloudTrail IAM management-event coverage; preserve native caller identity, target IAM user, request ID, and response metadata."
+      normalized_contracts: ["AWS CloudTrail native event"]
+    attack:
+      techniques: ["T1098.001"]
+    testing:
+      positive: ["aws-create-access-key-positive"]
+      negative: ["aws-update-access-key-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate CloudTrail event variants, target identity, key status, collection coverage, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated native CloudTrail field projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated native CloudTrail field projection."
+    false_positive_guidance: "Approved automation onboarding, application deployment, or key rotation; validate the target user and whether workload federation is available instead."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "f54c9da7-be06-4068-d159-a2b3c4d5e604"
+    path: "cloud/aws/network/aws_security_group_ingress_open_to_internet.yml"
+    domain: cloud
+    platform: aws
+    behavior: security_group_public_ingress
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A security-group ingress change introduces an unrestricted public CIDR."
+    telemetry:
+      event_families: ["cloudtrail-management-event"]
+      required_fields: ["event.action", "cloud.network.security_group.ingress.cidr"]
+      source_requirements: "Adapter must inspect every CloudTrail ingress permission and IPv4/IPv6 range, derive the normalized CIDR field, and preserve native request parameters."
+      normalized_contracts: ["Cloud security-group adapter contract"]
+    attack:
+      techniques: ["T1562.007"]
+    testing:
+      positive: ["aws-public-ingress-positive"]
+      negative: ["aws-private-ingress-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate all permission/range handling, protocol and port context, actual resource reachability, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated security-group ingress projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated security-group ingress projection."
+    false_positive_guidance: "Intentionally public services and temporary approved exposure; verify protocol, port range, security-group ownership, resource reachability, and change approval."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "a65dae08-cf17-4179-26c4-d5e6f708f715"
+    path: "endpoint/windows/process_creation/windows_scheduled_task_created.yml"
+    domain: endpoint
+    platform: windows
+    behavior: scheduled_task_creation_request
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A process requests creation of a Windows scheduled task."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["process.name", "process.command_line"]
+      source_requirements: "Complete Windows process creation with command-line capture; correlate with task registration telemetry to confirm successful creation."
+      normalized_contracts: ["ECS"]
+    attack:
+      techniques: ["T1053.005"]
+    testing:
+      positive: ["windows-scheduled-task-positive"]
+      negative: ["windows-scheduled-task-query-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate process-name and command-line semantics, task registration, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated ECS process projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated process projection."
+    false_positive_guidance: "Approved software deployment, endpoint management, backup, and maintenance tooling; enrich with task name, author, command, and change context."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "b76ebf19-d028-428a-37d5-e819a2b3c826"
+    path: "endpoint/windows/process_creation/windows_service_created.yml"
+    domain: endpoint
+    platform: windows
+    behavior: service_creation_request
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A process requests creation of a Windows service using sc.exe."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["process.name", "process.command_line"]
+      source_requirements: "Complete Windows process creation with command-line capture; correlate with service-installation telemetry to confirm successful creation."
+      normalized_contracts: ["ECS"]
+    attack:
+      techniques: ["T1543.003"]
+    testing:
+      positive: ["windows-service-create-positive"]
+      negative: ["windows-service-query-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate process-name and command-line semantics, service installation, and backend execution."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires validated ECS process projection."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires validated process projection."
+    false_positive_guidance: "Approved service installation by software deployment, endpoint management, or system administration."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
