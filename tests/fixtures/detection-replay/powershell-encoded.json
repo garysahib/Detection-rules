@@ -1,0 +1,6 @@
+{
+  "process": {
+    "name": "powershell.exe",
+    "command_line": "powershell.exe -NoProfile -EncodedCommand SQBFAFgA"
+  }
+}
