@@ -1,2 +1,2 @@
 {"@timestamp":"2026-12-25T11:00:00Z","event":{"id":"ae-1"},"ai":{"agent":{"id":"agent-pseudo-1","tool":{"name":"read_secrets","risk":"credential_access"}}}}
-{"@timestamp":"2026-12-25T11:01:00Z","event":{"id":"ae-2"},"ai":{"agent":{"id":"agent-pseudo-1","tool":{"name":"shell_exec","risk":"arbitrary_code_execution"}}}}
+{"@timestamp":"2026-12-25T11:01:00Z","event":{"id":"ae-2"},"ai":{"agent":{"id":"agent-pseudo-1","tool":{"name":"custom_metrics","risk":"low"}}}}
