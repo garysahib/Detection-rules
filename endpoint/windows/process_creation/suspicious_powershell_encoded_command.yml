@@ -1,0 +1,28 @@
+title: Suspicious PowerShell Encoded Command
+id: 3b85e3d1-1d70-4b7c-a20d-9b5aab8f1f31
+status: experimental
+description: Detects PowerShell process execution with encoded-command arguments. Requires process-creation telemetry normalized to ECS process.command_line; Falcon detection-summary events alone are not a substitute for complete process telemetry.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_image:
+    process.name|endswith: '\\powershell.exe'
+  selection_encoded:
+    process.command_line|contains:
+      - ' -enc '
+      - ' -encodedcommand '
+      - ' /enc '
+  condition: selection_image and selection_encoded
+falsepositives:
+  - Administrative scripts and software deployment tooling that legitimately use encoded PowerShell.
+level: high
