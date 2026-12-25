@@ -1,0 +1,820 @@
+{
+  "record_type": "collection_runtime_config",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "max_ingest_delay_seconds": 120,
+  "max_retained_cycles": 1000,
+  "discovery_profile": {
+    "record_type": "discovery_profile",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "profile_id": "lab-inventory-policy",
+    "profile_version": "1",
+    "sources": [
+      {
+        "source_id": "lab-cloud",
+        "source_kind": "cloud_control_plane",
+        "independence_group": "lab-cloud-inventory",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      },
+      {
+        "source_id": "lab-cnapp",
+        "source_kind": "cnapp",
+        "independence_group": "lab-cloud-inventory",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      },
+      {
+        "source_id": "lab-kube",
+        "source_kind": "kubernetes_api",
+        "independence_group": "lab-kubernetes-api",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service"
+          }
+        ],
+        "relationship_kinds": [
+          "runs_on",
+          "exposes",
+          "authenticates_as",
+          "routes_to"
+        ],
+        "relationship_targets": [
+          {
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute"
+          },
+          {
+            "namespace": "dns.lab",
+            "kind": "domain"
+          },
+          {
+            "namespace": "identity.lab",
+            "kind": "service_identity"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload"
+          }
+        ]
+      },
+      {
+        "source_id": "lab-cicd",
+        "source_kind": "cicd",
+        "independence_group": "lab-deployment",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "enterprise.lab",
+            "kind": "application"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service"
+          }
+        ],
+        "relationship_kinds": [
+          "deployed_from",
+          "runs_on",
+          "depends_on"
+        ],
+        "relationship_targets": [
+          {
+            "namespace": "registry.lab",
+            "kind": "artifact"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service"
+          }
+        ]
+      },
+      {
+        "source_id": "lab-dns",
+        "source_kind": "dns",
+        "independence_group": "lab-dns-authority",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "dns.lab",
+            "kind": "domain"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      },
+      {
+        "source_id": "lab-identity",
+        "source_kind": "identity",
+        "independence_group": "lab-identity-provider",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "identity.lab",
+            "kind": "service_identity"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      },
+      {
+        "source_id": "lab-registry",
+        "source_kind": "registry",
+        "independence_group": "lab-artifact-registry",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "registry.lab",
+            "kind": "artifact"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      },
+      {
+        "source_id": "lab-ai",
+        "source_kind": "ai_runtime",
+        "independence_group": "lab-ai-runtime",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_agent"
+          },
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_model"
+          },
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_tool"
+          }
+        ],
+        "relationship_kinds": [
+          "uses_model",
+          "uses_tool"
+        ],
+        "relationship_targets": [
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_model"
+          },
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_tool"
+          }
+        ]
+      },
+      {
+        "source_id": "lab-network",
+        "source_kind": "network",
+        "independence_group": "lab-network-observer",
+        "max_age_seconds": 600,
+        "expected_slices": [
+          {
+            "namespace": "network.lab",
+            "kind": "api"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      }
+    ]
+  },
+  "inventory_bindings": {
+    "record_type": "inventory_bindings",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "bindings": [
+      {
+        "binding_id": "cloud",
+        "source_id": "lab-cloud",
+        "slice": {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        "adapter": "aws_ec2_projection_v1",
+        "scope": {
+          "account_id": "000000000000",
+          "region": "us-west-2"
+        }
+      },
+      {
+        "binding_id": "kube",
+        "source_id": "lab-kube",
+        "slice": {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        },
+        "adapter": "kubernetes_list_projection_v1",
+        "scope": {
+          "cluster_uid": "synthetic-cluster-a",
+          "resource_kind": "Deployment"
+        }
+      },
+      {
+        "binding_id": "service",
+        "source_id": "lab-kube",
+        "slice": {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        "adapter": "kubernetes_list_projection_v1",
+        "scope": {
+          "cluster_uid": "synthetic-cluster-a",
+          "resource_kind": "Service"
+        }
+      },
+      {
+        "binding_id": "ai",
+        "source_id": "lab-ai",
+        "slice": {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        "adapter": "generic_inventory_projection_v1",
+        "scope": {
+          "authority_id": "synthetic-ai-runtime"
+        }
+      }
+    ]
+  },
+  "telemetry_profile": {
+    "record_type": "telemetry_profile",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "policy_id": "illustrative-profile-v1",
+    "signals": [
+      {
+        "signal_id": "collection_health",
+        "evidence_mode": "periodic",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "collector.status"
+        ],
+        "source_ids": [
+          "health-monitor"
+        ],
+        "max_age_seconds": 300,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "process_activity",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "process.uid",
+          "activity"
+        ],
+        "source_ids": [
+          "endpoint-sensor",
+          "runtime-sensor"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "cloud_control_activity",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "outcome"
+        ],
+        "source_ids": [
+          "cloud-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "workload_audit",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "outcome"
+        ],
+        "source_ids": [
+          "kube-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "application_audit",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "outcome"
+        ],
+        "source_ids": [
+          "app-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "network_activity",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "source.uid",
+          "destination.uid",
+          "outcome"
+        ],
+        "source_ids": [
+          "network-monitor"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "authentication",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "outcome"
+        ],
+        "source_ids": [
+          "identity-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "data_access",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "outcome"
+        ],
+        "source_ids": [
+          "data-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "artifact_change",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "artifact.digest"
+        ],
+        "source_ids": [
+          "registry-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "ai_tool_activity",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "tool.uid",
+          "outcome"
+        ],
+        "source_ids": [
+          "ai-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "ai_inference_activity",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "model.uid",
+          "outcome"
+        ],
+        "source_ids": [
+          "ai-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "administrative_change",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "action",
+          "outcome"
+        ],
+        "source_ids": [
+          "admin-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      }
+    ],
+    "rules": [
+      {
+        "rule_id": "base-business_service",
+        "asset_kind": "business_service",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "application_audit"
+        ]
+      },
+      {
+        "rule_id": "base-team",
+        "asset_kind": "team",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "administrative_change"
+        ]
+      },
+      {
+        "rule_id": "base-application",
+        "asset_kind": "application",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "application_audit"
+        ]
+      },
+      {
+        "rule_id": "base-service",
+        "asset_kind": "service",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "application_audit"
+        ]
+      },
+      {
+        "rule_id": "base-api",
+        "asset_kind": "api",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "application_audit",
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "base-domain",
+        "asset_kind": "domain",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "base-certificate",
+        "asset_kind": "certificate",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "administrative_change"
+        ]
+      },
+      {
+        "rule_id": "base-cloud_account",
+        "asset_kind": "cloud_account",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "cloud_control_activity"
+        ]
+      },
+      {
+        "rule_id": "base-cloud_compute",
+        "asset_kind": "cloud_compute",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "cloud_control_activity",
+          "process_activity"
+        ]
+      },
+      {
+        "rule_id": "base-cluster",
+        "asset_kind": "cluster",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "workload_audit"
+        ]
+      },
+      {
+        "rule_id": "base-namespace",
+        "asset_kind": "namespace",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "workload_audit"
+        ]
+      },
+      {
+        "rule_id": "base-workload",
+        "asset_kind": "workload",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "workload_audit",
+          "process_activity"
+        ]
+      },
+      {
+        "rule_id": "base-container",
+        "asset_kind": "container",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "process_activity"
+        ]
+      },
+      {
+        "rule_id": "base-host",
+        "asset_kind": "host",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "process_activity"
+        ]
+      },
+      {
+        "rule_id": "base-network_resource",
+        "asset_kind": "network_resource",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "base-human_identity",
+        "asset_kind": "human_identity",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "authentication",
+          "administrative_change"
+        ]
+      },
+      {
+        "rule_id": "base-service_identity",
+        "asset_kind": "service_identity",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "authentication"
+        ]
+      },
+      {
+        "rule_id": "base-database",
+        "asset_kind": "database",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "data_access"
+        ]
+      },
+      {
+        "rule_id": "base-storage",
+        "asset_kind": "storage",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "data_access"
+        ]
+      },
+      {
+        "rule_id": "base-artifact",
+        "asset_kind": "artifact",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "artifact_change"
+        ]
+      },
+      {
+        "rule_id": "base-software_component",
+        "asset_kind": "software_component",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "artifact_change"
+        ]
+      },
+      {
+        "rule_id": "base-ai_model",
+        "asset_kind": "ai_model",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "ai_inference_activity"
+        ]
+      },
+      {
+        "rule_id": "base-ai_agent",
+        "asset_kind": "ai_agent",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "ai_inference_activity",
+          "ai_tool_activity"
+        ]
+      },
+      {
+        "rule_id": "base-ai_tool",
+        "asset_kind": "ai_tool",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "ai_tool_activity"
+        ]
+      },
+      {
+        "rule_id": "exposed-application",
+        "asset_kind": "application",
+        "when": {
+          "attribute": "network_exposure",
+          "values": [
+            "internet_exposed"
+          ]
+        },
+        "signal_ids": [
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "exposed-service",
+        "asset_kind": "service",
+        "when": {
+          "attribute": "network_exposure",
+          "values": [
+            "internet_exposed"
+          ]
+        },
+        "signal_ids": [
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "exposed-workload",
+        "asset_kind": "workload",
+        "when": {
+          "attribute": "network_exposure",
+          "values": [
+            "internet_exposed"
+          ]
+        },
+        "signal_ids": [
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "exposed-cloud_compute",
+        "asset_kind": "cloud_compute",
+        "when": {
+          "attribute": "network_exposure",
+          "values": [
+            "internet_exposed"
+          ]
+        },
+        "signal_ids": [
+          "network_activity"
+        ]
+      },
+      {
+        "rule_id": "exposed-ai_agent",
+        "asset_kind": "ai_agent",
+        "when": {
+          "attribute": "network_exposure",
+          "values": [
+            "internet_exposed"
+          ]
+        },
+        "signal_ids": [
+          "network_activity"
+        ]
+      }
+    ]
+  },
+  "monitor_policy": {
+    "record_type": "telemetry_monitor_policy",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "policy_id": "synthetic-monitor-v1",
+    "max_monitor_age_seconds": 60,
+    "monitors": [
+      {
+        "monitor_id": "synthetic-independent-observer",
+        "source_ids": [
+          "admin-audit",
+          "ai-audit",
+          "app-audit",
+          "cloud-audit",
+          "data-audit",
+          "endpoint-sensor",
+          "health-monitor",
+          "identity-audit",
+          "kube-audit",
+          "network-monitor",
+          "registry-audit",
+          "runtime-sensor"
+        ],
+        "slices": [
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_model"
+          },
+          {
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service"
+          },
+          {
+            "namespace": "dns.lab",
+            "kind": "domain"
+          },
+          {
+            "namespace": "identity.lab",
+            "kind": "service_identity"
+          },
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_agent"
+          },
+          {
+            "namespace": "enterprise.lab",
+            "kind": "application"
+          },
+          {
+            "namespace": "registry.lab",
+            "kind": "artifact"
+          },
+          {
+            "namespace": "ai.lab",
+            "kind": "ai_tool"
+          },
+          {
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload"
+          }
+        ]
+      }
+    ]
+  }
+}
