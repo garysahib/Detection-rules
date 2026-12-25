@@ -1,0 +1,39 @@
+matrix_version: "1.0.0"
+description: "Offline source-to-backend contract matrix. Status describes repository reference coverage, not live SIEM validation."
+sources:
+  falcon_process_activity:
+    fixture: "tests/fixtures/falcon/ocsf-process-activity-launch.json"
+    manifest: "tests/fixtures/falcon/manifest.yaml"
+    contract: { name: "ocsf", version: "1.1.0", class_uid: 1007 }
+    detection: "endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml"
+    expected_detection: true
+  aws_cloudtrail_management:
+    fixture: "tests/fixtures/aws-cloudtrail/ocsf-api-activity.json"
+    manifest: "tests/fixtures/aws-cloudtrail/manifest.yaml"
+    contract: { name: "ocsf", version: "1.1.0", class_uid: 6003 }
+    expected_detection: false
+backends:
+  elastic:
+    projection: "pipelines/elastic/ocsf-to-ecs-normalize-v1.json"
+    required_fields: ["process.name", "process.command_line", "host.name", "user.name", "@timestamp"]
+  splunk:
+    projection: "splunk/cim/ocsf-process-activity.yaml"
+    query: "splunk/spl/suspicious_powershell_encoded_command.spl"
+    required_fields: ["process_name", "process", "_time"]
+coverage:
+  - source: "falcon_process_activity"
+    backend: "elastic"
+    status: "supported-reference"
+    rationale: "OCSF Process Activity fixture, ECS projection, and portable Sigma rule are present."
+  - source: "falcon_process_activity"
+    backend: "splunk"
+    status: "supported-reference"
+    rationale: "OCSF Process Activity fixture, CIM projection, and SPL reference search are present."
+  - source: "aws_cloudtrail_management"
+    backend: "elastic"
+    status: "not-applicable"
+    rationale: "The current PowerShell process-creation detection does not apply to CloudTrail API Activity."
+  - source: "aws_cloudtrail_management"
+    backend: "splunk"
+    status: "not-applicable"
+    rationale: "The current PowerShell process-creation detection does not apply to CloudTrail API Activity."
