@@ -44,6 +44,10 @@ The [adaptive learning reference](defense/adaptive-learning.md) fits separate ch
 
 The [model-agnostic reasoning interface](defense/security-reasoning.md) independently recomputes minimized learning or exposure facts and validates model selections against grounded review codes. Offline replay works without a model; optional loopback chat inference requires an adopter-managed local server. Models never authorize execution.
 
+## Model-assisted defense drafts (experimental)
+
+The [review draft compiler](defense/review-candidates.md) generates typed behavioral count-window candidates from gated independent learning metrics and maps grounded mitigation suggestions to independently triaged exposures. It cannot deploy rules, choose arbitrary thresholds or authorize changes.
+
 ## Core model (implemented foundation)
 
 - **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
