@@ -6,7 +6,7 @@
 
 Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
 
-**Current status:** detection-engineering foundation, offline behavioral reference engines, an experimental [governed defense simulation](defense/README.md), and [enterprise context and vulnerability-aware triage](defense/enterprise-risk.md). Continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+**Current status:** detection-engineering foundation, offline behavioral reference engines, an experimental [governed defense simulation](defense/README.md), [enterprise context and vulnerability-aware triage](defense/enterprise-risk.md), and [offline vulnerability intelligence correlation](defense/vulnerability-intelligence.md). Continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
 
 Formerly known as Detection-rules; the existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
 
@@ -30,7 +30,7 @@ The first offline defense decision engine evaluates scoped proposals against sep
 
 ## Enterprise context and zero-day / n-day exposure triage (experimental)
 
-Proactively prioritize scoped component exposures, including suspected zero-days without an assigned CVE, published CVEs/advisories, patch availability, CVSS, EPSS and known-exploitation evidence. The offline [enterprise risk reference](defense/enterprise-risk.md) correlates scoped signals and raises action-impact risk for critical/privileged targets and dependencies while retaining the independent simulation-only policy boundary. No live feed, vulnerability discovery, patching or production risk calibration is implemented.
+Proactively prioritize scoped component exposures, including suspected zero-days without an assigned CVE, published CVEs/advisories, patch availability, CVSS, EPSS and known-exploitation evidence. The offline [enterprise risk reference](defense/enterprise-risk.md) correlates scoped signals and raises action-impact risk for critical/privileged targets and dependencies while retaining the independent simulation-only policy boundary. The [vulnerability intelligence adapters](defense/vulnerability-intelligence.md) ingest independently acquired CycloneDX, advisory, CISA KEV, FIRST EPSS and OpenVEX exports, correlate exact package versions and compare exposure snapshots. No live network collection, vulnerability scanning, patching or production risk calibration is implemented.
 
 ## Core model (implemented foundation)
 

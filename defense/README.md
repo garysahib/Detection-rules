@@ -7,6 +7,8 @@ There is no live authorization, action executor, vendor integration, credential 
 
 For the optional [enterprise context and vulnerability-aware risk reference](enterprise-risk.md), use the separate `run_enterprise_risk.py` CLI. It preserves the v1 evaluator but binds enterprise context and risk-profile inputs into the effective context digest; v1-only approvals are not accepted by the enriched flow. The original v1 CLI remains an offline compatibility reference, not a production enforcement route.
 
+For read-only ingestion of scoped SBOM, advisory, KEV, EPSS and VEX exports, see [vulnerability intelligence and asset correlation](vulnerability-intelligence.md). It emits partial snapshots and repeatable exposure reassessments, never live authorization.
+
 ## Quick start: synthetic examples
 
 From the repository root, install the existing pinned dependencies from `requirements-ci.txt` in a virtual environment. No new dependencies are required.
