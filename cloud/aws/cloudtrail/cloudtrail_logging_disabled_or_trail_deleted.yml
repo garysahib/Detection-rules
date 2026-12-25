@@ -1,0 +1,28 @@
+title: AWS CloudTrail Logging Disabled or Trail Deleted
+id: 7c1d0f8e-2c94-4e43-9a61-8f0d4a6b2e31
+status: experimental
+description: Detects CloudTrail StopLogging or DeleteTrail API operations in normalized OCSF API Activity events. Requires complete CloudTrail management-event collection and the documented OCSF field mapping; this does not cover ConsoleLogin, IAM changes, data events, or delivery gaps.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1562/001/
+tags:
+  - attack.defense-evasion
+  - attack.t1562.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_class:
+    class_uid: 6003
+  selection_service:
+    api.service.name: cloudtrail.amazonaws.com
+  selection_operation:
+    api.operation:
+      - StopLogging
+      - DeleteTrail
+  condition: selection_class and selection_service and selection_operation
+falsepositives:
+  - Approved CloudTrail retirement, migration, or incident-response activity performed through a documented change process.
+level: critical

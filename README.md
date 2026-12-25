@@ -2,6 +2,8 @@
 
 A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
 
+[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+
 ## Core model
 
 - **Sigma** is the preferred portable detection source.
@@ -11,6 +13,16 @@ A vendor-neutral detection engineering library designed to make high-quality det
 - **The governed detection catalog** tracks ownership, lifecycle, telemetry prerequisites, evidence maturity, and backend compatibility independently of rule logic.
 - **Backend-native detections** are supported when portable Sigma cannot express the required semantics.
 
-The repository's initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility projection → Elastic Security 9.5. This is an example implementation, not a platform dependency.
+## Quality over rule count
 
-See [the interoperability architecture](docs/architecture/interoperability.md), [the detection catalog](catalog/README.md), [source adapter guidance](sources/README.md), and [the contribution guide](CONTRIBUTING.md).
+Every detection is expected to document its hypothesis, telemetry prerequisites, required field semantics, positive and negative evidence, false-positive guidance, lifecycle, and backend limitations. Synthetic fixtures prove deterministic logic only; they do not prove production telemetry coverage or live SIEM compatibility. CI checks repository consistency, not runtime enforcement.
+
+## Reference implementations
+
+The initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility projection → Elastic Security 9.5. AWS CloudTrail management API activity provides a second source example, and Splunk CIM provides a second backend reference. These examples are not platform dependencies and do not imply production validation.
+
+## License
+
+Original project contributions are licensed under the [Apache License 2.0](LICENSE). Third-party rules, datasets, schemas, trademarks, and other imported materials may be subject to separate terms; their provenance and applicable license must be reviewed and retained. Do not assume this repository's license overrides upstream terms.
+
+See [interoperability architecture](docs/architecture/interoperability.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
