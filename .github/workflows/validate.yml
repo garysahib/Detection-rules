@@ -54,6 +54,12 @@ jobs:
         run: python scripts/run_detection_tests.py
       - name: Replay behavioral detection fixtures
         run: python scripts/run_behavioral_detection.py --detector behavioral/detectors/endpoint/linux/command_frequency/detector.yaml --training tests/behavioral/fixtures/command-frequency-training.jsonl --evaluation tests/behavioral/fixtures/command-frequency-evaluation.jsonl --output build/behavioral/findings.json
+      - name: Replay cross-domain behavioral fixtures
+        run: |
+          python scripts/run_behavioral_pack.py --detector behavioral/detectors/endpoint/windows/process_lineage/detector.yaml --training tests/behavioral/cross-domain/windows-training.jsonl --evaluation tests/behavioral/cross-domain/windows-evaluation.jsonl --output build/behavioral/windows.json
+          python scripts/run_behavioral_pack.py --detector behavioral/detectors/identity/service_principal_sequence/detector.yaml --training tests/behavioral/cross-domain/empty-training.jsonl --evaluation tests/behavioral/cross-domain/identity-evaluation.jsonl --output build/behavioral/identity.json
+          python scripts/run_behavioral_pack.py --detector behavioral/detectors/cloud/api_operation_burst/detector.yaml --training tests/behavioral/cross-domain/cloud-training.jsonl --evaluation tests/behavioral/cross-domain/cloud-evaluation.jsonl --output build/behavioral/cloud.json
+          python scripts/run_behavioral_pack.py --detector behavioral/detectors/ai/agent_tool_behavior/detector.yaml --training tests/behavioral/cross-domain/ai-training.jsonl --evaluation tests/behavioral/cross-domain/ai-evaluation.jsonl --output build/behavioral/ai.json
       - name: Install isolated pinned backend toolchain
         run: |
           python -m venv .venv-backend

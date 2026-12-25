@@ -1,0 +1,17 @@
+id: windows-process-lineage-novelty
+type: behavioral
+name: Windows novel shell parent-child execution
+version: "1.0"
+status: experimental
+domain: endpoint
+input:
+  event_families: [process_creation]
+  required_fields: ["@timestamp", "event.id", "user.id", "host.id", "process.parent.name", "process.name"]
+algorithm:
+  kind: parent_child_novelty
+  minimum_baseline_observations: 20
+  shell_executables: [cmd.exe, powershell.exe, pwsh.exe, wscript.exe, cscript.exe, sh.exe]
+  scope: [user.id, host.id, process.parent.name, process.name]
+privacy:
+  command_line_output: prohibited
+  raw_event_retention: governed_by_source

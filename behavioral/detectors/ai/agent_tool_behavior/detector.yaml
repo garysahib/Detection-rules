@@ -1,0 +1,17 @@
+id: ai-agent-sensitive-tool-behavior
+type: behavioral
+name: AI agent sensitive and novel tool invocation
+version: "1.0"
+status: experimental
+domain: ai
+input:
+  event_families: [agent_tool_audit]
+  required_fields: ["@timestamp", "event.id", "ai.agent.id", "ai.agent.tool.name", "ai.agent.tool.risk"]
+algorithm:
+  kind: agent_tool_behavior
+  minimum_baseline_invocations: 20
+  sensitive_risk_classes: [credential_access, arbitrary_code_execution, unrestricted_filesystem]
+  scope: [ai.agent.id, ai.agent.tool.name]
+privacy:
+  tool_arguments_output: prohibited
+  raw_event_retention: governed_by_source

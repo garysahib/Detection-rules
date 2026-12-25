@@ -754,3 +754,116 @@ detections:
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
+
+  - id: "1c7e9a21-4b6d-4f80-9a2c-3e5f7b9d1001"
+    type: behavioral
+    detector_id: windows-process-lineage-novelty
+    path: "behavioral/detectors/endpoint/windows/process_lineage/detector.yaml"
+    domain: endpoint
+    platform: windows
+    behavior: novel_shell_parent_child_pair
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A shell interpreter is launched by a parent-child process pair not observed in the mature user-and-host baseline."
+    telemetry:
+      event_families: ["process_creation"]
+      required_fields: ["@timestamp", "user.id", "host.id", "process.parent.name", "process.name"]
+      source_requirements: "Complete process creation and trustworthy parent lineage; stable user/host identity."
+      normalized_contracts: ["ECS-compatible process event"]
+    attack:
+      techniques: ["T1059"]
+    testing:
+      positive: ["behavioral-windows-novel-shell-lineage-positive"]
+      negative: ["behavioral-windows-insufficient-baseline-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate process lineage, identity stability, baseline representativeness, and false-positive rates."
+    backends:
+      elastic: {status: not-tested, evidence: "No target Elastic runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+      splunk: {status: not-tested, evidence: "No target Splunk runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+    false_positive_guidance: "Approved administration, deployment, scripting, and developer workflows; tune by host role, parent signer, user role, and change context."
+    review: {last_reviewed: "2026-12-25", next_review: "2027-03-25"}
+  - id: "2d8f0b32-5c7e-4081-a3b4-5f6a8c0e2002"
+    type: behavioral
+    detector_id: identity-service-principal-escalation-sequence
+    path: "behavioral/detectors/identity/service_principal_sequence/detector.yaml"
+    domain: identity
+    platform: workforce
+    behavior: service_principal_credential_privilege_sequence
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A successful service-principal credential addition is followed by a privileged role assignment to the same target within a bounded interval."
+    telemetry:
+      event_families: ["identity_audit"]
+      required_fields: ["@timestamp", "event.action", "event.outcome", "identity.target.id", "identity.target.type", "identity.actor.id"]
+      source_requirements: "Provider adapter distinguishes successful credential additions and privileged role assignments from failures, removals, renewals, and generic updates."
+      normalized_contracts: ["Vendor-neutral identity audit event"]
+    attack:
+      techniques: ["T1098.001", "T1098.003"]
+    testing:
+      positive: ["behavioral-identity-credential-privilege-sequence-positive"]
+      negative: ["behavioral-identity-different-target-negative", "behavioral-identity-failed-action-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate provider action semantics, target correlation, actor attribution, and sequence coverage."
+    backends:
+      elastic: {status: not-tested, evidence: "No target Elastic runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+      splunk: {status: not-tested, evidence: "No target Splunk runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+    false_positive_guidance: "Approved application onboarding, workload identity changes, and emergency access; review both actors, target owner, credential type/expiry, and approvals."
+    review: {last_reviewed: "2026-12-25", next_review: "2027-03-25"}
+  - id: "3e9a1c43-6d8f-4192-b4c5-6a7d9e0f3003"
+    type: behavioral
+    detector_id: cloud-api-operation-burst
+    path: "behavioral/detectors/cloud/api_operation_burst/detector.yaml"
+    domain: cloud
+    platform: aws
+    behavior: cloud_api_operation_burst
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A cloud principal performs a successful API operation at a materially higher share than its historical activity in a bounded time window."
+    telemetry:
+      event_families: ["cloud_control_plane_audit"]
+      required_fields: ["@timestamp", "event.outcome", "cloud.actor.id", "cloud.api.operation"]
+      source_requirements: "Complete, unsampled control-plane audit coverage with stable actor identity, normalized operation names, timestamps, and outcome semantics."
+      normalized_contracts: ["Vendor-neutral cloud control-plane audit event"]
+    attack:
+      techniques: ["T1098"]
+    testing:
+      positive: ["behavioral-cloud-api-operation-burst-positive"]
+      negative: ["behavioral-cloud-insufficient-baseline-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate collection completeness, actor resolution, operation normalization, time windows, and seasonal baselines."
+    backends:
+      elastic: {status: not-tested, evidence: "No target Elastic runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+      splunk: {status: not-tested, evidence: "No target Splunk runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+    false_positive_guidance: "Deployments, scheduled automation, incident response, and bulk administration can create legitimate bursts; correlate actor, service, resource, region, and change context."
+    review: {last_reviewed: "2026-12-25", next_review: "2027-03-25"}
+  - id: "4f0a2d54-7e9f-42a3-c5d6-7b8e0f1a4004"
+    type: behavioral
+    detector_id: ai-agent-sensitive-tool-behavior
+    path: "behavioral/detectors/ai/agent_tool_behavior/detector.yaml"
+    domain: ai
+    platform: mcp
+    behavior: sensitive_and_novel_agent_tool_invocation
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "An AI agent invokes a tool classified as sensitive by a governed adapter or uses a tool absent from its mature baseline."
+    telemetry:
+      event_families: ["agent_tool_audit"]
+      required_fields: ["@timestamp", "ai.agent.id", "ai.agent.tool.name", "ai.agent.tool.risk"]
+      source_requirements: "Governed agent/tool invocation audit; risk labels come from reviewed policy; tool arguments are excluded from findings."
+      normalized_contracts: ["Vendor-neutral AI agent tool audit event"]
+    attack:
+      techniques: []
+    testing:
+      positive: ["behavioral-ai-sensitive-tool-positive", "behavioral-ai-novel-tool-positive"]
+      negative: ["behavioral-ai-known-safe-tool-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic replay only. Validate agent identity, tool audit coverage, risk taxonomy, authorization context, and privacy."
+    backends:
+      elastic: {status: not-tested, evidence: "No target Elastic runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+      splunk: {status: not-tested, evidence: "No target Splunk runtime evidence.", limitations: "Requires adopter-owned behavioral finding ingestion."}
+    false_positive_guidance: "Approved agent capability changes, delegated tool grants, and maintenance; review agent owner, user intent, tool policy, and authorization context."
+    review: {last_reviewed: "2026-12-25", next_review: "2027-03-25"}

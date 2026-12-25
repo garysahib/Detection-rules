@@ -26,3 +26,8 @@ The initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility 
 Original project contributions are licensed under the [Apache License 2.0](LICENSE). Third-party rules, datasets, schemas, trademarks, and other imported materials may be subject to separate terms; their provenance and applicable license must be reviewed and retained. Do not assume this repository's license overrides upstream terms.
 
 See [interoperability architecture](docs/architecture/interoperability.md), [backend conformance](docs/architecture/backend-conformance.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
+
+
+## Behavioral detection packs
+
+- [Cross-domain behavioral starter pack](docs/detection-packs/cross-domain-behavioral-starter-pack.md) — experimental Windows, identity, cloud, and AI-agent behavioral examples.
