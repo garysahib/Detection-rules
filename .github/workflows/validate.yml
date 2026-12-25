@@ -56,6 +56,8 @@ jobs:
         run: |
           python -m venv .venv-backend
           .venv-backend/bin/python -m pip install --requirement requirements-backend-ci.txt
+          .venv-backend/bin/sigma plugin install elasticsearch
+          .venv-backend/bin/sigma plugin install splunk
       - name: Compile Sigma rules for supported backend targets
         run: .venv-backend/bin/python scripts/validate_backend_conformance.py
       - name: Run validator unit tests
