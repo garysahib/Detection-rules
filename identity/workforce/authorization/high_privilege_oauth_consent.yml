@@ -1,0 +1,27 @@
+title: High Privilege OAuth Application Consent
+id: c21f6a74-8b93-4d15-ae26-7f8091a2b301
+status: experimental
+description: Detects an OAuth consent event granting a high-impact directory or application permission. Requires an identity-provider adapter to classify consent grants and normalize individual granted scopes; scope names and semantics vary by provider.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1098/003/
+tags:
+  - attack.persistence
+  - attack.t1098.003
+logsource:
+  category: audit
+  product: identity
+detection:
+  selection_action:
+    event.action: oauth_consent_granted
+  selection_scope:
+    oauth.scope:
+      - Directory.ReadWrite.All
+      - RoleManagement.ReadWrite.Directory
+      - AppRoleAssignment.ReadWrite.All
+  condition: selection_action and selection_scope
+falsepositives:
+  - Approved enterprise application onboarding and administrative consent after security review; verify publisher, requesting principal, tenant policy, and requested scope.
+level: high

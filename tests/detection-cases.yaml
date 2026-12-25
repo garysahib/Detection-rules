@@ -172,3 +172,64 @@ cases:
     rule: application/service-runtime/java/java_process_spawned_shell.yml
     event: tests/fixtures/detection-quality/java_process-unrelated-parent.json
     expected_match: false
+
+  - id: oauth-high-privilege-positive
+    description: High-impact OAuth scope consent should match.
+    rule: identity/workforce/authorization/high_privilege_oauth_consent.yml
+    event: tests/fixtures/detection-phase2/oauth-high-privilege-positive.json
+    expected_match: true
+  - id: oauth-low-privilege-negative
+    description: A low-privilege OAuth scope should not match.
+    rule: identity/workforce/authorization/high_privilege_oauth_consent.yml
+    event: tests/fixtures/detection-phase2/oauth-low-privilege-negative.json
+    expected_match: false
+  - id: service-principal-credential-positive
+    description: Adding a service-principal credential should match.
+    rule: identity/privileged-access/service_principal_credential_added.yml
+    event: tests/fixtures/detection-phase2/service-principal-credential-positive.json
+    expected_match: true
+  - id: service-principal-update-negative
+    description: A generic service-principal update should not match credential addition.
+    rule: identity/privileged-access/service_principal_credential_added.yml
+    event: tests/fixtures/detection-phase2/service-principal-update-negative.json
+    expected_match: false
+  - id: aws-create-access-key-positive
+    description: CloudTrail CreateAccessKey should match.
+    rule: cloud/aws/iam/iam_access_key_created.yml
+    event: tests/fixtures/detection-phase2/aws-create-access-key-positive.json
+    expected_match: true
+  - id: aws-update-access-key-negative
+    description: CloudTrail UpdateAccessKey should not match key creation.
+    rule: cloud/aws/iam/iam_access_key_created.yml
+    event: tests/fixtures/detection-phase2/aws-update-access-key-negative.json
+    expected_match: false
+  - id: aws-public-ingress-positive
+    description: Public IPv4 security-group ingress should match.
+    rule: cloud/aws/network/aws_security_group_ingress_open_to_internet.yml
+    event: tests/fixtures/detection-phase2/aws-public-ingress-positive.json
+    expected_match: true
+  - id: aws-private-ingress-negative
+    description: Private-only security-group ingress should not match.
+    rule: cloud/aws/network/aws_security_group_ingress_open_to_internet.yml
+    event: tests/fixtures/detection-phase2/aws-private-ingress-negative.json
+    expected_match: false
+  - id: windows-scheduled-task-positive
+    description: schtasks.exe requesting task creation should match.
+    rule: endpoint/windows/process_creation/windows_scheduled_task_created.yml
+    event: tests/fixtures/detection-phase2/windows-scheduled-task-positive.json
+    expected_match: true
+  - id: windows-scheduled-task-query-negative
+    description: schtasks.exe query should not match task creation.
+    rule: endpoint/windows/process_creation/windows_scheduled_task_created.yml
+    event: tests/fixtures/detection-phase2/windows-scheduled-task-query-negative.json
+    expected_match: false
+  - id: windows-service-create-positive
+    description: sc.exe requesting service creation should match.
+    rule: endpoint/windows/process_creation/windows_service_created.yml
+    event: tests/fixtures/detection-phase2/windows-service-create-positive.json
+    expected_match: true
+  - id: windows-service-query-negative
+    description: sc.exe query should not match service creation.
+    rule: endpoint/windows/process_creation/windows_service_created.yml
+    event: tests/fixtures/detection-phase2/windows-service-query-negative.json
+    expected_match: false

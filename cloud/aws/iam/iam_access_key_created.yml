@@ -1,0 +1,24 @@
+title: AWS IAM Access Key Created
+id: e43b8c96-adb5-4f37-c048-91a2b3c4d503
+status: experimental
+description: Detects creation of an IAM access key through CloudTrail. This is an investigative signal, not proof of compromise; correlate the target IAM principal, caller, key status, and subsequent use.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1098/001/
+tags:
+  - attack.persistence
+  - attack.t1098.001
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_source:
+    eventSource: iam.amazonaws.com
+  selection_event:
+    eventName: CreateAccessKey
+  condition: selection_source and selection_event
+falsepositives:
+  - Approved automation onboarding, application deployment, or key rotation; validate the target user and whether workload federation is available instead.
+level: high
