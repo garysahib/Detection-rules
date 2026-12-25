@@ -1,0 +1,125 @@
+{
+  "contract_version": "1.0",
+  "dataset_id": "lab-dataset-0",
+  "purpose": "champion_training",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_id": "synthetic-service",
+    "feature": "identity_auth_failures"
+  },
+  "coverage": "complete",
+  "samples": [
+    {
+      "sample_id": "lab-sample-0-0",
+      "evidence_id": "lab-evidence-0-0",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:00:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 1,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-1",
+      "evidence_id": "lab-evidence-0-1",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:05:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 1,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-2",
+      "evidence_id": "lab-evidence-0-2",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:10:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 2,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-3",
+      "evidence_id": "lab-evidence-0-3",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:15:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 2,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-4",
+      "evidence_id": "lab-evidence-0-4",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:20:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 2,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-5",
+      "evidence_id": "lab-evidence-0-5",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:25:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 2,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-6",
+      "evidence_id": "lab-evidence-0-6",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:30:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 3,
+      "label": "benign"
+    },
+    {
+      "sample_id": "lab-sample-0-7",
+      "evidence_id": "lab-evidence-0-7",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_id": "synthetic-service",
+        "feature": "identity_auth_failures"
+      },
+      "window_at": "2026-12-25T09:35:00Z",
+      "source_id": "lab-telemetry",
+      "reviewer_id": "lab-analyst",
+      "value": 3,
+      "label": "benign"
+    }
+  ]
+}

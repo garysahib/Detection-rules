@@ -1,0 +1,22 @@
+{
+  "contract_version": "1.0",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_id": "synthetic-service",
+    "feature": "identity_auth_failures"
+  },
+  "source_ids": [
+    "lab-telemetry"
+  ],
+  "reviewer_ids": [
+    "lab-analyst"
+  ],
+  "min_samples": 8,
+  "max_value": 100,
+  "mad_multiplier": 3,
+  "min_labeled_per_class": 2,
+  "max_false_negatives": 0,
+  "max_false_positives": 1,
+  "max_threshold_shift": 3,
+  "max_median_shift": 3
+}

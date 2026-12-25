@@ -11,6 +11,8 @@ For read-only ingestion of scoped SBOM, advisory, KEV, EPSS and VEX exports, see
 
 The [governed response lab](lab-response.md) is a separate executable synthetic-state reference. It recomputes the enterprise evaluator decision before a transactional SQLite mock action, verifies readback and supports independently attributed rollback and emergency stop. It never enables real execution; this original simulation CLI remains unchanged.
 
+The [adaptive learning reference](adaptive-learning.md) independently evaluates scoped robust count baselines and reports drift and held-out accuracy. A candidate is not a deployment or an authorization.
+
 ## Quick start: synthetic examples
 
 From the repository root, install the existing pinned dependencies from `requirements-ci.txt` in a virtual environment. No new dependencies are required.

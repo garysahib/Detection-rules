@@ -36,6 +36,10 @@ Proactively prioritize scoped component exposures, including suspected zero-days
 
 The [lab response reference](defense/lab-response.md) executes typed actions only against synthetic local state, after recomputing the enterprise decision and applying independently supplied lab controls. It includes persistent idempotency, approval gating, emergency stop, rate limiting, read-only outcome verification, separately approved rollback, and a tamper-evident local journal with external checkpoint support. No real actuator, independently authenticated approval service, or independent audit sink is implemented.
 
+## Governed adaptive learning (experimental)
+
+The [adaptive learning reference](defense/adaptive-learning.md) fits separate champion and candidate count baselines, evaluates them on independently reviewed held-out windows, detects drift, and gates recommendations against error and distribution changes. It never automatically promotes a baseline or changes policy.
+
 ## Core model (implemented foundation)
 
 - **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
