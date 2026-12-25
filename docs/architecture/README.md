@@ -6,6 +6,7 @@ Organize portable detections by **technology domain → platform/product → det
 - OCSF is the preferred normalized event contract, but source adapters may document another contract where OCSF coverage or semantics are unsuitable.
 - Source adapters and SIEM backends are independent layers.
 - Elastic EQL, ES|QL, KQL, ECS projections, exceptions, and deployment assets remain under Elastic-specific paths.
+- Splunk SPL, CIM projections, app packaging, and deployment guidance remain under `splunk/`.
 - Other SIEM backends may query OCSF directly or project into their own data models.
 - Keep atomic detections in domain folders; multi-event logic in `correlations/`.
 - Version tests and sanitized fixtures alongside the repository.
