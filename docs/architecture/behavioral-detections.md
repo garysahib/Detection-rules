@@ -6,15 +6,19 @@ Behavioral detections are a first-class detection type alongside Sigma. Sigma re
 
 1. Source adapters preserve native evidence and emit normalized process or activity events.
 2. Behavioral detectors consume a documented event contract.
-3. A detector-owned algorithm evaluates explicit training data and a separate evaluation batch.
+3. A detector-owned algorithm evaluates explicitly approved training data and a separate evaluation batch.
 4. Findings use the common behavioral finding schema and carry bounded evidence plus an explanation.
 5. The catalog governs ownership, lifecycle, telemetry prerequisites, test evidence, and backend status.
 
 ## Phase 1 implementation boundary
 
-The Linux command-frequency detector is an offline batch reference implementation. It supports new executable, frequency-spike, and watchlist signals. It scopes baselines by user and host and uses an explicit training dataset. Evaluation never updates the baseline. Raw command lines and arguments are excluded from findings.
+The Linux command-frequency detector is an offline batch reference implementation. It supports new executable, frequency-spike, and watchlist signals. It scopes baselines by user and host, evaluates fixed UTC tumbling windows, and uses an explicit training dataset. Duplicate events with stable `event.id` values are counted once within each input dataset. Evaluation never updates the baseline. Raw command lines and arguments are excluded from findings.
 
-The implementation is intentionally not a streaming service and does not claim to solve distributed state, event-time corrections, baseline poisoning, process lineage, or SIEM parity. Watchlist matches remain policy signals; new executable observations are not proof of compromise.
+The implementation is intentionally not a streaming service and does not claim to solve distributed state, late-event corrections, automated baseline-poisoning resistance, process lineage, or SIEM parity. Watchlist matches remain policy signals; new executable observations are not proof of compromise. Events lacking stable IDs cannot be reliably deduplicated.
+
+## Real-telemetry validation
+
+Adopters must validate field semantics and source coverage using sanitized, representative events before promoting a detector. The [behavioral telemetry validation guide](../adoption/behavioral-telemetry-validation.md) defines the evidence and safety requirements. Repository fixtures remain synthetic and do not establish production fidelity.
 
 ## Future interoperability
 
