@@ -1,0 +1,22 @@
+title: Windows Scheduled Task Registered - Security Event 4698
+id: c87e6a91-2b3d-4f50-8a61-9c0d1e2f3001
+status: experimental
+description: Detects the Windows Security auditing event 4698 indicating that a scheduled task was registered. This confirms task registration more directly than process command-line intent; collect the Security channel and preserve event XML/EventData.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  condition: selection
+falsepositives:
+  - Approved task deployment, endpoint management, backup, and operating-system maintenance; investigate task name, task content, subject account, and change context.
+level: medium
