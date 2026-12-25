@@ -524,13 +524,13 @@ detections:
     telemetry:
       event_families: ["cloudtrail-management-event"]
       required_fields: ["eventSource", "eventName", "requestParameters.userName"]
-      source_requirements: "Complete CloudTrail IAM management-event coverage; preserve native caller identity, target IAM user, request ID, and response metadata."
+      source_requirements: "Complete CloudTrail IAM management-event coverage; preserve native caller identity, target IAM user, request ID, response metadata, and errorCode. The rule matches successful calls only."
       normalized_contracts: ["AWS CloudTrail native event"]
     attack:
       techniques: ["T1098.001"]
     testing:
       positive: ["aws-create-access-key-positive"]
-      negative: ["aws-update-access-key-negative"]
+      negative: ["aws-update-access-key-negative", "aws-create-access-key-failed-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate CloudTrail event variants, target identity, key status, collection coverage, and backend execution."
     backends:
@@ -558,13 +558,13 @@ detections:
     telemetry:
       event_families: ["cloudtrail-management-event"]
       required_fields: ["event.action", "cloud.network.security_group.ingress.cidr"]
-      source_requirements: "Adapter must inspect every CloudTrail ingress permission and IPv4/IPv6 range, derive the normalized CIDR field, and preserve native request parameters."
+      source_requirements: "Adapter must inspect every CloudTrail ingress permission and IPv4/IPv6 range, derive the normalized CIDR field, preserve native request parameters, and set event.outcome=success only for successful API operations."
       normalized_contracts: ["Cloud security-group adapter contract"]
     attack:
       techniques: ["T1562.007"]
     testing:
       positive: ["aws-public-ingress-positive"]
-      negative: ["aws-private-ingress-negative"]
+      negative: ["aws-private-ingress-negative", "aws-public-ingress-failed-negative"]
       evidence_level: synthetic
       gaps: "Synthetic replay only. Validate all permission/range handling, protocol and port context, actual resource reachability, and backend execution."
     backends:
@@ -645,6 +645,75 @@ detections:
         evidence: "No target Splunk execution evidence."
         limitations: "Requires validated process projection."
     false_positive_guidance: "Approved service installation by software deployment, endpoint management, or system administration."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+
+  - id: "c87e6a91-2b3d-4f50-8a61-9c0d1e2f3001"
+    path: "endpoint/windows/security/scheduled_task_registered_4698.yml"
+    domain: endpoint
+    platform: windows
+    behavior: scheduled_task_registered
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "Windows Security auditing records scheduled task registration."
+    telemetry:
+      event_families: ["windows-security-audit"]
+      required_fields: ["EventID"]
+      source_requirements: "Collect Windows Security event 4698; preserve full EventData including task name, task content, subject identity, host, and event record metadata."
+      normalized_contracts: ["Windows Security native event"]
+    attack:
+      techniques: ["T1053.005"]
+    testing:
+      positive: ["windows-task-4698-positive"]
+      negative: ["windows-task-4702-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic event-ID replay only. Validate audit policy, channel forwarding, native XML/EventData, and SIEM execution on supported Windows versions."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires Windows Security event ingestion and EventID preservation."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires Windows Security event ingestion and EventID preservation."
+    false_positive_guidance: "Approved task deployment and system maintenance; inspect task XML, task name, subject account, signer, and change context."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
+  - id: "d98f7ba2-3c4e-4051-9b72-ad1e2f3a4002"
+    path: "endpoint/windows/security/service_installed_4697.yml"
+    domain: endpoint
+    platform: windows
+    behavior: service_installed
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "Windows Security auditing records installation of a service."
+    telemetry:
+      event_families: ["windows-security-audit"]
+      required_fields: ["EventID"]
+      source_requirements: "Collect Windows Security event 4697; preserve service name, image path, service type, start type, subject identity, host, and event record metadata."
+      normalized_contracts: ["Windows Security native event"]
+    attack:
+      techniques: ["T1543.003"]
+    testing:
+      positive: ["windows-service-4697-positive"]
+      negative: ["windows-service-7045-negative"]
+      evidence_level: synthetic
+      gaps: "Synthetic event-ID replay only. Validate audit policy, channel forwarding, native XML/EventData, and SIEM execution on supported Windows versions."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "No target Elastic execution evidence."
+        limitations: "Requires Windows Security event ingestion and EventID preservation."
+      splunk:
+        status: not-tested
+        evidence: "No target Splunk execution evidence."
+        limitations: "Requires Windows Security event ingestion and EventID preservation."
+    false_positive_guidance: "Approved software installation, endpoint management, and security-agent updates; inspect service binary path, signer, account, start mode, and change context."
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
