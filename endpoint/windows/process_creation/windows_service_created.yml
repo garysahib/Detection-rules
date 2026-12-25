@@ -1,0 +1,24 @@
+title: Windows Service Created with SC.exe
+id: b76ebf19-d028-428a-37d5-e819a2b3c826
+status: experimental
+description: Detects sc.exe command-line activity requesting service creation. Requires complete Windows process-creation telemetry and command-line capture; correlate with service-installation events and inspect the service binary, account, and start mode.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    process.name: sc.exe
+  selection_create:
+    process.command_line|contains: create
+  condition: selection_image and selection_create
+falsepositives:
+  - Approved service installation by software deployment, endpoint management, or system administration.
+level: high
