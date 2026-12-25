@@ -1,0 +1,7 @@
+{
+  "eventSource": "iam.amazonaws.com",
+  "eventName": "AttachRolePolicy",
+  "requestParameters": {
+    "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess"
+  }
+}
