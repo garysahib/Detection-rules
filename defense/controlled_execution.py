@@ -73,6 +73,8 @@ class ExecutionStore:
         record={"record_type":"local_visibility_execution","contract_version":"1.0","mode":"local_staging",
                 "tenant_id":q["tenant_id"],"execution_id":execution_id,"proposal_id":proposal_id,"scope_digest":scope_digest,
                 "proposal_digest":digest(q),"execution_policy_digest":digest(p),"approval_receipt_digest":digest(signed_receipt) if signed_receipt else None,
+                "approval_subject":signed_receipt["signed_approval"]["payload"]["approval"]["approver_id"] if signed_receipt else None,
+                "approval_signer_key_digest":digest(next(k["public_key"] for k in approval_store.policy["approver_keys"] if k["key_id"]==signed_receipt["signed_approval"]["key_id"])) if signed_receipt else None,
                 "dispatched_at":now,"action":action,"scope":q["scope"],"signal_id":q["signal_id"],"decision":result,
                 "effect":"repair_intent_staged" if action in CHANGES else "review_marker_created","local_state_changed":True,
                 "production_executed":False,"live_authorization":False}
