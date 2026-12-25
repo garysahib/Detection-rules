@@ -1,0 +1,24 @@
+{
+  "eventVersion": "1.08",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "principalId": "AROAEXAMPLE:security-admin",
+    "arn": "arn:aws:sts::111122223333:assumed-role/SecurityAudit/security-admin",
+    "accountId": "111122223333",
+    "sessionContext": {"sessionIssuer": {"type": "Role", "userName": "SecurityAudit"}}
+  },
+  "eventTime": "2026-12-24T18:30:00Z",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "GetBucketPolicy",
+  "awsRegion": "us-west-2",
+  "sourceIPAddress": "198.51.100.24",
+  "userAgent": "aws-cli/2.31.0",
+  "requestParameters": {"bucketName": "example-security-audit"},
+  "responseElements": null,
+  "requestID": "EXAMPLE-REQUEST-ID",
+  "eventID": "11111111-2222-4333-8444-555555555555",
+  "readOnly": true,
+  "eventType": "AwsApiCall",
+  "managementEvent": true,
+  "recipientAccountId": "111122223333"
+}
