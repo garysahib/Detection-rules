@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './pipelines/*' -not -path './docs/*' -not -path './sources/*' -not -path './schemas/*' -not -path './splunk/*' -not -path './.venv/*' | sort)
+          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './pipelines/*' -not -path './docs/*' -not -path './sources/*' -not -path './schemas/*' -not -path './catalog/*' -not -path './taxonomy/*' -not -path './splunk/*' -not -path './.venv/*' | sort)
           if (( ${#rules[@]} )); then
             sigma check "${rules[@]}"
           else
@@ -38,6 +38,8 @@ jobs:
           fi
       - name: Enforce repository rule metadata and unique UUIDs
         run: python scripts/validate_rule_metadata.py
+      - name: Validate governed detection catalog
+        run: python scripts/validate_detection_catalog.py
       - name: Validate vendor-neutral telemetry pipeline policy
         run: python scripts/validate_pipeline_policy.py
       - name: Validate OCSF fixture contract

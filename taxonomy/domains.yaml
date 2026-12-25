@@ -1,0 +1,45 @@
+taxonomy_version: "1.0"
+description: "Repository technology-domain taxonomy; independent of Sigma logsource taxonomy."
+domains:
+  endpoint:
+    description: "Endpoint operating systems, process, file, registry, and host activity."
+    subdomains: [windows, linux, macos]
+  identity:
+    description: "Human and non-human identities, authentication, authorization, and privilege."
+    subdomains: [workforce, privileged-access, workload-identity, iam, federation]
+  cloud:
+    description: "Cloud control planes, services, configurations, and workload activity."
+    subdomains: [aws, azure, gcp, cloud-control-plane]
+  network:
+    description: "Network traffic, protocols, name resolution, and network security controls."
+    subdomains: [dns, proxy, firewall, traffic-analysis]
+  edge:
+    description: "Internet edge, CDN, WAF, API gateway, and ingress/egress enforcement."
+    subdomains: [cdn, waf, api-gateway, load-balancer]
+  application:
+    description: "Application-layer behavior, APIs, sessions, and runtime abuse."
+    subdomains: [web, api, service-runtime]
+  database:
+    description: "Database authentication, administration, query behavior, and data access."
+    subdomains: [postgresql, mysql, sql-server, oracle, nosql]
+  containers:
+    description: "Container runtimes, Kubernetes control plane, and orchestration workloads."
+    subdomains: [kubernetes, container-runtime, registry]
+  data:
+    description: "Data access, movement, governance, and exfiltration."
+    subdomains: [discovery, access, exfiltration, governance]
+  ai:
+    description: "AI model, agent, tool, inference, and orchestration security."
+    subdomains: [model-serving, agents, mcp, training-data, inference]
+  devsecops:
+    description: "CI/CD, source control, build systems, artifacts, and software supply chain."
+    subdomains: [source-control, ci-cd, build, artifacts, dependencies]
+  correlations:
+    description: "Multi-event and cross-domain detections."
+    subdomains: [cross-domain, sequence, entity-relationship]
+  compliance:
+    description: "Control-oriented detections and evidence signals."
+    subdomains: [control-monitoring, audit]
+  emerging-threats:
+    description: "Time-bounded detections for newly disclosed or active threats."
+    subdomains: [campaigns, vulnerabilities]
