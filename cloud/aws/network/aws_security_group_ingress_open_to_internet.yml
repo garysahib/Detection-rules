@@ -1,7 +1,7 @@
 title: AWS Security Group Ingress Open to Internet
 id: f54c9da7-be06-4068-d159-a2b3c4d5e604
 status: experimental
-description: Detects a security-group ingress change that introduces an unrestricted public CIDR. Requires an adapter to derive the normalized ingress CIDR from all CloudTrail permission ranges, including IPv4 and IPv6; do not infer this field from partial request data.
+description: Detects a successful security-group ingress change that introduces an unrestricted public CIDR. The adapter must derive every IPv4 and IPv6 CIDR from all CloudTrail permission ranges and set event.outcome only from reviewed source semantics.
 author: Detection Engineering
 date: 2026/12/25
 modified: 2026/12/25
@@ -16,11 +16,13 @@ logsource:
 detection:
   selection_action:
     event.action: authorize_security_group_ingress
+  selection_outcome:
+    event.outcome: success
   selection_public:
     cloud.network.security_group.ingress.cidr:
       - 0.0.0.0/0
       - ::/0
-  condition: selection_action and selection_public
+  condition: selection_action and selection_outcome and selection_public
 falsepositives:
   - Intentionally public services and temporary approved exposure; verify protocol, port range, security-group ownership, resource reachability, and change approval.
 level: high

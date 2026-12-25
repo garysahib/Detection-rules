@@ -40,9 +40,13 @@ def scalar_match(actual: Any, expected: Any, modifier: str | None) -> bool:
     actual_values = actual if isinstance(actual, list) else [actual]
     expected_values = expected if isinstance(expected, list) else [expected]
     for item in actual_values:
-        if item is None:
-            continue
         for wanted in expected_values:
+            # Sigma null matching covers both an absent field and an explicit
+            # JSON null. Handle it before skipping null actual values.
+            if modifier is None and item is None and wanted is None:
+                return True
+            if item is None:
+                continue
             if modifier == "contains" and isinstance(item, str) and isinstance(wanted, str):
                 if wanted.casefold() in item.casefold():
                     return True

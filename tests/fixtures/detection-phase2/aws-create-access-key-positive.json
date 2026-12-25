@@ -1,1 +1,1 @@
-{"eventSource":"iam.amazonaws.com","eventName":"CreateAccessKey","requestParameters":{"userName":"automation-user"}}
+{"eventSource":"iam.amazonaws.com","eventName":"CreateAccessKey","requestParameters":{"userName":"automation-user"},"errorCode":null}
