@@ -101,3 +101,74 @@ cases:
     rule: ai/agents/mcp/sensitive_agent_tool_invocation.yml
     event: tests/fixtures/detection-pack/ai-high-risk-tool-negative.json
     expected_match: false
+
+  - id: cloudtrail-delete-trail-positive
+    description: CloudTrail DeleteTrail API activity should match.
+    rule: cloud/aws/cloudtrail/cloudtrail_logging_disabled_or_trail_deleted.yml
+    event: tests/fixtures/aws-cloudtrail/ocsf-cloudtrail-delete-trail.json
+    expected_match: true
+  - id: identity-mfa-enabled-negative
+    description: Enabling MFA enforcement should not match a disablement detection.
+    rule: identity/workforce/authentication/mfa_factor_disabled.yml
+    event: tests/fixtures/detection-quality/identity-mfa-enabled.json
+    expected_match: false
+  - id: aws-admin-custom-policy-negative
+    description: A customer-managed policy with a similar name should not match AWS AdministratorAccess.
+    rule: cloud/aws/iam/administrator_policy_attached.yml
+    event: tests/fixtures/detection-quality/aws-admin-custom-policy.json
+    expected_match: false
+  - id: dns-dynamic-boundary-negative
+    description: A hostname outside the reviewed dynamic-DNS suffix should not match.
+    rule: network/dns/dns/dns_query_to_suspicious_dynamic_dns.yml
+    event: tests/fixtures/detection-quality/dns-suffix-boundary.json
+    expected_match: false
+  - id: postgres-grantor-negative
+    description: A statement-like string beginning with GRANTOR must not match a GRANT statement.
+    rule: database/postgresql/audit/privileged_role_grant.yml
+    event: tests/fixtures/detection-quality/postgres-grantor.json
+    expected_match: false
+  - id: aws-console-no-mfa-positive
+    description: Successful AWS console sign-in without MFA should match.
+    rule: cloud/aws/cloudtrail/console_login_without_mfa.yml
+    event: tests/fixtures/detection-quality/aws-console-no-mfa.json
+    expected_match: true
+  - id: aws-console-no-mfa-mfa-negative
+    description: Successful AWS console sign-in with MFA should not match.
+    rule: cloud/aws/cloudtrail/console_login_without_mfa.yml
+    event: tests/fixtures/detection-quality/aws-console-with-mfa.json
+    expected_match: false
+  - id: aws-console-no-mfa-failure-negative
+    description: Failed AWS console sign-in without MFA should not match this successful-login detection.
+    rule: cloud/aws/cloudtrail/console_login_without_mfa.yml
+    event: tests/fixtures/detection-quality/aws-console-failed-no-mfa.json
+    expected_match: false
+  - id: linux-authorized-keys-positive
+    description: Creation or modification of authorized_keys should match.
+    rule: endpoint/linux/file_access/ssh_authorized_keys_modified.yml
+    event: tests/fixtures/detection-quality/linux-authorized-keys.json
+    expected_match: true
+  - id: linux-authorized-keys-other-file-negative
+    description: Modification of another SSH configuration file should not match.
+    rule: endpoint/linux/file_access/ssh_authorized_keys_modified.yml
+    event: tests/fixtures/detection-quality/linux-ssh-config-modified.json
+    expected_match: false
+  - id: linux-authorized-keys-read-negative
+    description: Reading authorized_keys without changing it should not match.
+    rule: endpoint/linux/file_access/ssh_authorized_keys_modified.yml
+    event: tests/fixtures/detection-quality/linux-authorized-keys-read.json
+    expected_match: false
+  - id: java-shell-positive
+    description: Java spawning a Unix shell should match.
+    rule: application/service-runtime/java/java_process_spawned_shell.yml
+    event: tests/fixtures/detection-quality/java-spawned-shell.json
+    expected_match: true
+  - id: java-shell-unrelated-child-negative
+    description: Java spawning a non-shell child should not match.
+    rule: application/service-runtime/java/java_process_spawned_shell.yml
+    event: tests/fixtures/detection-quality/java-unrelated-child.json
+    expected_match: false
+  - id: java-shell-unrelated-parent-negative
+    description: An unrelated process spawning a shell should not match.
+    rule: application/service-runtime/java/java_process_spawned_shell.yml
+    event: tests/fixtures/detection-quality/java_process-unrelated-parent.json
+    expected_match: false
