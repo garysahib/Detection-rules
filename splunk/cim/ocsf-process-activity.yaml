@@ -1,0 +1,41 @@
+mapping_version: 1
+name: OCSF Process Activity to Splunk CIM Processes
+status: reference
+source_contract:
+  name: OCSF
+  version: "1.1.0"
+  class_uid: 1007
+target:
+  platform: Splunk
+  model: CIM
+  dataset: Processes
+field_mappings:
+  - source: process.name
+    target: process_name
+    required_for:
+      - suspicious_powershell_encoded_command
+  - source: process.cmd_line
+    target: process
+    required_for:
+      - suspicious_powershell_encoded_command
+  - source: process.pid
+    target: process_id
+  - source: process.parent_process.name
+    target: parent_process_name
+  - source: process.parent_process.pid
+    target: parent_process_id
+  - source: device.hostname
+    target: dest
+  - source: actor.user.name
+    target: user
+  - source: time
+    target: _time
+    transform: epoch_milliseconds_to_epoch_seconds
+preservation:
+  retain_raw_event: true
+  retain_unmapped_fields: true
+  retain_source_identity_and_provenance: true
+notes:
+  - Validate CIM field semantics against the deployed CIM version.
+  - Do not map OCSF fields solely by name similarity; confirm meaning and cardinality.
+  - Preserve original event time and ingestion time separately where the pipeline supports both.
