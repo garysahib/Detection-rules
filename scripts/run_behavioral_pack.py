@@ -23,13 +23,14 @@ def dedupe(events):
   if not isinstance(e,dict):raise ValueError("event must be an object")
   eid=field(e,"event.id")
   if not isinstance(eid,str) or not eid.strip():raise ValueError("event.id is required and must be non-empty")
-   fp=json.dumps(e,sort_keys=True,separators=(",",":"))
-   if eid in seen:
-    if seen[eid]!=fp:raise ValueError(f"conflicting records share event.id {eid!r}")
-    continue
-   seen[eid]=fp
+  fp=json.dumps(e,sort_keys=True,separators=(",",":"))
+  if eid in seen:
+   if seen[eid]!=fp:raise ValueError(f"conflicting records share event.id {eid!r}")
+   continue
+  seen[eid]=fp
   timestamp(e);out.append(e)
  return out
+
 def req(e,p):
  v=field(e,p)
  if not isinstance(v,str) or not v.strip():raise ValueError(f"event requires non-empty {p}")
