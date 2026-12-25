@@ -1,0 +1,18 @@
+manifest_version: "1.0.0"
+source:
+  id: "aws.cloudtrail"
+  producer: "Amazon Web Services"
+  integration: "cloudtrail-management-events"
+  adapter_version: "0.1.0"
+  event_family: "management-api-activity"
+fixture:
+  path: "tests/fixtures/aws-cloudtrail/ocsf-api-activity.json"
+  kind: "synthetic"
+  redaction: "Synthetic example with documentation-only IP address and fabricated identifiers."
+contract:
+  type: "ocsf"
+  version: "1.1.0"
+  ocsf_class_uid: 6003
+validation:
+  level: "repository-contract"
+  expected_outcome: "valid"
