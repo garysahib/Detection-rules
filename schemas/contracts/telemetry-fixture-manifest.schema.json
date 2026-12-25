@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Telemetry fixture manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifest_version", "source", "fixture", "contract", "validation"],
+  "properties": {
+    "manifest_version": {"const": "1.0.0"},
+    "source": {
+      "type": "object",
+      "required": ["id", "producer", "integration", "adapter_version"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "producer": {"type": "string", "minLength": 1},
+        "integration": {"type": "string", "minLength": 1},
+        "adapter_version": {"type": "string", "minLength": 1},
+        "event_family": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "fixture": {
+      "type": "object",
+      "required": ["path", "kind"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "kind": {"enum": ["synthetic", "sanitized-production", "public-reference"]},
+        "redaction": {"type": "string"},
+        "evidence_reference": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "contract": {
+      "type": "object",
+      "required": ["type", "version"],
+      "properties": {
+        "type": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "schema_ref": {"type": "string"},
+        "ocsf_class_uid": {"type": "integer", "minimum": 1}
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "required": ["level"],
+      "properties": {
+        "level": {"enum": ["manifest", "repository-contract", "upstream-schema"]},
+        "expected_outcome": {"enum": ["valid", "invalid", "quarantine"]}
+      },
+      "additionalProperties": false
+    }
+  }
+}
