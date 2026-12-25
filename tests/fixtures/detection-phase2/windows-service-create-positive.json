@@ -1,0 +1,1 @@
+{"process":{"name":"sc.exe","command_line":"sc.exe create ExampleSvc binPath= C:\\ProgramData\\svc.exe"}}
