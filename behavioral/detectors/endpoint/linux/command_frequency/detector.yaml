@@ -1,7 +1,7 @@
 id: linux-command-frequency-anomaly
 type: behavioral
 name: Linux command frequency and novelty
-version: 1.0
+version: "1.0"
 status: experimental
 description: Detects new executable names, unusually frequent executable use, and explicit watchlist matches against a user-and-host training baseline.
 input:
