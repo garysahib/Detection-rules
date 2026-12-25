@@ -22,6 +22,21 @@ class CrossDomainBehavioralTests(unittest.TestCase):
  def test_ai_sensitive_and_novel_tool(self):
   f=self.run_case("behavioral/detectors/ai/agent_tool_behavior/detector.yaml","tests/behavioral/cross-domain/ai-training.jsonl","tests/behavioral/cross-domain/ai-evaluation.jsonl")
   self.assertEqual({"sensitive_tool_invocation","novel_tool_invocation"},{x["signal"] for x in f})
+ def test_windows_cold_start_does_not_emit_novelty(self):
+  d=yaml.safe_load((ROOT/"behavioral/detectors/endpoint/windows/process_lineage/detector.yaml").read_text())
+  training=load(ROOT/"tests/behavioral/cross-domain/windows-training.jsonl")[:10]
+  evaluation=load(ROOT/"tests/behavioral/cross-domain/windows-evaluation.jsonl")
+  self.assertEqual([],RUNNERS[d["id"]](d,training,evaluation))
+ def test_cloud_cold_start_suppresses_burst(self):
+  d=yaml.safe_load((ROOT/"behavioral/detectors/cloud/api_operation_burst/detector.yaml").read_text())
+  training=load(ROOT/"tests/behavioral/cross-domain/cloud-training.jsonl")[:20]
+  evaluation=load(ROOT/"tests/behavioral/cross-domain/cloud-evaluation.jsonl")
+  self.assertEqual([],RUNNERS[d["id"]](d,training,evaluation))
+ def test_ai_known_safe_tool_is_not_flagged(self):
+  d=yaml.safe_load((ROOT/"behavioral/detectors/ai/agent_tool_behavior/detector.yaml").read_text())
+  training=load(ROOT/"tests/behavioral/cross-domain/ai-training.jsonl")
+  safe=[{"@timestamp":"2026-12-25T11:00:00Z","event":{"id":"safe-1"},"ai":{"agent":{"id":"agent-pseudo-1","tool":{"name":"search","risk":"low"}}}}]
+  self.assertEqual([],RUNNERS[d["id"]](d,training,safe))
  def test_identity_correlation_does_not_cross_targets_or_failed_actions(self):
   d=yaml.safe_load((ROOT/"behavioral/detectors/identity/service_principal_sequence/detector.yaml").read_text())
   e=[{"@timestamp":"2026-12-25T10:00:00Z","event":{"id":"x1","outcome":"success","action":"service_principal_credential_added"},"identity":{"target":{"id":"a","type":"service_principal"}}},{"@timestamp":"2026-12-25T10:10:00Z","event":{"id":"x2","outcome":"success","action":"privileged_role_assignment_added"},"identity":{"target":{"id":"b","type":"service_principal"}}}]
