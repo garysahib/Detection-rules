@@ -12,6 +12,7 @@ detections:
     targets:
       elasticsearch:
         sigma_target: "eql"
+        without_pipeline: true
         field_model: "ECS"
         required_query_terms:
           - "process.name"
