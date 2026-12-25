@@ -1,0 +1,577 @@
+{
+  "record_type": "discovery_bundle",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "bundle_id": "lab-current",
+  "batches": [
+    {
+      "batch_id": "current-1",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-cloud",
+      "slice": {
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-1-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute",
+            "native_id": "synthetic-node-01"
+          },
+          "evidence_id": "current-1-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-2",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-cnapp",
+      "slice": {
+        "namespace": "aws.lab.uswest2",
+        "kind": "cloud_compute"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-2-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute",
+            "native_id": "synthetic-node-01"
+          },
+          "evidence_id": "current-2-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-3",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-kube",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-3-coverage",
+      "asset_count": 1,
+      "relationship_count": 2,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload",
+            "native_id": "synthetic-deployment-uid-01"
+          },
+          "evidence_id": "current-3-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload",
+            "native_id": "synthetic-deployment-uid-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "aws.lab.uswest2",
+            "kind": "cloud_compute",
+            "native_id": "synthetic-node-01"
+          },
+          "kind": "runs_on",
+          "evidence_id": "current-3-link-0",
+          "observed_at": "2026-12-25T12:00:00Z"
+        },
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload",
+            "native_id": "synthetic-deployment-uid-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "identity.lab",
+            "kind": "service_identity",
+            "native_id": "synthetic-service-identity-01"
+          },
+          "kind": "authenticates_as",
+          "evidence_id": "current-3-link-1",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "batch_id": "current-4",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-cnapp",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "workload"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-4-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload",
+            "native_id": "synthetic-deployment-uid-01"
+          },
+          "evidence_id": "current-4-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-5",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-kube",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-5-coverage",
+      "asset_count": 1,
+      "relationship_count": 2,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service",
+            "native_id": "synthetic-service-uid-01"
+          },
+          "evidence_id": "current-5-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internet_exposed",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service",
+            "native_id": "synthetic-service-uid-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "dns.lab",
+            "kind": "domain",
+            "native_id": "payments.example.invalid"
+          },
+          "kind": "exposes",
+          "evidence_id": "current-5-link-0",
+          "observed_at": "2026-12-25T12:00:00Z"
+        },
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service",
+            "native_id": "synthetic-service-uid-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "workload",
+            "native_id": "synthetic-deployment-uid-01"
+          },
+          "kind": "routes_to",
+          "evidence_id": "current-5-link-extra",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "batch_id": "current-6",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-cicd",
+      "slice": {
+        "namespace": "k8s.lab.cluster-a",
+        "kind": "service"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "partial",
+      "coverage_evidence_id": "current-6-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service",
+            "native_id": "synthetic-service-uid-01"
+          },
+          "evidence_id": "current-6-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-7",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-cicd",
+      "slice": {
+        "namespace": "enterprise.lab",
+        "kind": "application"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-7-coverage",
+      "asset_count": 1,
+      "relationship_count": 2,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "enterprise.lab",
+            "kind": "application",
+            "native_id": "synthetic-payments-application"
+          },
+          "evidence_id": "current-7-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "unknown",
+            "criticality": "critical"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "enterprise.lab",
+            "kind": "application",
+            "native_id": "synthetic-payments-application"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "registry.lab",
+            "kind": "artifact",
+            "native_id": "sha256:synthetic-image-01"
+          },
+          "kind": "deployed_from",
+          "evidence_id": "current-7-link-0",
+          "observed_at": "2026-12-25T12:00:00Z"
+        },
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "enterprise.lab",
+            "kind": "application",
+            "native_id": "synthetic-payments-application"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "k8s.lab.cluster-a",
+            "kind": "service",
+            "native_id": "synthetic-service-uid-01"
+          },
+          "kind": "depends_on",
+          "evidence_id": "current-7-link-extra",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "batch_id": "current-8",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-dns",
+      "slice": {
+        "namespace": "dns.lab",
+        "kind": "domain"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-8-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "dns.lab",
+            "kind": "domain",
+            "native_id": "payments.example.invalid"
+          },
+          "evidence_id": "current-8-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internet_exposed",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-9",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-identity",
+      "slice": {
+        "namespace": "identity.lab",
+        "kind": "service_identity"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-9-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "identity.lab",
+            "kind": "service_identity",
+            "native_id": "synthetic-service-identity-01"
+          },
+          "evidence_id": "current-9-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "unknown",
+            "criticality": "high"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-10",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-registry",
+      "slice": {
+        "namespace": "registry.lab",
+        "kind": "artifact"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-10-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "registry.lab",
+            "kind": "artifact",
+            "native_id": "sha256:synthetic-image-01"
+          },
+          "evidence_id": "current-10-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "unknown",
+            "network_exposure": "unknown",
+            "criticality": "unknown"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-11",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-ai",
+      "slice": {
+        "namespace": "ai.lab",
+        "kind": "ai_agent"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-11-coverage",
+      "asset_count": 1,
+      "relationship_count": 2,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_agent",
+            "native_id": "synthetic-agent-01"
+          },
+          "evidence_id": "current-11-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "internal_only",
+            "criticality": "medium"
+          }
+        }
+      ],
+      "relationships": [
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_agent",
+            "native_id": "synthetic-agent-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_model",
+            "native_id": "synthetic-model-01"
+          },
+          "kind": "uses_model",
+          "evidence_id": "current-11-link-0",
+          "observed_at": "2026-12-25T12:00:00Z"
+        },
+        {
+          "from": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_agent",
+            "native_id": "synthetic-agent-01"
+          },
+          "to": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_tool",
+            "native_id": "synthetic-unobserved-tool"
+          },
+          "kind": "uses_tool",
+          "evidence_id": "current-11-link-1",
+          "observed_at": "2026-12-25T12:00:00Z"
+        }
+      ]
+    },
+    {
+      "batch_id": "current-12",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-ai",
+      "slice": {
+        "namespace": "ai.lab",
+        "kind": "ai_model"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "complete",
+      "coverage_evidence_id": "current-12-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_model",
+            "native_id": "synthetic-model-01"
+          },
+          "evidence_id": "current-12-asset-0",
+          "observed_at": "2026-12-25T12:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "unknown",
+            "criticality": "medium"
+          }
+        }
+      ],
+      "relationships": []
+    },
+    {
+      "batch_id": "current-13",
+      "tenant_id": "lab-enterprise",
+      "source_id": "lab-ai",
+      "slice": {
+        "namespace": "ai.lab",
+        "kind": "ai_tool"
+      },
+      "collected_at": "2026-12-25T12:00:00Z",
+      "coverage": "partial",
+      "coverage_evidence_id": "current-13-coverage",
+      "asset_count": 1,
+      "relationship_count": 0,
+      "observations": [
+        {
+          "asset": {
+            "tenant_id": "lab-enterprise",
+            "namespace": "ai.lab",
+            "kind": "ai_tool",
+            "native_id": "synthetic-tool-01"
+          },
+          "evidence_id": "current-13-asset-0",
+          "observed_at": "2026-12-25T10:00:00Z",
+          "attributes": {
+            "lifecycle": "active",
+            "environment": "production",
+            "network_exposure": "unknown",
+            "criticality": "medium"
+          }
+        }
+      ],
+      "relationships": []
+    }
+  ]
+}
