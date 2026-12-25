@@ -1,0 +1,88 @@
+{
+  "contract_version": "1.0",
+  "record_type": "enterprise_snapshot",
+  "snapshot_id": "synthetic-intel-base",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01"
+  },
+  "captured_at": "2026-12-25T12:00:10Z",
+  "coverage": "reviewed",
+  "asset": {
+    "provenance": {
+      "source_id": "fixture-inventory",
+      "evidence_id": "inventory-01",
+      "observed_at": "2026-12-25T12:00:00Z"
+    },
+    "criticality": "medium",
+    "identity_privilege": "no",
+    "dependency_impact": "high",
+    "network_exposure": "internet_exposed",
+    "protected": false
+  },
+  "signals": [
+    {
+      "signal_id": "signal-01",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-endpoint",
+        "evidence_id": "network-independent-event-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "category": "exploit_like_behavior",
+      "confidence": 85
+    },
+    {
+      "signal_id": "signal-02",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-network",
+        "evidence_id": "network-independent-event-02",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "category": "suspicious_activity",
+      "confidence": 80
+    }
+  ],
+  "exposures": [
+    {
+      "exposure_id": "lab-unassigned-01",
+      "component_id": "lab-component-a",
+      "scope": {
+        "tenant_id": "lab-tenant",
+        "target_type": "endpoint",
+        "target_id": "synthetic-host-01"
+      },
+      "provenance": {
+        "source_id": "fixture-asset-matcher",
+        "evidence_id": "match-zero-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "classification": "suspected_zero_day",
+      "cve_id": null,
+      "advisory_id": null,
+      "disclosed_at": null,
+      "applicability": "suspected_affected",
+      "patch_status": "unavailable",
+      "mitigation_status": "unverified",
+      "exploitation_status": "observed_local",
+      "exploitation_evidence": {
+        "source_id": "fixture-local-review",
+        "evidence_id": "independent-local-review-01",
+        "observed_at": "2026-12-25T12:00:00Z"
+      },
+      "cvss": null,
+      "epss": null,
+      "kev": null
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "contract_version": "1.0",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01"
+  },
+  "feeds": {
+    "sbom": {
+      "source_id": "fixture-inventory",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "data": {
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.6",
+        "version": 1,
+        "components": [
+          {
+            "type": "library",
+            "name": "synthetic-component",
+            "version": "1.0.0",
+            "bom-ref": "lab-component-b",
+            "purl": "pkg:pypi/synthetic-component@1.0.0"
+          },
+          {
+            "type": "library",
+            "name": "synthetic-other",
+            "version": "2.0.0",
+            "bom-ref": "other",
+            "purl": "pkg:pypi/synthetic-component@2.0.0"
+          }
+        ]
+      }
+    },
+    "advisories": {
+      "source_id": "fixture-asset-matcher",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "data": {
+        "format": "wardlattice-advisories-v1",
+        "records": [
+          {
+            "cve_id": "CVE-2099-0001",
+            "advisory_id": "synthetic-advisory-01",
+            "disclosed_at": "2026-11-25T00:00:00Z",
+            "affected_purls": [
+              "pkg:pypi/synthetic-component@1.0.0"
+            ],
+            "patch_status": "available",
+            "cvss": {
+              "version": "4.0",
+              "base_tenths": 72
+            }
+          }
+        ]
+      }
+    },
+    "kev": {
+      "source_id": "fixture-kev",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "data": {
+        "catalogVersion": "fictional",
+        "dateReleased": "2026-12-25T11:00:00Z",
+        "count": 1,
+        "vulnerabilities": [
+          {
+            "cveID": "CVE-2099-0001",
+            "dateAdded": "2026-12-24"
+          }
+        ]
+      }
+    },
+    "epss": {
+      "source_id": "fixture-epss",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "data": {
+        "status": "OK",
+        "status-code": 200,
+        "version": "1.0",
+        "total": 1,
+        "offset": 0,
+        "limit": 1,
+        "data": [
+          {
+            "cve": "CVE-2099-0001",
+            "epss": "0.300000000",
+            "percentile": "0.99",
+            "date": "2026-12-25"
+          }
+        ]
+      }
+    },
+    "vex": {
+      "source_id": "fixture-vex",
+      "observed_at": "2026-12-25T12:00:00Z",
+      "data": {
+        "@context": "https://openvex.dev/ns/v0.2.0",
+        "@id": "urn:example:synthetic-vex",
+        "author": "Synthetic fixture",
+        "timestamp": "2026-12-25T11:00:00Z",
+        "version": 1,
+        "statements": [
+          {
+            "vulnerability": {
+              "name": "CVE-2099-0001"
+            },
+            "products": [
+              {
+                "@id": "pkg:pypi/synthetic-component@1.0.0"
+              }
+            ],
+            "status": "not_affected",
+            "justification": "vulnerable_code_not_present"
+          }
+        ]
+      }
+    }
+  }
+}

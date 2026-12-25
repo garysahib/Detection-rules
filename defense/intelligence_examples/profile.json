@@ -1,0 +1,42 @@
+{
+  "contract_version": "1.0",
+  "record_type": "enterprise_profile",
+  "profile_id": "synthetic-enterprise",
+  "profile_version": "1",
+  "mode": "simulation",
+  "max_snapshot_age_seconds": 300,
+  "max_inventory_age_seconds": 86400,
+  "max_signal_age_seconds": 300,
+  "max_exposure_age_seconds": 86400,
+  "max_intel_age_seconds": 172800,
+  "min_signal_confidence": 70,
+  "min_independent_sources": 2,
+  "source_allowlists": {
+    "inventory": [
+      "fixture-inventory"
+    ],
+    "signal": [
+      "fixture-endpoint",
+      "fixture-network",
+      "fixture-identity"
+    ],
+    "exposure": [
+      "fixture-asset-matcher",
+      "fixture-vex"
+    ],
+    "exploitation": [
+      "fixture-local-review",
+      "fixture-advisory-review"
+    ],
+    "cvss": [
+      "fixture-cvss",
+      "fixture-asset-matcher"
+    ],
+    "epss": [
+      "fixture-epss"
+    ],
+    "kev": [
+      "fixture-kev"
+    ]
+  }
+}
