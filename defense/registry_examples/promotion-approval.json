@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0",
+  "kind": "promote",
+  "approval_id": "lab-promote-01",
+  "reviewer_id": "lab-learning-reviewer",
+  "decision": "approve",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_id": "synthetic-service",
+    "feature": "identity_auth_failures"
+  },
+  "generation": 0,
+  "anchor": "ffb0b77b7c1debc15a9e211e0d03e73e2fc1a3caa4be954dab2d6ae50fd21023",
+  "from_digest": "590244f99788abc704b29783ef9d1fbc7f553fc89ccad1e5617ea16eb87fa2e2",
+  "to_digest": "02540e54312b6ced4c38afd13461e10f60462e0664893b68b285527a930e54e7",
+  "report_digest": "67f1f6032e7207cfc74af4ddc3ceda9003426b251f3f4a7f7a6ad2923a132801",
+  "issued_at": "2026-12-25T12:00:10Z",
+  "expires_at": "2026-12-25T12:05:00Z",
+  "reason": "reviewed_candidate"
+}

@@ -1,0 +1,20 @@
+{
+  "contract_version": "1.0",
+  "kind": "rollback",
+  "approval_id": "lab-rollback-01",
+  "reviewer_id": "lab-learning-reviewer",
+  "decision": "approve",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_id": "synthetic-service",
+    "feature": "identity_auth_failures"
+  },
+  "generation": 1,
+  "anchor": "9f2cb2544c6fc757051d6dd146b73690420e0544ac7322b9b74e4ef164d01071",
+  "from_digest": "02540e54312b6ced4c38afd13461e10f60462e0664893b68b285527a930e54e7",
+  "to_digest": "590244f99788abc704b29783ef9d1fbc7f553fc89ccad1e5617ea16eb87fa2e2",
+  "report_digest": null,
+  "issued_at": "2026-12-25T12:00:20Z",
+  "expires_at": "2026-12-25T12:05:00Z",
+  "reason": "quality_incident"
+}
