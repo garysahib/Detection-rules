@@ -17,8 +17,8 @@ detections:
     attack:
       techniques: ["T1059.001"]
     testing:
-      positive: ["synthetic-process-creation"]
-      negative: ["benign-encoded-administration"]
+      positive: ["powershell-encoded-positive"]
+      negative: ["powershell-benign-negative"]
       evidence_level: synthetic
       gaps: "Validate field semantics and coverage against sanitized production events for each source adapter."
     backends:
@@ -51,8 +51,8 @@ detections:
     attack:
       techniques: ["T1562.001"]
     testing:
-      positive: ["synthetic-cloudtrail-stop-logging"]
-      negative: ["synthetic-cloudtrail-unrelated-api-activity"]
+      positive: ["cloudtrail-stop-logging-positive"]
+      negative: ["cloudtrail-unrelated-api-negative"]
       evidence_level: synthetic
       gaps: "Validate event coverage, operation semantics, and field mapping against sanitized production events. DeleteTrail is covered by rule logic but needs its own positive fixture."
     backends:
