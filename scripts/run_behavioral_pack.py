@@ -22,8 +22,7 @@ def dedupe(events):
  for e in events:
   if not isinstance(e,dict):raise ValueError("event must be an object")
   eid=field(e,"event.id")
-  if eid is not None:
-   if not isinstance(eid,str) or not eid.strip():raise ValueError("event.id must be non-empty")
+  if not isinstance(eid,str) or not eid.strip():raise ValueError("event.id is required and must be non-empty")
    fp=json.dumps(e,sort_keys=True,separators=(",",":"))
    if eid in seen:
     if seen[eid]!=fp:raise ValueError(f"conflicting records share event.id {eid!r}")
@@ -60,7 +59,7 @@ def identity(d,training,evaluation):
  grouped=collections.defaultdict(list)
  for e in dedupe(evaluation):
   if field(e,"event.outcome")!="success" or field(e,"identity.target.type")!="service_principal":continue
-  target=req(e,"identity.target.id");action=field(e,"event.action")
+  target=req(e,"identity.target.id");req(e,"identity.actor.id");action=field(e,"event.action")
   if action in {first,second}:grouped[target].append(e)
  out=[]
  for target,events in grouped.items():
@@ -104,7 +103,7 @@ def ai(d,training,evaluation):
   agent=req(e,"ai.agent.id");tool=req(e,"ai.agent.tool.name").lower();base[agent][tool]+=1;tot[agent]+=1
  out=[]
  for e in dedupe(evaluation):
-  agent=req(e,"ai.agent.id");tool=req(e,"ai.agent.tool.name").lower();risk=field(e,"ai.agent.tool.risk");t=timestamp(e)
+  agent=req(e,"ai.agent.id");tool=req(e,"ai.agent.tool.name").lower();risk=req(e,"ai.agent.tool.risk");t=timestamp(e)
   if isinstance(risk,str) and risk.lower() in risky:
    out.append(finding(d["id"],"sensitive_tool_invocation","critical",{"agent_id":agent,"tool_name":tool,"tool_risk":risk.lower()},t,t+dt.timedelta(seconds=1),
     {"baseline_invocations":tot[agent],"tool_baseline_count":base[agent][tool]},"The agent invoked a tool classified by the governed adapter as sensitive. This classification is a risk signal, not proof of abuse."))
