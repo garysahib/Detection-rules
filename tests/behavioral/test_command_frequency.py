@@ -17,6 +17,10 @@ class CommandFrequencyTests(unittest.TestCase):
         cls.training = load_jsonl(ROOT / "tests/behavioral/fixtures/command-frequency-training.jsonl")
         cls.evaluation = load_jsonl(ROOT / "tests/behavioral/fixtures/command-frequency-evaluation.jsonl")
         cls.finding_schema = json.loads((ROOT / "behavioral/schemas/finding.schema.json").read_text())
+        cls.detector_schema = json.loads((ROOT / "behavioral/schemas/detector.schema.json").read_text())
+
+    def test_detector_definition_matches_schema(self):
+        jsonschema.validate(self.detector, self.detector_schema)
 
     def test_new_command_and_watchlist_emit_without_raw_arguments(self):
         findings = run_detector(self.detector, self.training, self.evaluation)
