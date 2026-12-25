@@ -22,9 +22,10 @@ algorithm:
       - host.name
     training_only: true
     governance:
-      require_approved_training_dataset: true
+      approval_required: true
       evaluation_updates_baseline: false
       automatic_online_learning: false
+      enforcement: adopter_owned
   evaluation:
     window_minutes: 60
     minimum_spike_count: 30
