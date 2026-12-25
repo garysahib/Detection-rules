@@ -1,0 +1,33 @@
+# Copy into sources/<producer>/<integration>/adapter.yaml.
+adapter_contract_version: "1.0.0"
+source:
+  id: "example.product"
+  producer: "Example Vendor"
+  product: "Example Security Product"
+  integration: "example-api"
+  adapter_version: "0.1.0"
+  event_families:
+    - "authentication"
+collection:
+  method: "Document the API, agent, stream, or export mechanism."
+  prerequisites: []
+normalization:
+  preferred_contract: "ocsf"
+  contract_version: "1.1.0"
+  mapping_document: "mapping.md"
+  preserve_original_event: true
+  preserve_unmapped_fields: true
+provenance:
+  record_source_identity: true
+  record_adapter_version: true
+  record_schema_version: true
+  record_pipeline_version: true
+quality:
+  unknown_schema_behavior: "quarantine"
+  malformed_event_behavior: "quarantine"
+  silent_field_coercion: false
+  replay_supported: true
+coverage:
+  known_gaps: []
+  pre_detection_sampling: false
+  pre_detection_dropping: false
