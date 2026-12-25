@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Deterministic offline behavioral detection replay; not a streaming service."""
+from __future__ import annotations
+
+import argparse
+import collections
+import datetime as dt
+import json
+import pathlib
+import sys
+from typing import Any
+
+import yaml
+import jsonschema
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+def load_jsonl(path: pathlib.Path) -> list[dict[str, Any]]:
+    rows = []
+    for line_no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path}:{line_no}: invalid JSON: {exc}") from exc
+        if not isinstance(item, dict):
+            raise ValueError(f"{path}:{line_no}: event must be an object")
+        rows.append(item)
+    return rows
+
+
+def get_field(obj: dict[str, Any], dotted: str) -> Any:
+    value: Any = obj
+    for part in dotted.split("."):
+        if not isinstance(value, dict) or part not in value:
+            return None
+        value = value[part]
+    return value
+
+
+def normalize_event(event: dict[str, Any]) -> tuple[tuple[str, str], str, dt.datetime]:
+    user = get_field(event, "user.name")
+    host = get_field(event, "host.name")
+    executable = get_field(event, "process.executable") or get_field(event, "process.name")
+    timestamp = event.get("@timestamp")
+    if not all(isinstance(v, str) and v.strip() for v in (user, host, executable, timestamp)):
+        raise ValueError("event requires non-empty @timestamp, user.name, host.name, and process.name or process.executable")
+    # Keep only the executable basename. Never retain command-line arguments.
+    executable_name = pathlib.PurePosixPath(executable.strip()).name.lower()
+    if not executable_name:
+        raise ValueError("process executable must have a basename")
+    try:
+        parsed = dt.datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"invalid @timestamp {timestamp!r}") from exc
+    if parsed.tzinfo is None:
+        raise ValueError("@timestamp must include a timezone")
+    return (user.strip(), host.strip()), executable_name, parsed.astimezone(dt.timezone.utc)
+
+
+def run_detector(detector: dict[str, Any], training: list[dict[str, Any]], evaluation: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    if detector.get("type") != "behavioral" or detector.get("id") != "linux-command-frequency-anomaly":
+        raise ValueError("unsupported behavioral detector definition")
+    algorithm = detector["algorithm"]
+    baseline_cfg = algorithm["baseline"]
+    eval_cfg = algorithm["evaluation"]
+    minimum_observations = int(baseline_cfg["minimum_observations"])
+    minimum_spike_count = int(eval_cfg["minimum_spike_count"])
+    spike_multiplier = float(eval_cfg["spike_multiplier"])
+    minimum_share = float(eval_cfg["minimum_baseline_share"])
+    watchlist = {str(v).lower() for v in detector.get("watchlist", {}).get("executable_names", [])}
+    baseline: dict[tuple[str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    totals: collections.Counter[tuple[str, str]] = collections.Counter()
+    eval_counts: dict[tuple[str, str], collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    eval_times: dict[tuple[str, str], list[dt.datetime]] = collections.defaultdict(list)
+
+    for event in training:
+        key, executable, _ = normalize_event(event)
+        baseline[key][executable] += 1
+        totals[key] += 1
+    for event in evaluation:
+        key, executable, timestamp = normalize_event(event)
+        eval_counts[key][executable] += 1
+        eval_times[key].append(timestamp)
+
+    findings = []
+    signals = set(detector["signals"])
+    for key, commands in sorted(eval_counts.items()):
+        user, host = key
+        baseline_total = totals[key]
+        # No anomaly inference from an immature/cold-start baseline.
+        mature = baseline_total >= minimum_observations
+        evaluation_total = sum(commands.values())
+        start = min(eval_times[key]).isoformat().replace("+00:00", "Z")
+        end = max(eval_times[key]).isoformat().replace("+00:00", "Z")
+        for executable, count in sorted(commands.items()):
+            prior = baseline[key][executable]
+            baseline_share = prior / baseline_total if baseline_total else 0.0
+            evaluation_share = count / evaluation_total if evaluation_total else 0.0
+            candidates = []
+            if mature and "new_command" in signals and prior == 0:
+                candidates.append(("new_command", "medium", "Executable was not observed in the mature training baseline."))
+            if mature and "frequency_spike" in signals and count >= minimum_spike_count and baseline_share >= minimum_share and evaluation_share >= baseline_share * spike_multiplier:
+                candidates.append(("frequency_spike", "high", "Executable share in the evaluation batch exceeded its training share by the configured multiplier and minimum count."))
+            if "watchlist_match" in signals and executable in watchlist:
+                candidates.append(("watchlist_match", "high", "Executable matched the detector's explicit watchlist policy."))
+            for signal, severity, explanation in candidates:
+                findings.append({
+                    "schema_version": "1.0",
+                    "detector_id": detector["id"],
+                    "signal": signal,
+                    "severity": severity,
+                    "entity": {"user": user, "host": host, "executable": executable},
+                    "window": {"start": start, "end": end},
+                    "evidence": {
+                        "evaluation_count": count,
+                        "baseline_count": prior,
+                        "baseline_observations": baseline_total,
+                        "baseline_share": round(baseline_share, 8),
+                        "evaluation_share": round(evaluation_share, 8)
+                    },
+                    "explanation": explanation
+                })
+    return findings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--detector", required=True, type=pathlib.Path)
+    parser.add_argument("--training", required=True, type=pathlib.Path)
+    parser.add_argument("--evaluation", required=True, type=pathlib.Path)
+    parser.add_argument("--output", required=True, type=pathlib.Path)
+    args = parser.parse_args()
+    try:
+        detector_path = (ROOT / args.detector).resolve()
+        if not detector_path.is_relative_to(ROOT):
+            raise ValueError("detector path escapes repository")
+        detector = yaml.safe_load(detector_path.read_text(encoding="utf-8"))
+        detector_schema = json.loads((ROOT / "behavioral/schemas/detector.schema.json").read_text(encoding="utf-8"))
+        finding_schema = json.loads((ROOT / "behavioral/schemas/finding.schema.json").read_text(encoding="utf-8"))
+        jsonschema.validate(detector, detector_schema)
+        findings = run_detector(detector, load_jsonl(args.training), load_jsonl(args.evaluation))
+        for finding in findings:
+            jsonschema.validate(finding, finding_schema)
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(findings, indent=2) + "\n", encoding="utf-8")
+        print(f"Behavioral replay: {len(findings)} finding(s).")
+        return 0
+    except Exception as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

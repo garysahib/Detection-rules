@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the governed detection catalog against Sigma source files."""
+"""Validate Sigma and behavioral detector entries in the governed catalog."""
 from __future__ import annotations
 
 import pathlib
@@ -13,7 +13,8 @@ TAXONOMY = ROOT / "taxonomy/domains.yaml"
 CATALOG = ROOT / "catalog/detections.yaml"
 EXCLUDED = {
     ".git", ".github", "tests", "templates", "vendor", "pipelines", "docs",
-    "schemas", "sources", "splunk", "elastic", "backends", "catalog", "taxonomy", ".venv",
+    "schemas", "sources", "splunk", "elastic", "backends", "catalog", "taxonomy",
+    "behavioral", ".venv",
 }
 LIFECYCLES = {"experimental", "test", "stable", "deprecated"}
 MATURITIES = {"initial", "developing", "validated", "operational"}
@@ -24,10 +25,14 @@ def sigma_files() -> set[str]:
     return {
         p.relative_to(ROOT).as_posix()
         for p in ROOT.rglob("*")
-        if p.is_file()
-        and p.suffix in {".yml", ".yaml"}
+        if p.is_file() and p.suffix in {".yml", ".yaml"}
         and not (set(p.relative_to(ROOT).parts) & EXCLUDED)
     }
+
+
+def behavioral_files() -> set[str]:
+    base = ROOT / "behavioral/detectors"
+    return {p.relative_to(ROOT).as_posix() for p in base.rglob("*.yaml") if p.is_file()} if base.exists() else set()
 
 
 def require(condition: bool, message: str, errors: list[str]) -> None:
@@ -50,8 +55,9 @@ def validate() -> list[str]:
     if not isinstance(records, list):
         return errors
 
-    rule_paths = sigma_files()
-    registered_paths: set[str] = set()
+    sigma_paths, behavioral_paths = sigma_files(), behavioral_files()
+    registered_sigma: set[str] = set()
+    registered_behavioral: set[str] = set()
     registered_ids: set[str] = set()
 
     for index, record in enumerate(records, 1):
@@ -69,28 +75,32 @@ def validate() -> list[str]:
             errors.append(f"{prefix}: duplicate detection id {rid}")
         registered_ids.add(rid)
 
+        detector_type = record.get("type", "sigma")
         path = str(record.get("path", ""))
         if not path or pathlib.PurePosixPath(path).is_absolute() or ".." in pathlib.PurePosixPath(path).parts:
             errors.append(f"{prefix}: path must be a safe repository-relative path")
             continue
-        if path in registered_paths:
-            errors.append(f"{prefix}: duplicate rule path {path}")
-        registered_paths.add(path)
-        if path not in rule_paths:
-            errors.append(f"{prefix}: rule path does not identify a Sigma source file: {path}")
+        target_paths = behavioral_paths if detector_type == "behavioral" else sigma_paths if detector_type == "sigma" else set()
+        registered = registered_behavioral if detector_type == "behavioral" else registered_sigma
+        if detector_type not in {"sigma", "behavioral"}:
+            errors.append(f"{prefix}: type must be sigma or behavioral")
             continue
+        if path not in target_paths:
+            errors.append(f"{prefix}: {detector_type} path does not identify a source file: {path}")
+            continue
+        if path in registered:
+            errors.append(f"{prefix}: duplicate detector path {path}")
+        registered.add(path)
 
-        domain = record.get("domain")
-        platform = record.get("platform")
-        behavior = record.get("behavior")
-        parts = pathlib.PurePosixPath(path).parts
+        domain, platform, behavior = record.get("domain"), record.get("platform"), record.get("behavior")
         require(domain in domains, f"{prefix}: unknown domain {domain!r}", errors)
         if domain in domains:
-            require(len(parts) >= 2 and parts[0] == domain,
-                    f"{prefix}: rule path must be rooted under domain {domain}", errors)
             allowed = domains[domain].get("subdomains", [])
             if platform:
                 require(platform in allowed, f"{prefix}: platform {platform!r} is not a declared {domain} subdomain", errors)
+            if detector_type == "sigma":
+                require(pathlib.PurePosixPath(path).parts[0] == domain,
+                        f"{prefix}: Sigma rule path must be rooted under domain {domain}", errors)
 
         require(bool(behavior), f"{prefix}: behavior is required", errors)
         require(bool(record.get("owner")), f"{prefix}: owner is required", errors)
@@ -111,7 +121,6 @@ def validate() -> list[str]:
         attack = record.get("attack", {})
         require(isinstance(attack, dict) and isinstance(attack.get("techniques", []), list),
                 f"{prefix}: attack.techniques must be a list when present", errors)
-
         testing = record.get("testing", {})
         require(isinstance(testing, dict) and bool(testing.get("evidence_level")),
                 f"{prefix}: testing.evidence_level is required", errors)
@@ -138,20 +147,33 @@ def validate() -> list[str]:
                 f"{prefix}: review.next_review is required", errors)
 
         try:
-            rule = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
-            require(isinstance(rule, dict) and str(rule.get("id")) == rid,
-                    f"{prefix}: catalog UUID does not match Sigma rule UUID", errors)
-            if isinstance(rule, dict):
-                require(rule.get("status") == record.get("lifecycle"),
+            source = yaml.safe_load((ROOT / path).read_text(encoding="utf-8"))
+            if detector_type == "sigma":
+                require(isinstance(source, dict) and str(source.get("id")) == rid,
+                        f"{prefix}: Sigma UUID does not match catalog UUID", errors)
+
+                require(isinstance(source, dict) and source.get("status") == record.get("lifecycle"),
                         f"{prefix}: catalog lifecycle must match Sigma status", errors)
+            else:
+                require(isinstance(source, dict) and bool(source.get("id")),
+                        f"{prefix}: behavioral detector ID is required", errors)
+                require(isinstance(source, dict) and source.get("type") == "behavioral",
+                        f"{prefix}: behavioral source must declare type: behavioral", errors)
+                require(isinstance(source, dict) and source.get("status") == record.get("lifecycle"),
+                        f"{prefix}: catalog lifecycle must match behavioral detector status", errors)
+                require(isinstance(source, dict) and source.get("id") == record.get("detector_id"),
+                        f"{prefix}: catalog detector_id must match behavioral source id", errors)
         except Exception as exc:
-            errors.append(f"{prefix}: unable to read Sigma rule: {exc}")
+            errors.append(f"{prefix}: unable to read detector source: {exc}")
 
-    for path in sorted(rule_paths - registered_paths):
+    for path in sorted(sigma_paths - registered_sigma):
         errors.append(f"Sigma rule is missing a catalog record: {path}")
-    for path in sorted(registered_paths - rule_paths):
-        errors.append(f"catalog references a non-rule path: {path}")
-
+    for path in sorted(registered_sigma - sigma_paths):
+        errors.append(f"catalog references a non-Sigma path: {path}")
+    for path in sorted(behavioral_paths - registered_behavioral):
+        errors.append(f"behavioral detector is missing a catalog record: {path}")
+    for path in sorted(registered_behavioral - behavioral_paths):
+        errors.append(f"catalog references a non-behavioral path: {path}")
     return errors
 
 

@@ -1,0 +1,25 @@
+# Stateful behavioral detections
+
+Behavioral detections are a first-class detection type alongside Sigma. Sigma remains the portable source language for event-pattern detections. Behavioral detectors describe algorithms that require history, aggregation, baselines, or sequences and therefore must not be forced into a single-event Sigma expression.
+
+## Architecture
+
+1. Source adapters preserve native evidence and emit normalized process or activity events.
+2. Behavioral detectors consume a documented event contract.
+3. A detector-owned algorithm evaluates explicit training data and a separate evaluation batch.
+4. Findings use the common behavioral finding schema and carry bounded evidence plus an explanation.
+5. The catalog governs ownership, lifecycle, telemetry prerequisites, test evidence, and backend status.
+
+## Phase 1 implementation boundary
+
+The Linux command-frequency detector is an offline batch reference implementation. It supports new executable, frequency-spike, and watchlist signals. It scopes baselines by user and host and uses an explicit training dataset. Evaluation never updates the baseline. Raw command lines and arguments are excluded from findings.
+
+The implementation is intentionally not a streaming service and does not claim to solve distributed state, event-time corrections, baseline poisoning, process lineage, or SIEM parity. Watchlist matches remain policy signals; new executable observations are not proof of compromise.
+
+## Future interoperability
+
+Backends should ingest the common finding contract rather than independently reimplementing baseline algorithms. Elastic and Splunk can receive findings through adopter-owned ingestion/projection paths. Their runtime status remains not-tested until an adopter supplies execution evidence under the existing conformance process.
+
+## Promotion requirements
+
+Before a behavioral detector can move beyond experimental: validate source field semantics with sanitized real events; establish baseline maturity and contamination controls; measure false-positive rates over representative periods; test delayed, duplicate, missing, and reordered events; document privacy and retention; and obtain target-backend execution evidence. Synthetic replay is necessary but insufficient.

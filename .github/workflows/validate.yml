@@ -32,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './pipelines/*' -not -path './docs/*' -not -path './sources/*' -not -path './schemas/*' -not -path './catalog/*' -not -path './taxonomy/*' -not -path './splunk/*' -not -path './backends/*' -not -path './.venv/*' | sort)
+          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*' -not -path './pipelines/*' -not -path './docs/*' -not -path './sources/*' -not -path './schemas/*' -not -path './catalog/*' -not -path './taxonomy/*' -not -path './splunk/*' -not -path './backends/*' -not -path './behavioral/*' -not -path './.venv/*' | sort)
           if (( ${#rules[@]} )); then
             sigma check "${rules[@]}"
           else
@@ -52,6 +52,8 @@ jobs:
         run: python scripts/validate_interoperability.py
       - name: Replay detection positive and negative fixtures
         run: python scripts/run_detection_tests.py
+      - name: Replay behavioral detection fixtures
+        run: python scripts/run_behavioral_detection.py --detector behavioral/detectors/endpoint/linux/command_frequency/detector.yaml --training tests/behavioral/fixtures/command-frequency-training.jsonl --evaluation tests/behavioral/fixtures/command-frequency-evaluation.jsonl --output build/behavioral/findings.json
       - name: Install isolated pinned backend toolchain
         run: |
           python -m venv .venv-backend

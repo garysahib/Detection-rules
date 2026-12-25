@@ -6,14 +6,14 @@ A vendor-neutral detection engineering library designed to make high-quality det
 
 ## Core model
 
-- **Sigma** is the preferred portable detection source.
+- **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
 - **OCSF** is the preferred normalized event model, not a mandatory source wire format.
 - **Source adapters** onboard producer telemetry and preserve raw evidence, provenance, and coverage semantics.
 - **SIEM backends** project normalized fields and compile/deploy detections for platform-specific engines.
 - **The governed detection catalog** tracks ownership, lifecycle, telemetry prerequisites, evidence maturity, and backend compatibility independently of rule logic.
 - **Backend-native detections** are supported when portable Sigma cannot express the required semantics.
 
-## Quality over rule count
+## Stateful behavioral analytics\n\nBehavioral detections are first-class catalog entries alongside Sigma. The initial offline Linux command-frequency reference engine consumes normalized process-execution events, uses separate training and evaluation datasets, and emits privacy-minimized findings. See [behavioral detection architecture](docs/architecture/behavioral-detections.md) and [framework guide](behavioral/README.md).\n\n## Quality over rule count
 
 Every detection is expected to document its hypothesis, telemetry prerequisites, required field semantics, positive and negative evidence, false-positive guidance, lifecycle, and backend limitations. Synthetic fixtures prove deterministic logic only; they do not prove production telemetry coverage or live SIEM compatibility. CI checks repository consistency, not runtime enforcement.
 

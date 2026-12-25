@@ -717,3 +717,40 @@ detections:
     review:
       last_reviewed: "2026-12-25"
       next_review: "2027-03-25"
+
+  - id: "f8d2a4c6-1b3e-4d5f-9a7c-2e6b8d0f1234"
+    type: behavioral
+    detector_id: linux-command-frequency-anomaly
+    path: "behavioral/detectors/endpoint/linux/command_frequency/detector.yaml"
+    domain: endpoint
+    platform: linux
+    behavior: command_frequency_anomaly
+    owner: "Detection Engineering"
+    lifecycle: experimental
+    maturity: initial
+    hypothesis: "A Linux user executes previously unseen or unusually frequent commands, or invokes a command explicitly listed for monitoring."
+    telemetry:
+      event_families: ["process_execution"]
+      required_fields: ["@timestamp", "user.name", "host.name", "process.name"]
+      source_requirements: "Use process execution telemetry as primary evidence. Shell history is supplemental only; preserve source provenance and never infer non-execution from missing history."
+      normalized_contracts: ["Behavioral process-execution event contract"]
+    attack:
+      techniques: []
+    testing:
+      positive: ["behavioral-command-frequency-new-command", "behavioral-command-frequency-watchlist", "behavioral-command-frequency-spike"]
+      negative: ["behavioral-command-frequency-cold-start"]
+      evidence_level: synthetic
+      gaps: "Offline synthetic replay only. Validate sanitized process telemetry, baseline maturity, poisoning controls, false-positive rates, privacy, and target SIEM ingestion before promotion."
+    backends:
+      elastic:
+        status: not-tested
+        evidence: "Behavioral findings contract defined; no target Elastic ingestion or runtime execution evidence."
+        limitations: "Requires adopter-owned finding ingestion and visualization."
+      splunk:
+        status: not-tested
+        evidence: "Behavioral findings contract defined; no target Splunk ingestion or runtime execution evidence."
+        limitations: "Requires adopter-owned finding ingestion and visualization."
+    false_positive_guidance: "New administrative utilities, software deployment, incident response, and automation can create legitimate novelty or frequency changes; review user, host, change context, and executable provenance."
+    review:
+      last_reviewed: "2026-12-25"
+      next_review: "2027-03-25"
