@@ -96,6 +96,18 @@ class CommandFrequencyTests(unittest.TestCase):
         findings = run_detector(self.detector, training, evaluation)
         self.assertFalse(any(item["signal"] == "frequency_spike" for item in findings))
 
+    def test_conflicting_duplicate_event_id_fails_closed(self):
+        event = {
+            "@timestamp": "2026-12-25T11:01:00Z",
+            "event": {"id": "collision"},
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        }
+        conflicting = dict(event)
+        conflicting["process"] = {"name": "bash"}
+        with self.assertRaisesRegex(ValueError, "conflicting records share event.id"):
+            run_detector(self.detector, [event, conflicting], self.evaluation)
+
     def test_cold_start_suppresses_new_command_but_not_watchlist(self):
         findings = run_detector(self.detector, self.training[:5], self.evaluation)
         signals = {item["signal"] for item in findings}
