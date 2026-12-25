@@ -2,11 +2,12 @@ import json
 import pathlib
 import unittest
 
+import jsonschema
 import yaml
 
 from scripts.run_behavioral_detection import run_detector, load_jsonl
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 class CommandFrequencyTests(unittest.TestCase):
@@ -15,14 +16,37 @@ class CommandFrequencyTests(unittest.TestCase):
         cls.detector = yaml.safe_load((ROOT / "behavioral/detectors/endpoint/linux/command_frequency/detector.yaml").read_text())
         cls.training = load_jsonl(ROOT / "tests/behavioral/fixtures/command-frequency-training.jsonl")
         cls.evaluation = load_jsonl(ROOT / "tests/behavioral/fixtures/command-frequency-evaluation.jsonl")
+        cls.finding_schema = json.loads((ROOT / "behavioral/schemas/finding.schema.json").read_text())
 
     def test_new_command_and_watchlist_emit_without_raw_arguments(self):
         findings = run_detector(self.detector, self.training, self.evaluation)
         signals = {(item["entity"]["executable"], item["signal"]) for item in findings}
         self.assertIn(("nmap", "new_command"), signals)
         self.assertIn(("nc", "watchlist_match"), signals)
-        self.assertTrue(all("command_line" not in json.dumps(item) for item in findings))
-        self.assertTrue(all("4444" not in json.dumps(item) for item in findings))
+        for finding in findings:
+            jsonschema.validate(finding, self.finding_schema)
+            self.assertNotIn("command_line", json.dumps(finding))
+            self.assertNotIn("4444", json.dumps(finding))
+
+    def test_frequency_spike_uses_training_share_and_minimum_count(self):
+        training = []
+        for index in range(30):
+            name = "grep" if index == 0 else "ls"
+            training.append({
+                "@timestamp": f"2026-12-01T10:{index:02d}:00Z",
+                "user": {"name": "bob"}, "host": {"name": "linux-02"},
+                "process": {"name": name}
+            })
+        evaluation = [{
+            "@timestamp": f"2026-12-25T11:{index:02d}:00Z",
+            "user": {"name": "bob"}, "host": {"name": "linux-02"},
+            "process": {"name": "grep"}
+        } for index in range(30)]
+        findings = run_detector(self.detector, training, evaluation)
+        spike = [item for item in findings if item["signal"] == "frequency_spike"]
+        self.assertEqual(1, len(spike))
+        self.assertEqual("grep", spike[0]["entity"]["executable"])
+        self.assertEqual(30, spike[0]["evidence"]["evaluation_count"])
 
     def test_cold_start_suppresses_new_command_but_not_watchlist(self):
         findings = run_detector(self.detector, self.training[:5], self.evaluation)
@@ -30,7 +54,7 @@ class CommandFrequencyTests(unittest.TestCase):
         self.assertNotIn("new_command", signals)
         self.assertIn("watchlist_match", signals)
 
-    def test_training_data_does_not_include_evaluation_events(self):
+    def test_evaluation_does_not_update_training_baseline(self):
         findings = run_detector(self.detector, self.training, self.evaluation)
         nmap = [item for item in findings if item["entity"]["executable"] == "nmap"]
         self.assertEqual(1, len(nmap))
