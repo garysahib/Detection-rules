@@ -5,7 +5,7 @@ from defense.discovery import require
 
 MAX_SCENARIOS=32768
 SERVICE_KINDS={"application","service","api","workload","container","host","cloud_compute","ai_agent","ai_model","ai_tool"}
-AUDIT_KINDS=SERVICE_KINDS|{"cloud_account","cluster","namespace","database","storage","human_identity","service_identity","artifact"}
+AUDIT_KINDS=SERVICE_KINDS|{"cloud_account","cluster","namespace","database","storage","human_identity","service_identity","artifact","source_repository"}
 def _value(fields,name):
     x=fields.get(name,{})
     return x.get("value") if x.get("status")=="reported" and not x.get("unknown_source_ids") else None
@@ -41,6 +41,9 @@ def model(bundle,discovery_profile,context_policy,claims,evaluated_at):
             if classification is None or classification in ("restricted","confidential"):
                 st="context_review" if not current or classification is None or exposure is None else "condition_reported" if exposure=="internet_exposed" else "control_review"
                 add("asset-sensitive-data","information_disclosure",scope,"sensitive_data_access_review",st,["data_access_control","data_minimization"],["data_access","collection_health"],refs,critical)
+        if k=="source_repository":
+            add("repository-change-integrity","tampering",scope,"source_change_integrity_review","control_review" if current else "context_review",
+                ["source_change_integrity","independent_change_review","tamper_resistant_audit"],["repository_change","collection_health"],refs,critical)
         if k in ("ai_agent","ai_tool"):
             add("agent-tool-boundary","tampering",scope,"tool_invocation_integrity_review","control_review" if current else "context_review",
                 ["independent_agent_enforcement","bounded_tool_permissions","tamper_resistant_audit"],["ai_tool_activity","collection_health"],refs,critical)

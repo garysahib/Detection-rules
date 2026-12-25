@@ -13,7 +13,7 @@ python scripts/run_visibility_remediation.py \
   --at 2026-12-25T12:00:30Z
 ```
 
-The sample produces 25 typed proposals. Select an exact proposal ID and add `--proposal-id ID --decision-at 2026-12-25T12:00:32Z` to evaluate the plan. The fictional AI agent's quality-gap proposal is `visibility-27b556bf706ed675af9abb469b16a7bacf9a851d90ad246100906756c72bb6b3` and requires human approval. For this exact synthetic example only, add `--approval defense/visibility_examples/approval.json` for an approved simulation. Optionally add all of `--new-bundle defense/visibility_examples/followup-bundle.json --new-evidence defense/visibility_examples/followup-evidence.json --new-at 2026-12-25T13:00:32Z` to demonstrate a later complete independent receipt. All fixture identities, decisions and evidence are invented.
+The sample produces 25 typed proposals. Select an exact proposal ID and add `--proposal-id ID --decision-at 2026-12-25T12:00:32Z` to evaluate the plan. The fictional AI agent's quality-gap proposal is `visibility-f79b05638f13b6f26e8421f3cd4ad9b4dc1e871ecd28fc1c70567e04cb69802a` and requires human approval. For this exact synthetic example only, add `--approval defense/visibility_examples/approval.json` for an approved simulation. Optionally add all of `--new-bundle defense/visibility_examples/followup-bundle.json --new-evidence defense/visibility_examples/followup-evidence.json --new-at 2026-12-25T13:00:32Z` to demonstrate a later complete independent receipt. All fixture identities, decisions and evidence are invented.
 
 | Typed action | Fixed action-risk floor | Outcome |
 | --- | --- | --- |

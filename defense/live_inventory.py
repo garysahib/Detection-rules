@@ -56,7 +56,7 @@ def _kube_page(clients,scope,token,version):
         rows.append({"uid":item.metadata.uid,"resource_kind":scope["resource_kind"]})
     return rows,_check_token(getattr(r.metadata,"_continue",None) or None),r.metadata.resource_version
 
-def collect(config,cycle_id,aws_clients=None,kube_clients=None,clock=utc_now,max_pages=MAX_PAGES,max_rows=MAX_ROWS):
+def collect(config,cycle_id,aws_clients=None,kube_clients=None,clock=utc_now,max_pages=MAX_PAGES,max_rows=MAX_ROWS,github_client=None):
     """Collect enabled binding scopes; failures remain partial/unknown, never zero."""
     tenant=config_check(config);identifier(cycle_id)
     require(type(max_pages) is int and 1<=max_pages<=MAX_PAGES and type(max_rows) is int and 1<=max_rows<=MAX_ROWS,"live_collection_bounds")
@@ -75,6 +75,10 @@ def collect(config,cycle_id,aws_clients=None,kube_clients=None,clock=utc_now,max
         elif adapter=="kubernetes_list_projection_v1" and kube_clients is not None:
             def verify():_kube_scope(kube_clients,scope)
             def page(token,version):return _kube_page(kube_clients,scope,token,version)
+        elif adapter=="github_repository_projection_v1" and github_client is not None:
+            session=github_client.session(scope)
+            def verify():session.verify()
+            def page(token,version):return session.page(token,version)
         else:continue
         pages=[];tokens=set();seen_rows=set();token=None;version=None;reason=None
         try:
@@ -104,6 +108,11 @@ def collect(config,cycle_id,aws_clients=None,kube_clients=None,clock=utc_now,max
         except Exception:
             # A vendor/transport exception may contain credentials or URLs; never expose it.
             reason="provider_collection_failed"
+        # Even a partial GitHub page sequence must still belong to the bound
+        # installation at the end of this collection attempt.
+        if adapter=="github_repository_projection_v1" and reason is not None and pages:
+            try:verify()
+            except Exception:pages=[];reason="provider_scope_unverified"
         status="complete" if pages and reason is None else "partial" if pages else "unknown"
         envelope["exports"].append({"binding_id":binding["binding_id"],"scope":scope,"collected_at":started,
                                    "collection_status":status,"pages":pages})

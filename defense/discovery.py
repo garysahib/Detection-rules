@@ -212,7 +212,12 @@ def reconcile(bundle, profile, evaluated_at):
             proof = _provenance(batch, source, observation, now)
             stale_assets += int(not proof["fresh"])
             asset_keys[aid] = key
-            asset_claims[aid].append({**proof, "attributes": deepcopy(observation["attributes"])})
+            claim={**proof, "attributes": deepcopy(observation["attributes"])}
+            if "repository_metadata" in observation:
+                m=observation["repository_metadata"]
+                require(key["kind"]=="source_repository" and source["source_kind"]=="cicd" and key["native_id"]=="github.com/repository/"+m["repository_id"],"repository_metadata_scope_mismatch")
+                claim["repository_metadata"]=deepcopy(m)
+            asset_claims[aid].append(claim)
         for link in batch["relationships"]:
             check_key(link["from"])
             check_key(link["to"], origin=False)
@@ -272,6 +277,11 @@ def reconcile(bundle, profile, evaluated_at):
     return report
 
 
+def repository_claim_state(node):
+    """Fresh, source-attributed metadata only; no assertion of runtime state."""
+    return sorted((c["source_id"],digest(c["repository_metadata"])) for c in node.get("claims",[]) if c["fresh"] and "repository_metadata" in c)
+
+
 def compare(previous_bundle, previous_at, bundle, profile, evaluated_at):
     """Re-evaluate prior input under the same independently supplied profile.
 
@@ -295,7 +305,7 @@ def compare(previous_bundle, previous_at, bundle, profile, evaluated_at):
                 status = "newly_observed"
             elif before["status"] == "stale_only":
                 status = "observed_again"
-            elif any(before.get(f) != after.get(f) for f in ("attributes", "fresh_source_ids", "corroboration", "endpoint_status")):
+            elif any(before.get(f) != after.get(f) for f in ("attributes", "fresh_source_ids", "corroboration", "endpoint_status")) or repository_claim_state(before)!=repository_claim_state(after):
                 status = "claims_changed_review"
             else:
                 status = "still_observed"

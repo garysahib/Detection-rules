@@ -3,7 +3,7 @@ from pathlib import Path
 import json
 import sqlite3
 from defense.collection_runtime import config_check, MAX_RECORD
-from defense.discovery import reconcile, require
+from defense.discovery import reconcile, require, repository_claim_state
 from defense.engine import digest, timestamp
 
 MAX_CYCLES=1000
@@ -33,7 +33,9 @@ def historical_graph(database, config, as_of):
                 last["last_seen_cycle"]=cycle_id;last["last_seen_at"]=at
                 if status=="observed_current":last["last_fresh_cycle"]=cycle_id;last["last_fresh_at"]=at
                 # Fingerprint meaningful status/context, not routine observation timestamps.
-                fingerprint=digest([status,item.get("attributes"),item.get("endpoint_status"),item["review_reasons"],item["fresh_source_ids"]])
+                parts=[status,item.get("attributes"),item.get("endpoint_status"),item["review_reasons"],item["fresh_source_ids"]]
+                if item.get("key",{}).get("kind")=="source_repository":parts.append(repository_claim_state(item))
+                fingerprint=digest(parts)
                 if not last["transitions"] or last["transitions"][-1]["fingerprint"]!=fingerprint:
                     last["transitions"].append({"cycle_id":cycle_id,"at":at,"status":status,"fingerprint":fingerprint})
                 last["last_record"]=item

@@ -1,0 +1,154 @@
+{
+  "record_type": "collection_runtime_config",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "max_ingest_delay_seconds": 600,
+  "max_retained_cycles": 100,
+  "discovery_profile": {
+    "record_type": "discovery_profile",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "profile_id": "github-lab",
+    "profile_version": "1",
+    "sources": [
+      {
+        "source_id": "github-installation",
+        "source_kind": "cicd",
+        "independence_group": "github-cloud",
+        "max_age_seconds": 3600,
+        "expected_slices": [
+          {
+            "namespace": "github.lab.installation-100",
+            "kind": "source_repository"
+          }
+        ],
+        "relationship_kinds": [],
+        "relationship_targets": []
+      }
+    ]
+  },
+  "inventory_bindings": {
+    "record_type": "inventory_bindings",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "bindings": [
+      {
+        "binding_id": "github-metadata",
+        "source_id": "github-installation",
+        "slice": {
+          "namespace": "github.lab.installation-100",
+          "kind": "source_repository"
+        },
+        "adapter": "github_repository_projection_v1",
+        "scope": {
+          "installation_id": "100",
+          "app_id": "200",
+          "owner_id": "300",
+          "repository_selection": "selected"
+        }
+      }
+    ]
+  },
+  "telemetry_profile": {
+    "record_type": "telemetry_profile",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "policy_id": "repo-signal-profile",
+    "signals": [
+      {
+        "signal_id": "collection_health",
+        "evidence_mode": "periodic",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "collector.status"
+        ],
+        "source_ids": [
+          "repo-health"
+        ],
+        "max_age_seconds": 300,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "repository_change",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "activity",
+          "repository.change_id"
+        ],
+        "source_ids": [
+          "repo-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "authentication",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "activity"
+        ],
+        "source_ids": [
+          "repo-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      },
+      {
+        "signal_id": "administrative_change",
+        "evidence_mode": "event_driven",
+        "required_fields": [
+          "time",
+          "asset.uid",
+          "actor.uid",
+          "activity"
+        ],
+        "source_ids": [
+          "repo-audit"
+        ],
+        "max_age_seconds": 3600,
+        "min_samples": 1
+      }
+    ],
+    "rules": [
+      {
+        "rule_id": "base-source-repository",
+        "asset_kind": "source_repository",
+        "when": null,
+        "signal_ids": [
+          "collection_health",
+          "repository_change",
+          "authentication",
+          "administrative_change"
+        ]
+      }
+    ]
+  },
+  "monitor_policy": {
+    "record_type": "telemetry_monitor_policy",
+    "contract_version": "1.0",
+    "tenant_id": "lab-enterprise",
+    "policy_id": "repo-monitor",
+    "max_monitor_age_seconds": 60,
+    "monitors": [
+      {
+        "monitor_id": "independent-repo-monitor",
+        "source_ids": [
+          "repo-audit",
+          "repo-health"
+        ],
+        "slices": [
+          {
+            "namespace": "github.lab.installation-100",
+            "kind": "source_repository"
+          }
+        ]
+      }
+    ]
+  }
+}
