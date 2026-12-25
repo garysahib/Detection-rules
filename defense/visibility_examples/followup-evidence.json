@@ -1,0 +1,36 @@
+{
+  "record_type": "telemetry_delivery_evidence",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "graph_id": "ef5b4dfd537e2c3ea79a3b1f853219face48b206b152d62b46f3bfacc53ce978",
+  "telemetry_profile_digest": "9d836fd335f37973cd6e28ab08350dad1732fec2aea33b94a7a9abe1e5674234",
+  "evidence_id": "synthetic-followup-evidence",
+  "receipts": [
+    {
+      "receipt_id": "synthetic-followup-receipt",
+      "expectation_id": "expect-d2b51393dc2f658ed174c832cdca7fec077e376ef3ec896eb74cf7c7948849d2",
+      "asset": {
+        "tenant_id": "lab-enterprise",
+        "namespace": "ai.lab",
+        "kind": "ai_agent",
+        "native_id": "synthetic-agent-01"
+      },
+      "source_id": "ai-audit",
+      "monitor_id": "synthetic-independent-observer",
+      "window_start": "2026-12-25T12:00:32Z",
+      "window_end": "2026-12-25T13:00:32Z",
+      "observed_at": "2026-12-25T13:00:32Z",
+      "capture_status": "complete",
+      "event_count": 3,
+      "valid_count": 3,
+      "field_counts": {
+        "time": 3,
+        "asset.uid": 3,
+        "actor.uid": 3,
+        "tool.uid": 3,
+        "outcome": 3
+      },
+      "last_event_at": "2026-12-25T13:00:30Z"
+    }
+  ]
+}
