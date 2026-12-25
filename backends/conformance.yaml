@@ -1,0 +1,28 @@
+version: "1.0"
+toolchain:
+  sigma_cli: "4.2.0"
+  elasticsearch_backend: "2.3.0"
+  splunk_backend: "3.0.1"
+detections:
+  - id: "3b85e3d1-1d70-4b7c-a20d-9b5aab8f1f31"
+    rule: "endpoint/windows/process_creation/suspicious_powershell_encoded_command.yml"
+    source_fields:
+      - "process.name"
+      - "process.command_line"
+    targets:
+      elasticsearch:
+        sigma_target: "eql"
+        without_pipeline: true
+        field_model: "ECS"
+        required_query_terms:
+          - "process.name"
+          - "process.command_line"
+        compatibility: "partial"
+      splunk:
+        sigma_target: "splunk"
+        without_pipeline: true
+        field_model: "source-field baseline; CIM projection is separately maintained"
+        required_query_terms:
+          - "process.name"
+          - "process.command_line"
+        compatibility: "partial"

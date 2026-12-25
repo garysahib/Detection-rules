@@ -5,7 +5,7 @@ import pathlib, re, sys, uuid
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-EXCLUDED = {".git", ".github", "tests", "templates", "vendor", "pipelines", "docs", "schemas", "sources", "splunk", "catalog", "taxonomy", ".venv"}
+EXCLUDED = {".git", ".github", "tests", "templates", "vendor", "pipelines", "docs", "schemas", "sources", "splunk", "elastic", "catalog", "taxonomy", "backends", ".venv"}
 REQUIRED = ("title", "id", "status", "description", "logsource", "detection", "level")
 ALLOWED_STATUS = {"stable", "test", "experimental", "deprecated"}
 ALLOWED_LEVEL = {"informational", "low", "medium", "high", "critical"}

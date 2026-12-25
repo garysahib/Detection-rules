@@ -13,7 +13,7 @@ TAXONOMY = ROOT / "taxonomy/domains.yaml"
 CATALOG = ROOT / "catalog/detections.yaml"
 EXCLUDED = {
     ".git", ".github", "tests", "templates", "vendor", "pipelines", "docs",
-    "schemas", "sources", "splunk", "elastic", "catalog", "taxonomy", ".venv",
+    "schemas", "sources", "splunk", "elastic", "backends", "catalog", "taxonomy", ".venv",
 }
 LIFECYCLES = {"experimental", "test", "stable", "deprecated"}
 MATURITIES = {"initial", "developing", "validated", "operational"}
