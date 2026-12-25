@@ -1,0 +1,24 @@
+title: Windows Scheduled Task Created
+id: a65dae08-cf17-4179-26c4-d5e6f708f715
+status: experimental
+description: Detects schtasks.exe command-line activity requesting task creation. Requires complete Windows process-creation telemetry and command-line capture; task registration events provide stronger confirmation and should be correlated when available.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1053/005/
+tags:
+  - attack.persistence
+  - attack.t1053.005
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_image:
+    process.name: schtasks.exe
+  selection_create:
+    process.command_line|contains: /create
+  condition: selection_image and selection_create
+falsepositives:
+  - Approved software deployment, endpoint management, backup, and maintenance tooling; enrich with task name, author, command, and change context.
+level: medium
