@@ -56,8 +56,7 @@ jobs:
         run: |
           python -m venv .venv-backend
           .venv-backend/bin/python -m pip install --requirement requirements-backend-ci.txt
-          echo "$GITHUB_WORKSPACE/.venv-backend/bin" >> "$GITHUB_PATH"
       - name: Compile Sigma rules for supported backend targets
-        run: python scripts/validate_backend_conformance.py
+        run: .venv-backend/bin/python scripts/validate_backend_conformance.py
       - name: Run validator unit tests
         run: python -m unittest discover -s tests -p 'test_*.py' -v
