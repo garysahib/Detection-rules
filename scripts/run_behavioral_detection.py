@@ -64,15 +64,19 @@ def normalize_event(event: dict[str, Any]) -> tuple[tuple[str, str], str, dt.dat
 
 def deduplicate(events: list[dict[str, Any]]) -> list[tuple[tuple[str, str], str, dt.datetime]]:
     """Drop repeated event.id values within this input set; retain events without IDs."""
-    seen: set[str] = set()
+    seen: dict[str, tuple[tuple[str, str], str, dt.datetime]] = {}
     normalized = []
     for event in events:
         key, executable, timestamp, event_id = normalize_event(event)
+        current = (key, executable, timestamp)
         if event_id is not None:
-            if event_id in seen:
+            previous = seen.get(event_id)
+            if previous is not None:
+                if previous != current:
+                    raise ValueError(f"conflicting records share event.id {event_id!r}")
                 continue
-            seen.add(event_id)
-        normalized.append((key, executable, timestamp))
+            seen[event_id] = current
+        normalized.append(current)
     return normalized
 
 
