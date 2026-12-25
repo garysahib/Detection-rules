@@ -1,0 +1,4 @@
+# Backend plugin versions are pinned independently from the repository's base validators.
+# Update only with reviewed conversion-fixture changes.
+pysigma-backend-elasticsearch==2.3.0
+pysigma-backend-splunk==3.1.0
