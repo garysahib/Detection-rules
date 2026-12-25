@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wardlattice:learning-v1",
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$",
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "minLength": 20,
+      "maxLength": 20,
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/id"
+        },
+        "target_id": {
+          "$ref": "#/$defs/id"
+        },
+        "feature": {
+          "enum": [
+            "identity_auth_failures",
+            "endpoint_novel_commands",
+            "cloud_sensitive_api_calls",
+            "ai_sensitive_tool_calls"
+          ]
+        }
+      },
+      "required": [
+        "tenant_id",
+        "target_id",
+        "feature"
+      ],
+      "additionalProperties": false
+    },
+    "sample": {
+      "type": "object",
+      "properties": {
+        "sample_id": {
+          "$ref": "#/$defs/id"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/id"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "window_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "source_id": {
+          "$ref": "#/$defs/id"
+        },
+        "reviewer_id": {
+          "$ref": "#/$defs/id"
+        },
+        "value": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "label": {
+          "enum": [
+            "benign",
+            "threat",
+            "unknown"
+          ]
+        }
+      },
+      "required": [
+        "sample_id",
+        "evidence_id",
+        "scope",
+        "window_at",
+        "source_id",
+        "reviewer_id",
+        "value",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "dataset_id": {
+          "$ref": "#/$defs/id"
+        },
+        "purpose": {
+          "enum": [
+            "champion_training",
+            "candidate_training",
+            "evaluation"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "coverage": {
+          "enum": [
+            "complete",
+            "partial",
+            "unknown"
+          ]
+        },
+        "samples": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sample"
+          },
+          "minItems": 1,
+          "maxItems": 256,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "contract_version",
+        "dataset_id",
+        "purpose",
+        "scope",
+        "coverage",
+        "samples"
+      ],
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "source_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "reviewer_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "min_samples": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 256
+        },
+        "max_value": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "mad_multiplier": {
+          "type": "integer",
+          "minimum": 3,
+          "maximum": 8
+        },
+        "min_labeled_per_class": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 128
+        },
+        "max_false_negatives": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "max_false_positives": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "max_threshold_shift": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "max_median_shift": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        }
+      },
+      "required": [
+        "contract_version",
+        "scope",
+        "source_ids",
+        "reviewer_ids",
+        "min_samples",
+        "max_value",
+        "mad_multiplier",
+        "min_labeled_per_class",
+        "max_false_negatives",
+        "max_false_positives",
+        "max_threshold_shift",
+        "max_median_shift"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
