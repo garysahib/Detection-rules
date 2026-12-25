@@ -14,4 +14,4 @@ Organize portable detections by **technology domain → platform/product → det
 - CI validates syntax, metadata, catalog integrity, policy, fixture contracts, behavior, and pinned backend compilation independently.
 - Generated query artifacts belong in build/deployment output, not hand-authored source folders.
 
-See [vendor-neutral interoperability](interoperability.md), [interoperability testing](interoperability-testing.md), [backend conformance](backend-conformance.md), [universal telemetry contracts](telemetry-contracts.md), and the [detection catalog](../../catalog/README.md). Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.
+See [vendor-neutral interoperability](interoperability.md), [interoperability testing](interoperability-testing.md), [backend conformance](backend-conformance.md), [adopter SIEM conformance](adopter-siem-conformance.md), [universal telemetry contracts](telemetry-contracts.md), and the [detection catalog](../../catalog/README.md). Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.
