@@ -21,7 +21,7 @@ detection:
   selection_success:
     responseElements.ConsoleLogin: Success
   selection_mfa:
-    additionalEventData.MFAUsed: No
+    additionalEventData.MFAUsed: "No"
   condition: selection_source and selection_event and selection_success and selection_mfa
 falsepositives:
   - Federated sign-ins where MFA is enforced by an external identity provider but CloudTrail records MFAUsed as No; validate the upstream IdP and federation flow.
