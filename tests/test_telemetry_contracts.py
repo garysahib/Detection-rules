@@ -46,10 +46,9 @@ class TelemetryContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "redaction and evidence_reference"):
             validate_fixture_manifest(self.write_manifest(self.manifest), self.lock)
 
-    def test_fixture_schema_version_must_match_manifest(self):
-        self.manifest["contract"]["version"] = "1.1.0"
-        self.manifest["fixture"]["path"] = "tests/fixtures/falcon/manifest.yaml"
-        with self.assertRaisesRegex(ValueError, "metadata.version"):
+    def test_fixture_class_must_match_manifest(self):
+        self.manifest["contract"]["ocsf_class_uid"] = 9999
+        with self.assertRaisesRegex(ValueError, "class_uid"):
             validate_fixture_manifest(self.write_manifest(self.manifest), self.lock)
 
 
