@@ -1,0 +1,22 @@
+title: Windows Service Installed - Security Event 4697
+id: d98f7ba2-3c4e-4051-9b72-ad1e2f3a4002
+status: experimental
+description: Detects the Windows Security auditing event 4697 indicating that a service was installed. This confirms an installation event more directly than sc.exe command-line intent; collect the Security channel and preserve service name, image path, service type, start type, and subject account.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1543/003/
+tags:
+  - attack.persistence
+  - attack.t1543.003
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4697
+  condition: selection
+falsepositives:
+  - Approved software installation, endpoint management, security-agent updates, and system administration; investigate service binary path, account, start mode, signer, and change context.
+level: high
