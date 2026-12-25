@@ -1,0 +1,24 @@
+title: Identity MFA Factor Disabled
+id: 1a6a2b71-6f37-4e5a-9a21-8c4f0b8e1001
+status: experimental
+description: Detects an audit event recording that an identity's MFA factor or MFA enforcement was disabled. Requires an identity-provider audit adapter to map the provider's native action to event.action; this is not a generic authentication-failure detector.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1556/006/
+tags:
+  - attack.credential-access
+  - attack.t1556.006
+logsource:
+  category: audit
+  product: identity
+detection:
+  selection:
+    event.action:
+      - mfa_factor_disabled
+      - mfa_enforcement_disabled
+  condition: selection
+falsepositives:
+  - Approved identity-provider migrations, factor replacement, or help-desk recovery workflows.
+level: high
