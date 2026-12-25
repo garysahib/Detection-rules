@@ -1,0 +1,1 @@
+{"event":{"action":"authorize_security_group_ingress","outcome":"failure"},"cloud":{"network":{"security_group":{"ingress":{"cidr":"0.0.0.0/0"}}}}}
