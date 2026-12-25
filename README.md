@@ -40,6 +40,10 @@ The [lab response reference](defense/lab-response.md) executes typed actions onl
 
 The [adaptive learning reference](defense/adaptive-learning.md) fits separate champion and candidate count baselines, evaluates them on independently reviewed held-out windows, detects drift, and gates recommendations against error and distribution changes. It never automatically promotes a baseline or changes policy.
 
+## Optional model-assisted security reasoning
+
+The [model-agnostic reasoning interface](defense/security-reasoning.md) independently recomputes minimized learning or exposure facts and validates model selections against grounded review codes. Offline replay works without a model; optional loopback chat inference requires an adopter-managed local server. Models never authorize execution.
+
 ## Core model (implemented foundation)
 
 - **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
