@@ -1,0 +1,18 @@
+id: identity-service-principal-escalation-sequence
+type: behavioral
+name: Service principal credential followed by privileged role assignment
+version: "1.0"
+status: experimental
+domain: identity
+input:
+  event_families: [identity_audit]
+  required_fields: ["@timestamp", "event.id", "event.action", "event.outcome", "identity.target.id", "identity.target.type", "identity.actor.id"]
+algorithm:
+  kind: identity_sequence
+  first_action: service_principal_credential_added
+  second_action: privileged_role_assignment_added
+  maximum_sequence_minutes: 30
+  correlation_key: identity.target.id
+privacy:
+  credential_material_output: prohibited
+  raw_event_retention: governed_by_source

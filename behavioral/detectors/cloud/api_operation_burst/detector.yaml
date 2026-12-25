@@ -1,0 +1,18 @@
+id: cloud-api-operation-burst
+type: behavioral
+name: Cloud API operation burst by principal
+version: "1.0"
+status: experimental
+domain: cloud
+input:
+  event_families: [cloud_control_plane_audit]
+  required_fields: ["@timestamp", "event.id", "event.outcome", "cloud.actor.id", "cloud.api.operation"]
+algorithm:
+  kind: api_operation_burst
+  minimum_baseline_events: 100
+  window_minutes: 15
+  minimum_evaluation_count: 10
+  spike_multiplier: 5
+  scope: [cloud.actor.id, cloud.api.operation]
+privacy:
+  raw_event_retention: governed_by_source

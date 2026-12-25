@@ -1,0 +1,2 @@
+{"@timestamp":"2026-12-25T10:00:00Z","event":{"id":"i-1","outcome":"success","action":"service_principal_credential_added"},"identity":{"target":{"id":"spn-pseudo-1","type":"service_principal"},"actor":{"id":"actor-pseudo-1"}}}
+{"@timestamp":"2026-12-25T10:18:00Z","event":{"id":"i-2","outcome":"success","action":"privileged_role_assignment_added"},"identity":{"target":{"id":"spn-pseudo-1","type":"service_principal"},"actor":{"id":"actor-pseudo-2"}}}
