@@ -233,3 +233,34 @@ cases:
     rule: endpoint/windows/process_creation/windows_service_created.yml
     event: tests/fixtures/detection-phase2/windows-service-query-negative.json
     expected_match: false
+
+  - id: aws-create-access-key-failed-negative
+    description: A failed CreateAccessKey attempt must not match a successful key-creation detection.
+    rule: cloud/aws/iam/iam_access_key_created.yml
+    event: tests/fixtures/detection-quality-phase3/aws-create-access-key-failed.json
+    expected_match: false
+  - id: aws-public-ingress-failed-negative
+    description: A failed public ingress authorization attempt must not match a successful exposure detection.
+    rule: cloud/aws/network/aws_security_group_ingress_open_to_internet.yml
+    event: tests/fixtures/detection-quality-phase3/aws-public-ingress-failed.json
+    expected_match: false
+  - id: windows-task-4698-positive
+    description: Windows Security event 4698 should match scheduled task registration.
+    rule: endpoint/windows/security/scheduled_task_registered_4698.yml
+    event: tests/fixtures/detection-quality-phase3/windows-task-4698-positive.json
+    expected_match: true
+  - id: windows-task-4702-negative
+    description: Windows Security event 4702 should not match the task-registration rule.
+    rule: endpoint/windows/security/scheduled_task_registered_4698.yml
+    event: tests/fixtures/detection-quality-phase3/windows-task-4702-negative.json
+    expected_match: false
+  - id: windows-service-4697-positive
+    description: Windows Security event 4697 should match service installation.
+    rule: endpoint/windows/security/service_installed_4697.yml
+    event: tests/fixtures/detection-quality-phase3/windows-service-4697-positive.json
+    expected_match: true
+  - id: windows-service-7045-negative
+    description: System event 7045 should not match the Security event 4697 rule.
+    rule: endpoint/windows/security/service_installed_4697.yml
+    event: tests/fixtures/detection-quality-phase3/windows-service-7045-negative.json
+    expected_match: false
