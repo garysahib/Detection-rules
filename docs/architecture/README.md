@@ -1,4 +1,6 @@
-# Repository architecture
+# Wardlattice architecture
+
+The current architecture supports the detection-engineering foundation. See the [autonomous defense vision and roadmap](autonomous-defense-roadmap.md) for the planned risk-driven response and governed learning layers; those are not yet implemented.
 
 Organize portable detections by **technology domain → platform/product → detection category**. This repository taxonomy is not a replacement for Sigma `logsource` taxonomy.
 

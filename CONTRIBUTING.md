@@ -1,4 +1,6 @@
-# Contributing detection content
+# Contributing to Wardlattice
+
+Review the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md) for the project's direction. The current contribution workflow supports detection content, integrations, and test evidence. Future response and learning features must introduce their own reviewed security contracts and tests; do not add live actuators or credentials as part of detection changes.
 
 Start with the [adoption guide](docs/adoption/README.md). It explains how to reuse this repository and how to add a source adapter or SIEM backend without coupling the two.
 

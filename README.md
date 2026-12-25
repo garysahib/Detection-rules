@@ -1,19 +1,43 @@
-# Detection-as-Code
+# Wardlattice
 
-A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
+**Open Autonomous Defense Platform**
 
-[Adopt this project](docs/adoption/README.md) · [Entra ID audit mapping](docs/adoption/entra-id-identity-audit-mapping.md) · [CloudTrail event fidelity](docs/adoption/aws-cloudtrail-event-fidelity.md) · [Add a source](docs/adoption/add-a-source.md) · [Add a backend](docs/adoption/add-a-backend.md) · [Architecture](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Adopter SIEM testing](docs/architecture/adopter-siem-conformance.md) · [Detection catalog](catalog/README.md) · [Cross-domain detection starter pack](docs/detection-packs/cross-domain-starter-pack.md) · [Detection quality coverage phase 1](docs/detection-packs/detection-quality-coverage-phase1.md) · [Identity, cloud, and endpoint coverage phase 2](docs/detection-packs/identity-cloud-endpoint-phase2.md) · [Real telemetry fidelity](docs/detection-packs/real-telemetry-fidelity-phase1.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+*Defense that learns. Protection that acts.*
 
-## Core model
+Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
+
+**Current status:** detection-engineering foundation, with offline behavioral reference engines and synthetic tests. Autonomous remediation, continuous learning, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+
+Formerly known as Detection-rules; the existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
+
+[Adopt this project](docs/adoption/README.md) · [Entra ID audit mapping](docs/adoption/entra-id-identity-audit-mapping.md) · [CloudTrail event fidelity](docs/adoption/aws-cloudtrail-event-fidelity.md) · [Add a source](docs/adoption/add-a-source.md) · [Add a backend](docs/adoption/add-a-backend.md) · [Architecture](docs/architecture/README.md) · [Interoperability](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Adopter SIEM testing](docs/architecture/adopter-siem-conformance.md) · [Detection catalog](catalog/README.md) · [Cross-domain detection starter pack](docs/detection-packs/cross-domain-starter-pack.md) · [Detection quality coverage phase 1](docs/detection-packs/detection-quality-coverage-phase1.md) · [Identity, cloud, and endpoint coverage phase 2](docs/detection-packs/identity-cloud-endpoint-phase2.md) · [Real telemetry fidelity](docs/detection-packs/real-telemetry-fidelity-phase1.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+
+## The defense loop (target architecture)
+
+**Observe → Learn → Detect → Assess → Respond → Verify → Improve**
+
+- Collect and normalize evidence across enterprise telemetry sources; preserve provenance and coverage limits.
+- Learn approved behavioral baselines and detect abnormal or policy-violating activity.
+- Assess threat risk separately from the operational risk of a proposed defense action.
+- Execute only explicitly authorized, bounded, low-impact actions automatically; require independent human approval for high-risk changes and deny prohibited actions.
+- Verify outcomes, audit every decision, roll back when safe and appropriate, and feed reviewed outcomes into future improvements.
+
+The AI or analytics layer may propose actions, but it must never authorize its own permissions or bypass the independent policy enforcement boundary.
+
+## Core model (implemented foundation)
 
 - **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
 - **OCSF** is the preferred normalized event model, not a mandatory source wire format.
 - **Source adapters** onboard producer telemetry and preserve raw evidence, provenance, and coverage semantics.
-- **SIEM backends** project normalized fields and compile/deploy detections for platform-specific engines.
+- **SIEM backends** provide normalized field projections, compilation checks, and controlled deployment guidance for platform-specific engines.
 - **The governed detection catalog** tracks ownership, lifecycle, telemetry prerequisites, evidence maturity, and backend compatibility independently of rule logic.
 - **Backend-native detections** are supported when portable Sigma cannot express the required semantics.
 
-## Stateful behavioral analytics\n\nBehavioral detections are first-class catalog entries alongside Sigma. The initial offline Linux command-frequency reference engine consumes normalized process-execution events, uses separate training and evaluation datasets, and emits privacy-minimized findings. See [behavioral detection architecture](docs/architecture/behavioral-detections.md) and [framework guide](behavioral/README.md).\n\n## Quality over rule count
+## Stateful behavioral analytics
+
+Behavioral detections are first-class catalog entries alongside Sigma. The initial offline Linux command-frequency reference engine consumes normalized process-execution events, uses separate training and evaluation datasets, and emits privacy-minimized findings. Additional experimental detectors cover Windows process lineage, identity sequences, cloud API activity, and AI-agent tool behavior. See the [behavioral detection architecture](docs/architecture/behavioral-detections.md) and [framework guide](behavioral/README.md).
+
+## Quality over rule count
 
 Every detection is expected to document its hypothesis, telemetry prerequisites, required field semantics, positive and negative evidence, false-positive guidance, lifecycle, and backend limitations. Synthetic fixtures prove deterministic logic only; they do not prove production telemetry coverage or live SIEM compatibility. CI checks repository consistency, not runtime enforcement.
 
@@ -26,7 +50,6 @@ The initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility 
 Original project contributions are licensed under the [Apache License 2.0](LICENSE). Third-party rules, datasets, schemas, trademarks, and other imported materials may be subject to separate terms; their provenance and applicable license must be reviewed and retained. Do not assume this repository's license overrides upstream terms.
 
 See [interoperability architecture](docs/architecture/interoperability.md), [backend conformance](docs/architecture/backend-conformance.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
-
 
 ## Behavioral detection packs
 
