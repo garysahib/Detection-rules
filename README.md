@@ -2,7 +2,7 @@
 
 A vendor-neutral detection engineering library designed to make high-quality detections reusable across telemetry sources and SIEM platforms.
 
-[Architecture](docs/architecture/interoperability.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
+[Architecture](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Detection catalog](catalog/README.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
 ## Core model
 
@@ -25,4 +25,4 @@ The initial reference path is CrowdStrike Falcon → OCSF → ECS compatibility 
 
 Original project contributions are licensed under the [Apache License 2.0](LICENSE). Third-party rules, datasets, schemas, trademarks, and other imported materials may be subject to separate terms; their provenance and applicable license must be reviewed and retained. Do not assume this repository's license overrides upstream terms.
 
-See [interoperability architecture](docs/architecture/interoperability.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
+See [interoperability architecture](docs/architecture/interoperability.md), [backend conformance](docs/architecture/backend-conformance.md), [source adapter guidance](sources/README.md), and the [contribution guide](CONTRIBUTING.md).
