@@ -2,7 +2,7 @@
 
 Behavioral detectors evaluate sequences and aggregates of events against an explicit baseline or policy. They complement Sigma; they do not replace it.
 
-## Phase 1 scope
+Conceptual inspiration: [gadievron/cmdhist-frequency-analysis](https://github.com/gadievron/cmdhist-frequency-analysis). This implementation is a clean, process-telemetry-first reference; no upstream source code is imported. Review upstream licensing separately before reusing any upstream code or assets.\n\n## Phase 1 scope
 
 This reference implementation is an offline, deterministic batch engine and a Linux command-frequency detector. It consumes JSON Lines containing normalized process-execution events, builds a baseline from a separate training dataset, evaluates a later dataset, and emits explainable findings.
 
