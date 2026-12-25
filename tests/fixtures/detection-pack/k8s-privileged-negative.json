@@ -1,0 +1,1 @@
+{"kubernetes":{"audit":{"verb":"create"},"workload":{"privileged":false}}}
