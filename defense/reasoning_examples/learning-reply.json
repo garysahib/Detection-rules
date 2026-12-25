@@ -1,0 +1,6 @@
+{
+  "recommendations": [
+    {"fact_id": "learning-0", "code": "review_baseline_candidate"},
+    {"fact_id": "learning-0", "code": "review_detection_candidate"}
+  ]
+}
