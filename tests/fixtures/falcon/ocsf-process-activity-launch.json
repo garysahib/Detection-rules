@@ -1,0 +1,49 @@
+{
+  "class_uid": 1007,
+  "category_uid": 1,
+  "activity_id": 1,
+  "type_uid": 100701,
+  "activity_name": "Launch",
+  "time": 1766600000000,
+  "severity_id": 0,
+  "metadata": {
+    "version": "1.1.0",
+    "product": {
+      "name": "CrowdStrike Falcon",
+      "vendor_name": "CrowdStrike"
+    }
+  },
+  "device": {
+    "hostname": "fixture-windows-01",
+    "os": {
+      "name": "Windows"
+    }
+  },
+  "actor": {
+    "user": {
+      "name": "test-user",
+      "uid": "S-1-5-21-1000"
+    }
+  },
+  "process": {
+    "name": "powershell.exe",
+    "pid": 4242,
+    "uid": "process-guid-fixture-4242",
+    "cmd_line": "powershell.exe -EncodedCommand ZQBjAGgAbwA=",
+    "file": {
+      "path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+    },
+    "parent_process": {
+      "name": "cmd.exe",
+      "pid": 4000,
+      "cmd_line": "cmd.exe /c start powershell.exe",
+      "file": {
+        "path": "C:\\Windows\\System32\\cmd.exe"
+      }
+    }
+  },
+  "unmapped": {
+    "fixture_only": true,
+    "source": "synthetic"
+  }
+}
