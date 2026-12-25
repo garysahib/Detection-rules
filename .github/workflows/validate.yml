@@ -1,0 +1,41 @@
+name: Validate detections
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Sigma CLI
+        run: python -m pip install --upgrade sigma-cli
+      - name: Validate Sigma rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t rules < <(find . -type f \( -name '*.yml' -o -name '*.yaml' \) -not -path './.github/*' -not -path './tests/*' -not -path './templates/*')
+          if [ "${#rules[@]}" -gt 0 ]; then sigma check "${rules[@]}"; else echo "No Sigma rules found yet."; fi
+      - name: Check duplicate Sigma IDs
+        run: |
+          python - <<'PY'
+          import pathlib, re, sys
+          seen = {}
+          for path in pathlib.Path('.').rglob('*.y*ml'):
+              if any(part in {'.git', 'tests', 'templates'} for part in path.parts):
+                  continue
+              match = re.search(r'(?m)^id:\s*[\"\']?([0-9a-fA-F-]{36})', path.read_text(encoding='utf-8'))
+              if not match:
+                  continue
+              rule_id = match.group(1).lower()
+              if rule_id in seen:
+                  print(f'Duplicate Sigma id {rule_id}: {seen[rule_id]} and {path}')
+                  sys.exit(1)
+              seen[rule_id] = path
+          print(f'Checked {len(seen)} Sigma IDs.')
+          PY
