@@ -1,0 +1,37 @@
+adapter_contract_version: "1.0.0"
+source:
+  id: "aws.cloudtrail"
+  producer: "Amazon Web Services"
+  product: "AWS CloudTrail"
+  integration: "cloudtrail-management-events"
+  adapter_version: "0.1.0"
+  event_families:
+    - "management-api-activity"
+collection:
+  method: "CloudTrail event delivery through an organization trail to a controlled S3, EventBridge, or streaming integration."
+  prerequisites:
+    - "Enable required management events and validate multi-region and organization-trail coverage."
+    - "Protect delivery storage or streams with least-privilege access, encryption, retention, and integrity controls."
+normalization:
+  preferred_contract: "ocsf"
+  contract_version: "1.1.0"
+  mapping_document: "mapping.md"
+  preserve_original_event: true
+  preserve_unmapped_fields: true
+provenance:
+  record_source_identity: true
+  record_adapter_version: true
+  record_schema_version: true
+  record_pipeline_version: true
+quality:
+  unknown_schema_behavior: "quarantine"
+  malformed_event_behavior: "quarantine"
+  silent_field_coercion: false
+  replay_supported: true
+coverage:
+  known_gaps:
+    - "Initial scope is general CloudTrail management API activity mapped to OCSF API Activity (class_uid 6003)."
+    - "ConsoleLogin, IAM-specific changes, data events, Insights events, and service-specific semantics require separately reviewed mappings."
+    - "CRUD classification must use a reviewed eventName mapping; unknown operations must not be guessed."
+  pre_detection_sampling: false
+  pre_detection_dropping: false
