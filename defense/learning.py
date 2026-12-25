@@ -28,7 +28,8 @@ def validate(kind, value):
 
 def _dataset(data, policy, purpose, at):
     validate("dataset", data)
-    require(data["purpose"] == purpose, "learning_dataset_purpose_mismatch")
+    require(data["purpose"] == purpose or (purpose == "champion_training" and data["purpose"] == "candidate_training"),
+            "learning_dataset_purpose_mismatch")
     require(data["scope"] == policy["scope"], "learning_scope_mismatch")
     require(data["coverage"] == "complete", "learning_incomplete_coverage")
     require(len(data["samples"]) >= policy["min_samples"], "learning_insufficient_samples")

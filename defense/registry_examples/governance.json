@@ -1,0 +1,13 @@
+{
+  "contract_version": "1.0",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_id": "synthetic-service",
+    "feature": "identity_auth_failures"
+  },
+  "builder_id": "lab-baseline-builder",
+  "reviewer_ids": [
+    "lab-learning-reviewer"
+  ],
+  "max_review_age_seconds": 600
+}

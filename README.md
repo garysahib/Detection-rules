@@ -48,6 +48,10 @@ The [model-agnostic reasoning interface](defense/security-reasoning.md) independ
 
 The [review draft compiler](defense/review-candidates.md) generates typed behavioral count-window candidates from gated independent learning metrics and maps grounded mitigation suggestions to independently triaged exposures. It cannot deploy rules, choose arbitrary thresholds or authorize changes.
 
+## Governed feedback and baseline promotion (experimental)
+
+The [learning registry](defense/learning-registry.md) records independently reviewed promotion and rollback of offline baseline pointers, checks exact evidence and approval bindings, prevents reuse of consumed holdout windows and accepts adjudicated verified synthetic response feedback without automatically creating training records. No production model deployment or weight training is performed.
+
 ## Core model (implemented foundation)
 
 - **Sigma** is the preferred portable source for event-pattern detections; **behavioral detectors** handle stateful baselines, frequency analysis, and sequences.
