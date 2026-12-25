@@ -13,6 +13,7 @@ import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "backends/conformance.yaml"
+SIGMA = pathlib.Path(sys.executable).with_name("sigma")
 
 
 def main() -> int:
@@ -69,7 +70,7 @@ def main() -> int:
                 errors.append(f"{item.get('id')} / {target}: invalid compatibility state")
                 continue
 
-            command = ["sigma", "convert", "--target", sigma_target]
+            command = [str(SIGMA), "convert", "--target", sigma_target]
             if declaration.get("without_pipeline", False):
                 command.append("--without-pipeline")
             output_format = declaration.get("output_format")
