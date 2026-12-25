@@ -1,0 +1,28 @@
+title: AWS Administrator Policy Attached
+id: 2b7b3c82-7a48-4f6b-8b32-9d5c1a9f2002
+status: experimental
+description: Detects CloudTrail managed IAM policy attachment events that reference the AWS AdministratorAccess policy. Inline policy writes are intentionally out of scope because they carry a policy document rather than a managed policy ARN. Requires complete IAM management-event collection and native CloudTrail requestParameters mapping.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1098/
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  product: aws
+  service: cloudtrail
+detection:
+  selection_source:
+    eventSource: iam.amazonaws.com
+  selection_operation:
+    eventName:
+      - AttachUserPolicy
+      - AttachRolePolicy
+  selection_admin:
+    requestParameters.policyArn|contains: AdministratorAccess
+  condition: selection_source and selection_operation and selection_admin
+falsepositives:
+  - Approved break-glass or platform administration changes; verify principal, target, and change record.
+level: critical

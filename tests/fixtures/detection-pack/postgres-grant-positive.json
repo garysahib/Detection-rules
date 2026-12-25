@@ -1,0 +1,1 @@
+{"db":{"statement":"GRANT rds_superuser TO analyst"},"user":{"name":"admin"}}

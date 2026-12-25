@@ -21,3 +21,83 @@ cases:
     rule: cloud/aws/cloudtrail/cloudtrail_logging_disabled_or_trail_deleted.yml
     event: tests/fixtures/aws-cloudtrail/ocsf-api-activity.json
     expected_match: false
+  - id: identity-mfa-positive
+    description: Synthetic positive event for mfa_control_change.
+    rule: identity/workforce/authentication/mfa_factor_disabled.yml
+    event: tests/fixtures/detection-pack/identity-mfa-positive.json
+    expected_match: true
+  - id: identity-mfa-negative
+    description: Synthetic negative event for mfa_control_change.
+    rule: identity/workforce/authentication/mfa_factor_disabled.yml
+    event: tests/fixtures/detection-pack/identity-mfa-negative.json
+    expected_match: false
+  - id: aws-admin-policy-positive
+    description: Synthetic positive event for iam_privilege_change.
+    rule: cloud/aws/iam/administrator_policy_attached.yml
+    event: tests/fixtures/detection-pack/aws-admin-policy-positive.json
+    expected_match: true
+  - id: aws-admin-policy-negative
+    description: Synthetic negative event for iam_privilege_change.
+    rule: cloud/aws/iam/administrator_policy_attached.yml
+    event: tests/fixtures/detection-pack/aws-admin-policy-negative.json
+    expected_match: false
+  - id: dns-dynamic-positive
+    description: Synthetic positive event for dynamic_dns_lookup.
+    rule: network/dns/dns/dns_query_to_suspicious_dynamic_dns.yml
+    event: tests/fixtures/detection-pack/dns-dynamic-positive.json
+    expected_match: true
+  - id: dns-dynamic-negative
+    description: Synthetic negative event for dynamic_dns_lookup.
+    rule: network/dns/dns/dns_query_to_suspicious_dynamic_dns.yml
+    event: tests/fixtures/detection-pack/dns-dynamic-negative.json
+    expected_match: false
+  - id: waf-exploit-positive
+    description: Synthetic positive event for waf_exploit_block.
+    rule: edge/waf/waf/waf_request_blocked_for_exploit_signature.yml
+    event: tests/fixtures/detection-pack/waf-exploit-positive.json
+    expected_match: true
+  - id: waf-exploit-negative
+    description: Synthetic negative event for waf_exploit_block.
+    rule: edge/waf/waf/waf_request_blocked_for_exploit_signature.yml
+    event: tests/fixtures/detection-pack/waf-exploit-negative.json
+    expected_match: false
+  - id: web-shell-positive
+    description: Synthetic positive event for web_server_shell_spawn.
+    rule: application/service-runtime/web/web_server_spawned_shell.yml
+    event: tests/fixtures/detection-pack/web-shell-positive.json
+    expected_match: true
+  - id: web-shell-negative
+    description: Synthetic negative event for web_server_shell_spawn.
+    rule: application/service-runtime/web/web_server_spawned_shell.yml
+    event: tests/fixtures/detection-pack/web-shell-negative.json
+    expected_match: false
+  - id: postgres-grant-positive
+    description: Synthetic positive event for database_privilege_grant.
+    rule: database/postgresql/audit/privileged_role_grant.yml
+    event: tests/fixtures/detection-pack/postgres-grant-positive.json
+    expected_match: true
+  - id: postgres-grant-negative
+    description: Synthetic negative event for database_privilege_grant.
+    rule: database/postgresql/audit/privileged_role_grant.yml
+    event: tests/fixtures/detection-pack/postgres-grant-negative.json
+    expected_match: false
+  - id: k8s-privileged-positive
+    description: Synthetic positive event for privileged_workload_creation.
+    rule: containers/kubernetes/kubernetes/privileged_workload_created.yml
+    event: tests/fixtures/detection-pack/k8s-privileged-positive.json
+    expected_match: true
+  - id: k8s-privileged-negative
+    description: Synthetic negative event for privileged_workload_creation.
+    rule: containers/kubernetes/kubernetes/privileged_workload_created.yml
+    event: tests/fixtures/detection-pack/k8s-privileged-negative.json
+    expected_match: false
+  - id: ai-high-risk-tool-positive
+    description: Synthetic positive event for high_risk_agent_tool_use.
+    rule: ai/agents/mcp/sensitive_agent_tool_invocation.yml
+    event: tests/fixtures/detection-pack/ai-high-risk-tool-positive.json
+    expected_match: true
+  - id: ai-high-risk-tool-negative
+    description: Synthetic negative event for high_risk_agent_tool_use.
+    rule: ai/agents/mcp/sensitive_agent_tool_invocation.yml
+    event: tests/fixtures/detection-pack/ai-high-risk-tool-negative.json
+    expected_match: false

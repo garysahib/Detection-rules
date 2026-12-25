@@ -1,0 +1,23 @@
+title: Kubernetes Privileged Workload Created
+id: 7c0a81d7-c83f-44b0-a07c-e3a1f6f47007
+status: experimental
+description: Detects Kubernetes audit events normalized when a newly created workload requests privileged container execution. Requires an adapter to inspect requestObject securityContext fields and emit kubernetes.workload.privileged=true only when at least one container is privileged.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1610/
+tags:
+  - attack.execution
+  - attack.t1610
+logsource:
+  category: api
+  product: kubernetes
+detection:
+  selection:
+    kubernetes.audit.verb: create
+    kubernetes.workload.privileged: true
+  condition: selection
+falsepositives:
+  - Approved node agents, security sensors, and infrastructure workloads requiring privileged access. Require workload owner and namespace context.
+level: critical

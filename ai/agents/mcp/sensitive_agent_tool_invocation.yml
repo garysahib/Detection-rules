@@ -1,0 +1,24 @@
+title: AI Agent Invoked High-Risk Tool
+id: 8d1b92e8-d94f-45c1-b18d-f4b2a7f58008
+status: experimental
+description: Detects an AI agent invoking a tool classified by the telemetry producer as credential access, arbitrary code execution, or unrestricted filesystem access. Requires an agent-runtime or MCP audit adapter to emit the reviewed risk classification; tool names alone are not assumed to be universal.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/TA0001/
+tags:
+  - attack.execution
+logsource:
+  category: ai_tool
+  product: ai_agent
+detection:
+  selection:
+    ai.agent.tool.risk:
+      - credential_access
+      - arbitrary_code_execution
+      - unrestricted_filesystem
+  condition: selection
+falsepositives:
+  - Explicitly approved agent workflows using privileged tools. Correlate with agent identity, task authorization, user intent, and tool policy decision.
+level: high

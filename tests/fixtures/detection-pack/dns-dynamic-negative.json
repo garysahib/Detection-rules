@@ -1,0 +1,7 @@
+{
+  "dns": {
+    "question": {
+      "name": "www.example.com"
+    }
+  }
+}

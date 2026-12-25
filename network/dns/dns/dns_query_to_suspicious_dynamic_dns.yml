@@ -1,0 +1,25 @@
+title: DNS Query to Dynamic DNS Namespace
+id: 3c8c4d93-8b59-407c-9c43-ae6d2b0a3003
+status: experimental
+description: Detects DNS queries to a configurable list of dynamic-DNS namespaces frequently abused for resilient command-and-control. The list is intentionally maintained as a reviewed local selection; populate it from current threat intelligence before deployment.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1071/004/
+tags:
+  - attack.command-and-control
+  - attack.t1071.004
+logsource:
+  category: dns
+detection:
+  selection:
+    dns.question.name|endswith:
+      - .ddns.net
+      - .duckdns.org
+      - .no-ip.org
+      - .dynu.net
+  condition: selection
+falsepositives:
+  - Legitimate remote access, homelab, and small-business services using dynamic DNS. Treat the namespace list as an enrichment input, not a verdict.
+level: medium

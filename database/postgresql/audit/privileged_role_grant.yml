@@ -1,0 +1,22 @@
+title: PostgreSQL GRANT Statement Observed
+id: 6fbf70c6-be72-43af-9f96-d19e5e3d6006
+status: experimental
+description: Detects PostgreSQL audit statements beginning with GRANT. This broad starter rule does not parse the target role or determine whether the granted privilege is elevated. Requires pgAudit or equivalent statement-level audit telemetry mapped to db.statement and user.name; statement text must be preserved.
+author: Detection Engineering
+date: 2026/12/25
+modified: 2026/12/25
+references:
+  - https://attack.mitre.org/techniques/T1098/
+tags:
+  - attack.persistence
+  - attack.t1098
+logsource:
+  category: database
+  product: postgresql
+detection:
+  selection:
+    db.statement|startswith: GRANT
+  condition: selection
+falsepositives:
+  - Approved database provisioning, migrations, and role maintenance. Tune against authorized DBA automation.
+level: high

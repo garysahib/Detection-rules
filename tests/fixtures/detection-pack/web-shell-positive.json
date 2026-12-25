@@ -1,0 +1,8 @@
+{
+  "process": {
+    "parent": {
+      "name": "nginx"
+    },
+    "name": "bash"
+  }
+}
