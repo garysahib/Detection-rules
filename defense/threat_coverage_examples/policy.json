@@ -1,0 +1,140 @@
+{
+  "record_type": "threat_control_policy",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "policy_id": "synthetic-control-review-policy",
+  "sources": [
+    {
+      "source_id": "control-reviewer",
+      "max_age_seconds": 3600,
+      "slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ],
+      "control_ids": [
+        "bounded_resource_use",
+        "bounded_tool_permissions",
+        "data_access_control",
+        "data_minimization",
+        "independent_agent_enforcement",
+        "independent_authentication",
+        "independent_authorization",
+        "least_privilege",
+        "network_protection",
+        "protected_transport",
+        "tamper_resistant_audit",
+        "transport_integrity"
+      ]
+    },
+    {
+      "source_id": "independent-tester",
+      "max_age_seconds": 3600,
+      "slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ],
+      "control_ids": [
+        "bounded_resource_use",
+        "bounded_tool_permissions",
+        "data_access_control",
+        "data_minimization",
+        "independent_agent_enforcement",
+        "independent_authentication",
+        "independent_authorization",
+        "least_privilege",
+        "network_protection",
+        "protected_transport",
+        "tamper_resistant_audit",
+        "transport_integrity"
+      ]
+    }
+  ],
+  "detection_bindings": [
+    {
+      "scenario_id": "threat-97a2fa69a661419cd0d8cbd28c691da5a3bba35f53a72e84bf0f7f878cc8ce81",
+      "asset_id": "asset-82e92c20c0cb8a8109c77ed10849eed54fb00a325df690fb9ae0b7225c15348f",
+      "detection_id": "8d1b92e8-d94f-45c1-b18d-f4b2a7f58008"
+    },
+    {
+      "scenario_id": "threat-ac5e37710d1411d291481ef08ddbded97caafb5cb38559238b4fc130efa1142d",
+      "asset_id": "asset-34fbadb5b34a2532bf0bb2304e9773bf79762d655c1390053ce91c5dd7e82632",
+      "detection_id": "3e9a1c43-6d8f-4192-b4c5-6a7d9e0f3003"
+    }
+  ]
+}
