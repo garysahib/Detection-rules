@@ -1,7 +1,7 @@
 title: AWS IAM Access Key Created
 id: e43b8c96-adb5-4f37-c048-91a2b3c4d503
 status: experimental
-description: Detects creation of an IAM access key through CloudTrail. This is an investigative signal, not proof of compromise; correlate the target IAM principal, caller, key status, and subsequent use.
+description: Detects a successful IAM CreateAccessKey API operation through CloudTrail. CloudTrail records failed attempts with errorCode; the source adapter must preserve native outcome semantics. This is an investigative signal, not proof of compromise.
 author: Detection Engineering
 date: 2026/12/25
 modified: 2026/12/25
@@ -18,7 +18,9 @@ detection:
     eventSource: iam.amazonaws.com
   selection_event:
     eventName: CreateAccessKey
-  condition: selection_source and selection_event
+  selection_success:
+    errorCode: null
+  condition: selection_source and selection_event and selection_success
 falsepositives:
   - Approved automation onboarding, application deployment, or key rotation; validate the target user and whether workload federation is available instead.
 level: high
