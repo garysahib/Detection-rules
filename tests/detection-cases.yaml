@@ -264,3 +264,8 @@ cases:
     rule: endpoint/windows/security/service_installed_4697.yml
     event: tests/fixtures/detection-quality-phase3/windows-service-7045-negative.json
     expected_match: false
+  - id: aws-public-ingress-ipv6-positive
+    description: A successful ingress authorization for the unrestricted IPv6 CIDR should match.
+    rule: cloud/aws/network/aws_security_group_ingress_open_to_internet.yml
+    event: tests/fixtures/detection-quality-phase3/aws-public-ingress-ipv6-positive.json
+    expected_match: true
