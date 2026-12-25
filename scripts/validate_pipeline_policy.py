@@ -1,4 +1,4 @@
-"""Validate mandatory enterprise telemetry pipeline policy invariants."""
+"""Validate source- and SIEM-neutral enterprise telemetry policy invariants."""
 from pathlib import Path
 import sys
 import yaml
@@ -18,8 +18,15 @@ def main():
         require(data.get("policy_version"), "policy_version is required")
         require(data.get("mode") == "enforce", "mode must be enforce")
         scope = data.get("scope", {})
-        require(scope.get("normalized_contract") == "ocsf", "normalized contract must be OCSF")
-        require(scope.get("elastic_projection") == "ecs", "Elastic projection must be ECS")
+        require(scope.get("sources") == ["*"], "baseline scope must be vendor-neutral")
+        require(scope.get("normalized_contract_strategy") == "ocsf_preferred_not_mandatory",
+                "OCSF must be preferred, not mandatory for every source")
+        require(scope.get("siem_projection") == "backend_specific",
+                "SIEM projections must remain backend-specific")
+        reference = scope.get("reference_backend", {})
+        require(reference.get("name") == "elastic" and reference.get("version") == "9.5",
+                "Elastic 9.5 must remain a reference backend, not the only backend")
+        require(reference.get("projection") == "ecs", "Elastic reference projection must be ECS")
         invariants = {
             "integrity": ["preserve_original_event", "preserve_normalized_event",
                           "record_pipeline_version", "record_schema_version"],
@@ -51,7 +58,7 @@ def main():
     except (OSError, yaml.YAMLError, ValueError, TypeError, KeyError) as exc:
         print(f"Pipeline policy validation failed: {exc}", file=sys.stderr)
         return 1
-    print("Enterprise telemetry pipeline policy validation passed.")
+    print("Vendor-neutral enterprise telemetry pipeline policy validation passed.")
     return 0
 
 

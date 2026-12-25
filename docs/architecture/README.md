@@ -1,12 +1,15 @@
 # Repository architecture
 
-Organize by **technology domain → platform/product → detection category**. This repository taxonomy is not a replacement for Sigma `logsource` taxonomy.
+Organize portable detections by **technology domain → platform/product → detection category**. This repository taxonomy is not a replacement for Sigma `logsource` taxonomy.
 
-- Sigma YAML is the portable source of truth.
-- Elastic EQL, ES|QL, KQL, exceptions, and deployment assets are maintained separately under `elastic/`.
+- Sigma YAML is the preferred portable source of truth for supported detection logic.
+- OCSF is the preferred normalized event contract, but source adapters may document another contract where OCSF coverage or semantics are unsuitable.
+- Source adapters and SIEM backends are independent layers.
+- Elastic EQL, ES|QL, KQL, ECS projections, exceptions, and deployment assets remain under Elastic-specific paths.
+- Other SIEM backends may query OCSF directly or project into their own data models.
 - Keep atomic detections in domain folders; multi-event logic in `correlations/`.
 - Version tests and sanitized fixtures alongside the repository.
-- CI validates syntax, schema, IDs, tests, and conversion.
+- CI validates syntax, metadata, policy, fixture contracts, and behavior independently.
 - Generated artifacts belong in build/deployment output, not hand-authored source folders.
 
-Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.
+See [vendor-neutral interoperability](interoperability.md). Deploy through controlled stages with field mapping checks, approvals, enablement verification, and rollback.

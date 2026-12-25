@@ -1,11 +1,14 @@
-policy_version: "1.0.0"
+policy_version: "1.1.0"
 policy_id: "telemetry-pipeline-enterprise-baseline"
 mode: "enforce"
 scope:
-  sources: ["crowdstrike_falcon"]
-  normalized_contract: "ocsf"
-  elastic_projection: "ecs"
-  target_elastic_version: "9.5"
+  sources: ["*"]
+  normalized_contract_strategy: "ocsf_preferred_not_mandatory"
+  siem_projection: "backend_specific"
+  reference_backend:
+    name: "elastic"
+    version: "9.5"
+    projection: "ecs"
 integrity:
   preserve_original_event: true
   preserve_normalized_event: true
