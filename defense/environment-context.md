@@ -1,0 +1,13 @@
+# Environmental context, trust boundaries and data flows (experimental)
+
+This stage enriches the independently reconciled discovery graph with independently supplied, scoped context assertions. It is not an automatic architectural scanner or a claim of actual control enforcement. The separate policy enumerates tenant, trust zones, allowed source IDs, attributed independence groups, exact permitted identity namespace/kind slices and age limits. Context assertions are digest-bound to the exact graph and carry a source, evidence ID and observation time.
+
+```bash
+python scripts/run_environment_context.py --bundle defense/discovery_examples/current.json \
+  --profile defense/discovery_examples/profile.json --context-policy defense/context_examples/policy.json \
+  --claims defense/context_examples/claims.json --at 2026-12-25T12:00:30Z
+```
+
+Asset context extends existing lifecycle, environment, criticality and network exposure with data classification, authentication mechanism, authorization model, privilege and trust zone. Bounded enums describe reported contextual properties, not proven enforcement. Directed data-flow assertions independently identify exact endpoints, flow type (API, data access, authentication, model, tool, deployment or other), data classification, authentication and encryption. Existing graph relationships remain separate; a deployment relation is not automatically network reachability. A cross_zone classification requires both endpoints currently observed, fresh flow evidence and resolved zone assignments. Same_zone does not mean trusted, safe or authorized. Unknown or conflicting zones, stale flows and missing/stale endpoints remain review. No inferred edges from names/IPs, no transitive reachability or automatically asserted controls.
+
+A source can assert only within its exact configured slices, including both endpoints of a flow. Duplicate claims, unexpected enums, scope/tenant/graph mismatches or future observations fail closed. Distinct fresh source values remain conflicting, stale-only/unknown claims do not become reported, and context for a previously unobserved asset is held as unresolved rather than synthesizing an asset. Source identity and independence are attributed, not authenticated. The fictional example produces ten asset-context records and four flow claims, including one cross-zone flow and one flow with a stale endpoint; conflicting application privilege is visible. Live context enrichment from cloud/identity/architecture sources, evidence authentication and proof of actual data flow/control effectiveness remain future work. No live authorization.

@@ -1,0 +1,120 @@
+{
+  "record_type": "environment_context_policy",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "policy_id": "context-fixture-v1",
+  "zones": [
+    {
+      "zone_id": "edge",
+      "zone_kind": "public"
+    },
+    {
+      "zone_id": "prod",
+      "zone_kind": "production"
+    },
+    {
+      "zone_id": "identity",
+      "zone_kind": "management"
+    },
+    {
+      "zone_id": "tools",
+      "zone_kind": "partner"
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "architect-inventory",
+      "independence_group": "architect-inventory",
+      "max_age_seconds": 3600,
+      "slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ]
+    },
+    {
+      "source_id": "network-context",
+      "independence_group": "network-context",
+      "max_age_seconds": 3600,
+      "slices": [
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_model"
+        },
+        {
+          "namespace": "aws.lab.uswest2",
+          "kind": "cloud_compute"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "service"
+        },
+        {
+          "namespace": "dns.lab",
+          "kind": "domain"
+        },
+        {
+          "namespace": "identity.lab",
+          "kind": "service_identity"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_agent"
+        },
+        {
+          "namespace": "enterprise.lab",
+          "kind": "application"
+        },
+        {
+          "namespace": "registry.lab",
+          "kind": "artifact"
+        },
+        {
+          "namespace": "ai.lab",
+          "kind": "ai_tool"
+        },
+        {
+          "namespace": "k8s.lab.cluster-a",
+          "kind": "workload"
+        }
+      ]
+    }
+  ]
+}
