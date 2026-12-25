@@ -14,6 +14,7 @@ import yaml
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "backends/conformance.yaml"
 OUTPUT = ROOT / "build/backend-conformance"
+ALLOWED_SIGMA_TARGETS = {"lucene", "eql", "esql", "elastalert", "splunk", "splunk_spl2"}
 
 
 def main() -> int:
@@ -59,6 +60,10 @@ def main() -> int:
                 errors.append(f"{item.get('id')} / {target}: target declaration must be a mapping")
                 continue
             required_terms = declaration.get("required_query_terms", [])
+            sigma_target = declaration.get("sigma_target")
+            if sigma_target not in ALLOWED_SIGMA_TARGETS:
+                errors.append(f"{item.get('id')} / {target}: unsupported Sigma target {sigma_target!r}")
+                continue
             if not isinstance(required_terms, list) or not required_terms:
                 errors.append(f"{item.get('id')} / {target}: required_query_terms must be non-empty")
                 continue
@@ -66,9 +71,13 @@ def main() -> int:
                 errors.append(f"{item.get('id')} / {target}: invalid compatibility state")
                 continue
 
+            command = ["sigma", "convert", "--target", sigma_target]
+            if declaration.get("without_pipeline", False):
+                command.append("--without-pipeline")
+            command.append(str(rule))
             try:
                 result = subprocess.run(
-                    ["sigma", "convert", "-t", str(target), str(rule)],
+                    command,
                     cwd=ROOT,
                     check=True,
                     capture_output=True,
@@ -86,7 +95,7 @@ def main() -> int:
                 continue
             missing = [term for term in required_terms if term.casefold() not in query.casefold()]
             if missing:
-                errors.append(f"{item.get('id')} / {target}: converted query missing required source fields: {missing}")
+                errors.append(f"{item.get('id')} / {target}: converted query missing required field references: {missing}")
                 continue
 
             target_dir = OUTPUT / str(target)
@@ -94,8 +103,8 @@ def main() -> int:
             output_file = target_dir / f"{item.get('id')}.query"
             output_file.write_text(query + "\n", encoding="utf-8")
             print(
-                f"PASS {item.get('id')} / {target}: compiled; "
-                f"required source fields present; declared compatibility={declaration['compatibility']}"
+                f"PASS {item.get('id')} / {target} (Sigma target={sigma_target}): compiled; "
+                f"required field references present; declared compatibility={declaration['compatibility']}"
             )
 
     print(f"Backend conformance compilation: {len(errors)} failure(s).")
