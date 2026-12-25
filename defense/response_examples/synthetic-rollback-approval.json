@@ -1,0 +1,19 @@
+{
+  "contract_version": "1.0",
+  "mode": "lab_only",
+  "scope": {
+    "target_id": "synthetic-host-01",
+    "target_type": "endpoint",
+    "tenant_id": "lab-tenant"
+  },
+  "approval_id": "lab-rollback-approval-01",
+  "approver_id": "lab-security-reviewer",
+  "decision": "approve",
+  "issued_at": "2026-12-25T12:00:32Z",
+  "expires_at": "2026-12-25T12:04:00Z",
+  "operation_id": "7da5870a371c22cba3e55f84a3422f32809647a1716bc26118575319dd6b1eeb",
+  "receipt_digest": "477e0752cff7fd71d3b78dd0bb6e703229a11a9784edfbca3eb42956903522f8",
+  "state_digest": "9bf6248b7d981252c66e43e4638ab3c1c242219d3832df77c4f0c61cd9a30c56",
+  "controls_digest": "2067e6d29a1b9ea8d95833035fc7cb2c7885756a548df4e8c92dd4067e5f7f35",
+  "review_digest": "eb39b23dce5f0f8f5aba16e075d01508e228f8d3cb06e5d4a40eee33ce88d932"
+}

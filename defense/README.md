@@ -9,6 +9,8 @@ For the optional [enterprise context and vulnerability-aware risk reference](ent
 
 For read-only ingestion of scoped SBOM, advisory, KEV, EPSS and VEX exports, see [vulnerability intelligence and asset correlation](vulnerability-intelligence.md). It emits partial snapshots and repeatable exposure reassessments, never live authorization.
 
+The [governed response lab](lab-response.md) is a separate executable synthetic-state reference. It recomputes the enterprise evaluator decision before a transactional SQLite mock action, verifies readback and supports independently attributed rollback and emergency stop. It never enables real execution; this original simulation CLI remains unchanged.
+
 ## Quick start: synthetic examples
 
 From the repository root, install the existing pinned dependencies from `requirements-ci.txt` in a virtual environment. No new dependencies are required.

@@ -1,0 +1,11 @@
+{
+  "contract_version": "1.0",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01"
+  },
+  "revision": 0,
+  "status": "active",
+  "review_tag": false
+}

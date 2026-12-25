@@ -1,0 +1,402 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:wardlattice:lab-response-v1",
+  "$defs": {
+    "lab_id": {
+      "type": "string",
+      "pattern": "^(lab|synthetic)-[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+      "maxLength": 128,
+      "not": {
+        "pattern": "\\s"
+      }
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "minLength": 20,
+      "maxLength": 20
+    },
+    "action": {
+      "enum": [
+        "tag_for_review",
+        "isolate_endpoint",
+        "revoke_session"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "tenant_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "target_type": {
+          "enum": [
+            "endpoint",
+            "identity_session"
+          ]
+        },
+        "target_id": {
+          "$ref": "#/$defs/lab_id"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "target_type",
+        "target_id"
+      ],
+      "additionalProperties": false
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "status": {
+          "enum": [
+            "active",
+            "isolated",
+            "revoked"
+          ]
+        },
+        "review_tag": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "contract_version",
+        "scope",
+        "revision",
+        "status",
+        "review_tag"
+      ],
+      "additionalProperties": false
+    },
+    "controls": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "mode": {
+          "const": "lab_only"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "stop": {
+          "type": "boolean"
+        },
+        "controller_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "executor_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "verifier_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "allowed_actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/action"
+          },
+          "maxItems": 3,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rollback_approvers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/lab_id"
+          },
+          "maxItems": 16,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "rollback_actions": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "tag_for_review",
+              "isolate_endpoint"
+            ]
+          },
+          "maxItems": 2,
+          "minItems": 0,
+          "uniqueItems": true
+        },
+        "max_mutations_per_minute": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "contract_version",
+        "mode",
+        "scope",
+        "sequence",
+        "issued_at",
+        "expires_at",
+        "stop",
+        "controller_id",
+        "executor_id",
+        "verifier_id",
+        "allowed_actions",
+        "rollback_approvers",
+        "rollback_actions",
+        "max_mutations_per_minute"
+      ],
+      "additionalProperties": false
+    },
+    "rollback_approval": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "mode": {
+          "const": "lab_only"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "approval_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "approver_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "issued_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "receipt_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "state_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "controls_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "review_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      },
+      "required": [
+        "contract_version",
+        "mode",
+        "scope",
+        "approval_id",
+        "approver_id",
+        "decision",
+        "issued_at",
+        "expires_at",
+        "operation_id",
+        "receipt_digest",
+        "state_digest",
+        "controls_digest",
+        "review_digest"
+      ],
+      "additionalProperties": false
+    },
+    "receipt": {
+      "type": "object",
+      "properties": {
+        "contract_version": {
+          "const": "1.0"
+        },
+        "mode": {
+          "const": "lab_only"
+        },
+        "operation_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "request_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "action": {
+          "$ref": "#/$defs/action"
+        },
+        "direction": {
+          "enum": [
+            "forward",
+            "rollback"
+          ]
+        },
+        "original_operation_id": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decision": {
+          "enum": [
+            "auto_simulation",
+            "approved_simulation",
+            "rollback_approved"
+          ]
+        },
+        "decision_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "controls_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "requester_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "approver_id": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "executor_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "verifier_id": {
+          "$ref": "#/$defs/lab_id"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "before": {
+          "$ref": "#/$defs/state"
+        },
+        "after": {
+          "$ref": "#/$defs/state"
+        },
+        "status": {
+          "enum": [
+            "pending_verification",
+            "verified",
+            "needs_review",
+            "no_change"
+          ]
+        },
+        "verification": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "enum": [
+                "pending",
+                "matched",
+                "mismatch",
+                "unavailable",
+                "not_needed"
+              ]
+            },
+            "observed_digest": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "at": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/timestamp"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "observed_digest",
+            "at"
+          ],
+          "additionalProperties": false
+        },
+        "live_authorization": {
+          "const": false
+        }
+      },
+      "required": [
+        "contract_version",
+        "mode",
+        "operation_id",
+        "request_digest",
+        "scope",
+        "action",
+        "direction",
+        "original_operation_id",
+        "decision",
+        "decision_digest",
+        "controls_digest",
+        "requester_id",
+        "approver_id",
+        "executor_id",
+        "verifier_id",
+        "occurred_at",
+        "before",
+        "after",
+        "status",
+        "verification",
+        "live_authorization"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

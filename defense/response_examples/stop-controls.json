@@ -1,0 +1,28 @@
+{
+  "contract_version": "1.0",
+  "mode": "lab_only",
+  "scope": {
+    "tenant_id": "lab-tenant",
+    "target_type": "endpoint",
+    "target_id": "synthetic-host-01"
+  },
+  "sequence": 2,
+  "issued_at": "2026-12-25T12:00:40Z",
+  "expires_at": "2026-12-25T12:05:00Z",
+  "stop": true,
+  "controller_id": "lab-control-admin",
+  "executor_id": "lab-response-executor",
+  "verifier_id": "lab-readback-verifier",
+  "allowed_actions": [
+    "tag_for_review",
+    "isolate_endpoint"
+  ],
+  "rollback_approvers": [
+    "lab-security-reviewer"
+  ],
+  "rollback_actions": [
+    "tag_for_review",
+    "isolate_endpoint"
+  ],
+  "max_mutations_per_minute": 5
+}
