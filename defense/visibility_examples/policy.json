@@ -1,0 +1,19 @@
+{
+  "record_type": "visibility_remediation_policy",
+  "contract_version": "1.0",
+  "tenant_id": "lab-enterprise",
+  "policy_id": "synthetic-visibility-policy",
+  "enabled": true,
+  "proposer_id": "synthetic-planner",
+  "approvers": [
+    "synthetic-reviewer"
+  ],
+  "allowed_actions": [
+    "record_review_marker",
+    "investigate_event_activity",
+    "correct_signal_mapping",
+    "restore_periodic_collection"
+  ],
+  "protected_assets": [],
+  "max_plan_age_seconds": 300
+}

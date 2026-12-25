@@ -1,0 +1,12 @@
+{
+  "record_type": "visibility_approval",
+  "contract_version": "1.0",
+  "approval_id": "synthetic-approval",
+  "tenant_id": "lab-enterprise",
+  "approver_id": "synthetic-reviewer",
+  "proposal_digest": "22a1f207905e3474f2eebdd0eacc7ded095d065be2e5458e9548d32e20bb0687",
+  "policy_digest": "5365f5a3e5d6642c92a007c74cd85c8578b0953c26716823e9b024b267fed983",
+  "decision": "approve",
+  "issued_at": "2026-12-25T12:00:31Z",
+  "expires_at": "2026-12-25T12:04:30Z"
+}
