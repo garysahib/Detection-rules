@@ -1,6 +1,6 @@
 # AWS environment signals from ACK and AWS APIs
 
-Wardlattice can poll AWS Controllers for Kubernetes (ACK), AWS APIs, or both in one run. This experimental connector covers VPCs and general-purpose S3 buckets. Use the [EC2 instance collector](live-inventory.md) for EC2 compute inventory. Plan and deployment changes are described in [Argo CD and Terraform](deployment-changes.md).
+Wardlattice can poll AWS Controllers for Kubernetes (ACK), AWS APIs, or both in one run. This experimental connector covers VPCs, opt-in subnets and general-purpose S3 buckets. Use the [EC2 instance collector](live-inventory.md) for EC2 compute inventory. Plan and deployment changes are described in [Argo CD and Terraform](deployment-changes.md).
 
 ## Scope and credentials
 
@@ -34,3 +34,7 @@ In a dual-source poll, comparisons use exact account, region and native identity
 Persist the next_after offset after processing. The feed stores scoped identifiers and control settings. It omits arbitrary annotations, tags, error messages and raw specs. Use a separate protected audit sink for operational evidence. Validate SDK compatibility, IAM, Kubernetes RBAC and throughput in a controlled pilot. The tests use injected synthetic clients.
 
 [ACK VPC](https://aws-controllers-k8s.github.io/community/reference/ec2/v1alpha1/vpc/) · [ACK Bucket](https://aws-controllers-k8s.github.io/community/reference/s3/v1alpha1/bucket/) · [EC2 DescribeVpcs](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeVpcs.html) · [ListBuckets](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html) · [GetPublicAccessBlock](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html)
+
+## Subnet discovery (experimental)
+
+Select `--kind subnet` explicitly; defaults remain unchanged. Grant EC2 DescribeSubnets and/or namespaced list on subnets.ec2.services.k8s.aws. The existing account/region checks, pagination and change ledger are reused. Subnet observations retain parent VPC ID and public-IP-on-launch setting; these are not proof of internet reachability. The parent ID is recorded in evidence, not yet a graph edge. ACK comparisons use explicit desired settings only; missing values remain unknown. The example profile includes the subnet source. Synthetic tests are provided; live SDK and ACK compatibility are not verified.
