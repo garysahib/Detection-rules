@@ -169,3 +169,21 @@ class EnvironmentTests(unittest.TestCase):
         self.assertIn("direct_resource_not_observed", self.read("comparison_bucket")[0]["current"]["unknown_or_review"])
         with self.assertRaises(ContractError):
             self.poll(AWS(), profile=dict(PROFILE, tenant_id="other"))
+
+
+    def test_subnet_direct_and_ack(self):
+        aws = AWS()
+        row = {"SubnetId": "subnet-aaaaaaaa", "VpcId": VPC["VpcId"], "OwnerId": OWNER,
+               "State": "available", "MapPublicIpOnLaunch": False}
+        aws.describe_subnets = lambda **kwargs: {"Subnets": [row]}
+        item = cr("subnet")
+        item["status"]["subnetID"] = row["SubnetId"]
+        item["spec"] = {"vpcID": row["VpcId"], "mapPublicIPOnLaunch": True}
+        result = self.poll(aws, Kube([page(item)]), ("subnet",), profile=PROFILE)
+        self.assertEqual(result["streams"]["aws_subnet"]["status"], "collected")
+        self.assertEqual(self.read("comparison_subnet")[0]["current"]["differing_fields"], ["map_public_ip_on_launch"])
+        self.assertEqual(len(reconcile(result["bundle"], PROFILE, T1)["assets"]), 1)
+        row["OwnerId"] = "111111111111"
+        result = self.poll(aws, kinds=("subnet",), at=T2, profile=PROFILE)
+        self.assertEqual(result["streams"]["aws_subnet"]["status"], "unavailable")
+        self.assertEqual(result["bundle"]["batches"][0]["coverage"], "unknown")

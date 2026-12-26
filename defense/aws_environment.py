@@ -9,6 +9,7 @@ from defense.engine import ContractError, digest
 from defense.inventory_adapters import identifier
 
 ACK = {"vpc": ("ec2.services.k8s.aws", "v1alpha1", "vpcs", "VPC"),
+       "subnet": ("ec2.services.k8s.aws", "v1alpha1", "subnets", "Subnet"),
        "bucket": ("s3.services.k8s.aws", "v1alpha1", "buckets", "Bucket")}
 PAB = {"blockPublicACLs": "BlockPublicAcls", "ignorePublicACLs": "IgnorePublicAcls",
        "blockPublicPolicy": "BlockPublicPolicy", "restrictPublicBuckets": "RestrictPublicBuckets"}
@@ -33,10 +34,10 @@ def aws_clients(scope, profile=None):
 
 
 def _identity(scope, kind, native):
-    pattern = r"vpc-(?:[0-9a-f]{8}|[0-9a-f]{17})" if kind == "vpc" else r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+    pattern = kind + r"-(?:[0-9a-f]{8}|[0-9a-f]{17})" if kind in ("vpc", "subnet") else r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
     require(isinstance(native, str) and re.fullmatch(pattern, native), "invalid_aws_resource_id")
     return {"tenant_id": scope["tenant_id"], "namespace": "aws." + scope["account_id"] + "." + scope["region"],
-            "kind": "network_resource" if kind == "vpc" else "storage", "native_id": native}
+            "kind": "network_resource" if kind in ("vpc", "subnet") else "storage", "native_id": native}
 
 
 def _flags(values, direct=False):
@@ -47,12 +48,13 @@ def _flags(values, direct=False):
 
 
 def _aws_page(clients, scope, kind, token):
-    if kind == "vpc":
+    if kind in ("vpc", "subnet"):
         kwargs = {"MaxResults": 100, "Filters": [{"Name": "owner-id", "Values": [scope["account_id"]]}]}
         if token:
             kwargs["NextToken"] = token
-        result = object_value(clients["ec2"].describe_vpcs(**kwargs))
-        return result.get("Vpcs"), result.get("NextToken")
+        method = clients["ec2"].describe_vpcs if kind == "vpc" else clients["ec2"].describe_subnets
+        result = object_value(method(**kwargs))
+        return result.get("Vpcs" if kind == "vpc" else "Subnets"), result.get("NextToken")
     kwargs = {"BucketRegion": scope["region"], "MaxBuckets": 100}
     if token:
         kwargs["ContinuationToken"] = token
@@ -68,6 +70,14 @@ def _direct_item(clients, scope, kind, item):
         require(item.get("State") in ("pending", "available") and type(item.get("IsDefault")) is bool
                 and item.get("InstanceTenancy") in ("default", "dedicated", "host"), "invalid_vpc_status")
         data = {"state": item["State"], "is_default": item["IsDefault"], "tenancy": item["InstanceTenancy"]}
+    elif kind == "subnet":
+        require(item.get("OwnerId") == scope["account_id"], "subnet_owner_mismatch")
+        key = _identity(scope, kind, item.get("SubnetId"))
+        parent = _identity(scope, "vpc", item.get("VpcId"))
+        require(item.get("State") in ("pending", "available") and type(item.get("MapPublicIpOnLaunch")) is bool,
+                "invalid_subnet_status")
+        data = {"state": item["State"], "vpc_id": parent["native_id"],
+                "map_public_ip_on_launch": item["MapPublicIpOnLaunch"]}
     else:
         require(item.get("BucketRegion") == scope["region"], "bucket_region_mismatch")
         key = _identity(scope, kind, item.get("Name"))
@@ -83,7 +93,7 @@ def _direct_item(clients, scope, kind, item):
 
 
 def direct_snapshot(clients, scope, kind):
-    service = "ec2" if kind == "vpc" else "s3"
+    service = "ec2" if kind in ("vpc", "subnet") else "s3"
 
     def verify():
         identity = clients["sts"].get_caller_identity()
@@ -137,6 +147,17 @@ def _controller(item, scope, kind, key):
         if native and metadata.get("arn"):
             require(metadata["arn"] == f'arn:aws:ec2:{region}:{owner}:vpc/{native}' or not (region and owner),
                     "ack_vpc_arn_mismatch")
+    elif kind == "subnet":
+        native = status.get("subnetID")
+        require(status.get("ownerID") in (None, scope["account_id"]), "ack_subnet_owner_mismatch")
+        desired = spec.get("mapPublicIPOnLaunch")
+        require(desired is None or type(desired) is bool, "invalid_ack_subnet_flag")
+        parent = spec.get("vpcID")
+        if parent is not None:
+            _identity(scope, "vpc", parent)
+        record.update(vpc_id=parent, map_public_ip_on_launch=desired)
+        if native and metadata.get("arn") and owner and region:
+            require(metadata["arn"] == f"arn:aws:ec2:{region}:{owner}:subnet/{native}", "ack_subnet_arn_mismatch")
     else:
         native = spec.get("name")
         record["flags"] = _flags(spec.get("publicAccessBlock", {}))
@@ -168,6 +189,12 @@ def compare_signals(controllers, cloud):
                     unresolved.append(field)
                 elif cr[field] != observation[actual]:
                     differences.append(field)
+        elif cr["resource_kind"] == "subnet":
+            for field in ("vpc_id", "map_public_ip_on_launch"):
+                if cr[field] is None:
+                    unresolved.append(field)
+                elif cr[field] != observation[field]:
+                    differences.append(field)
         elif observation["flags"] is None:
             unresolved.append(observation["block_status"])
         else:
@@ -196,7 +223,7 @@ def _bundle(scope, profile, streams, kinds, at):
         source = "aws-direct-" + kind
         require(any(s["source_id"] == source and s["source_kind"] == "cloud_control_plane"
                     for s in profile["sources"]), "aws_source_not_bound")
-        sl = {"namespace": namespace, "kind": "network_resource" if kind == "vpc" else "storage"}
+        sl = {"namespace": namespace, "kind": "network_resource" if kind in ("vpc", "subnet") else "storage"}
         rows = streams.get(stream, {})
         batch = digest([scope, stream, at, rows])
         observations = []
