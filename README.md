@@ -35,7 +35,7 @@ AI may assist reasoning and propose actions; it must never control the enforceme
 
 The following diagram describes the **target architecture**, including implemented reference components and planned production integrations. It is not a claim of live deployment or complete end-to-end automation.
 
-![Wardlattice target architecture: continuous discovery, living threat models, open agentic SOC, independent enforcement and reviewed learning](docs/architecture/wardlattice-architecture-v3.svg)
+![Wardlattice target architecture: continuous discovery, living threat models, open agentic SOC, adversarial validation, independent enforcement and reviewed learning](docs/architecture/wardlattice-architecture-v4.svg)
 
 [Editable Mermaid source](docs/architecture/wardlattice-architecture.mmd)
 
@@ -48,6 +48,10 @@ Shared incident cases connect alerts to assets, living threat hypotheses, eviden
 ## Open SOC ecosystem (planned)
 
 Support bring-your-own agents and LLMs, portable APIs, MCP and A2A interoperability, isolated execution and independently enforced workload identity. Support federated detection content, portable incident evidence, shared responsibility policies, provider assurance, SOC economics and continuous evaluation. Wardlattice integrates existing SIEM, EDR, cloud, identity and network platforms rather than replacing their data planes. External providers and live agents remain disabled until tenant isolation, authorization, execution security and independent approval gates are validated.
+
+## Continuous adversarial validation (planned)
+
+Extend existing vulnerability intelligence and asset correlation with independently acquired exploitability evidence and runtime applicability. Threat-model-driven red-team agents coordinate approved isolated simulations; purple-team workflows correlate simulation evidence with telemetry, detection and control coverage. Independent verification and reviewed learning feed results back into the living threat model. Existing CVE/KEV/EPSS/SBOM/VEX, graph, approval, execution, verification and learning contracts are reused rather than duplicated. AI red teaming is part of the existing agent security assurance milestone. Default to synthetic fixtures and isolated authorized labs; no autonomous production exploitation or self-expanded scope. These are planned capabilities, not claims of live testing or verified exploitability.
 
 ## What is implemented today
 
@@ -80,7 +84,7 @@ The following roadmap is proposed, not delivered:
 5. Strengthen application-level control, telemetry and detection gap intelligence.
 6. Integrate these capabilities into a unified continuous security orchestration workflow.
 
-The subsequent behavioral analytics and agentic MDR workstreams are tracked in the [ordered implementation queue](docs/architecture/implementation-queue.md). All 42 milestones are proposed; no engineering PRs are implied by their roadmap IDs.
+The subsequent behavioral analytics and agentic MDR workstreams are tracked in the [ordered implementation queue](docs/architecture/implementation-queue.md). All 49 milestones are proposed; no engineering PRs are implied by their roadmap IDs.
 
 Production readiness additionally requires real provider and SIEM validation, independent identity and approval service integration, operational isolation, independently controlled audit, and validated production actuators. Missing or stale evidence must never be interpreted as safety.
 
