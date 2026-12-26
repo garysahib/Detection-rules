@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1180" width="1000" height="1180" role="img" aria-labelledby="title desc"><title id="title">Wardlattice target architecture</title><desc id="desc">Enterprise discovery feeds a knowledge graph and living threat model, assurance and detection, independent enforcement, governed response, verification and reviewed learning.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs><rect x="1" y="1" width="998" height="1178" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1450" width="1000" height="1450" role="img" aria-labelledby="title desc"><title id="title">Wardlattice target architecture</title><desc id="desc">Enterprise discovery feeds a knowledge graph and living threat model, assurance and detection, independent enforcement, governed response, verification and reviewed learning.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs><rect x="1" y="1" width="998" height="1448" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
 <text x="500" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="600" fill="#183653">WARDLATTICE</text>
 <text x="500" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475569">Open Autonomous Defense Platform | Target architecture</text>
 <text x="500" y="104" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="600" fill="#183653">ENTERPRISE ENVIRONMENT</text>
@@ -46,23 +46,23 @@
 <text x="500" y="625" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#573d18">Risk-driven defense proposals</text>
 <text x="500" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#573d18">Prioritize • Recommend • Assess action impact</text>
 <path d="M500 665 L500 690" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
-<rect x="120" y="694" width="760" height="72" rx="12" fill="#f6ead6" stroke="#cbd5e1"/>
-<text x="500" y="719" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#573d18">Independent security enforcement</text>
-<text x="500" y="742" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#573d18">Policy • Scoped authorization • Human approval • Emergency stop</text>
-<path d="M500 766 L500 791" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
-<rect x="120" y="795" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
-<text x="500" y="820" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Governed response orchestration</text>
-<text x="500" y="843" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Containment • Visibility repair • Remediation • Recovery</text>
-<path d="M500 860 L500 885" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
-<rect x="120" y="889" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
-<text x="500" y="914" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Independent outcome verification &amp; audit</text>
-<text x="500" y="937" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Readback • Evidence • Compensating withdrawal</text>
-<path d="M500 954 L500 979" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
-<rect x="120" y="983" width="760" height="65" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
-<text x="500" y="1008" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Reviewed feedback &amp; continuous learning</text>
-<text x="500" y="1031" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#174b3c">Adjudication • Held-out replay • Governed improvement</text>
-<path d="M880 1015 H966 V414 H880" fill="none" stroke="#16816b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
-<text transform="rotate(-90 950 760)" x="950" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#16816b">Reviewed feedback</text>
-<text x="500" y="1100" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#183653">Independent enforcement: reasoning cannot authorize its own actions.</text>
-<text x="500" y="1130" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Implemented reference components and planned production integrations.</text>
-<text x="500" y="1154" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Not a claim of live deployment or complete end-to-end automation.</text></svg>
+<rect x="120" y="944" width="760" height="72" rx="12" fill="#f6ead6" stroke="#cbd5e1"/>
+<text x="500" y="969" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#573d18">Independent security enforcement</text>
+<text x="500" y="992" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#573d18">Policy • Scoped authorization • Human approval • Emergency stop</text>
+<path d="M500 1016 L500 1041" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="1045" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="1070" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Governed response orchestration</text>
+<text x="500" y="1093" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Containment • Visibility repair • Remediation • Recovery</text>
+<path d="M500 1110 L500 1135" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="1139" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="1164" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Independent outcome verification &amp; audit</text>
+<text x="500" y="1187" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Readback • Evidence • Compensating withdrawal</text>
+<path d="M500 1204 L500 1229" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="1233" width="760" height="65" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="500" y="1258" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Reviewed feedback &amp; continuous learning</text>
+<text x="500" y="1281" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#174b3c">Adjudication • Held-out replay • Governed improvement</text>
+<path d="M880 1265 H966 V414 H880" fill="none" stroke="#16816b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text transform="rotate(-90 950 1010)" x="950" y="1010" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#16816b">Reviewed feedback</text>
+<text x="500" y="1350" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#183653">Independent enforcement: reasoning cannot authorize its own actions.</text>
+<text x="500" y="1380" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Implemented reference components and planned production integrations.</text>
+<text x="500" y="1404" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Not a claim of live deployment or complete end-to-end automation.</text><rect x="120" y="694" width="760" height="222" rx="12" fill="#183653"/><g font-family="Arial,sans-serif" text-anchor="middle" fill="#ffffff"><text x="500" y="725" font-size="22" font-weight="bold">Agentic MDR (planned)</text><text x="500" y="753" font-size="16">Triage • Investigation • Threat hunting • Incident response agents</text><text x="500" y="781" font-size="16">Human SOC analysts • Incident commanders • External MDR providers</text><rect x="150" y="798" width="700" height="52" rx="8" fill="#385b7a"/><text x="500" y="820" font-size="17" font-weight="bold">Shared incident and evidence workspace</text><text x="500" y="840" font-size="14">Case ownership • Evidence timeline • Human takeover • Escalation</text><text x="500" y="880" font-size="15">Tenant isolation • Delegated access • Configurable autonomy</text></g><path d="M500 916 V940" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/></svg>
