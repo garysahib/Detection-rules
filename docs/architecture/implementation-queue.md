@@ -56,9 +56,28 @@ Proposed sequential engineering PRs; IDs below are roadmap identifiers, not GitH
 - [ ] W41 — Continuous SOC evaluation and historical replay
 - [ ] W42 — Enterprise deployment, resilience and disaster recovery
 
+## Continuous adversarial validation
+
+- [ ] W43 — Continuous vulnerability intelligence acquisition and exploit-evidence provenance (extend existing adapters)
+- [ ] W44 — Runtime vulnerability applicability and reachability evidence (extend asset correlation and graph review)
+- [ ] W45 — Authorized adversarial validation contracts and isolated lab adapters (reuse approval and execution gates)
+- [ ] W46 — Portable security validation evidence and framework interoperability (reuse existing replay contracts)
+- [ ] W47 — Threat-model-driven red-team agent coordination for approved isolated simulations (reuse agent registry and orchestration)
+- [ ] W48 — Purple-team correlation of simulation evidence, telemetry and detection coverage (reuse assurance and replay)
+- [ ] W49 — Independent remediation retesting and reviewed adversarial evidence feedback (reuse verification and learning)
+
+### Reuse and overlap decisions
+
+- Extend [vulnerability intelligence](../../defense/vulnerability-intelligence.md) and enterprise risk; do not recreate CVE, KEV, EPSS, CVSS, CycloneDX or VEX contracts. W43 adds independently acquired intelligence and evidence, not exploit execution.
+- Extend [continuous risk](../../defense/continuous-risk.md) and environment context; reported flow/dependency paths are not proven attack paths. W44 adds independently sourced runtime applicability and reachability evidence; unknown remains unknown.
+- W45–W47 reuse signed approval, controlled execution, W18/W25/W27/W34 and W33. Default to synthetic fixtures and isolated, explicitly authorized labs; no autonomous production exploitation or scope expansion. Independent authorization, isolation, revocation and stop controls precede any execution.
+- Fold AI red teaming into W35; incident simulation into W29; historical replay and evaluation into W41. W48 adds the missing cross-domain simulation-to-detection evidence join, not another replay engine.
+- W49 extends [outcome verification](../../defense/outcome-verification.md), W14 and W30; no separate learning or remediation engine. Retest evidence cannot automatically promote baselines or close incidents.
+- Before opening each engineering PR, inspect merged code, schemas and tests, identify reuse and update the existing milestone if overlap is found. This is a documentation-level overlap review, not a full code audit.
+
 ## Dependency and acceptance gates
 
-W01–W42 are stable backlog IDs, not assigned PR numbers. Implement tenant isolation (W27), scoped identity (W18), independent approvals (W25) and execution isolation (W34) before enabling external provider access (W26) or live agent actions. Earlier milestones may use synthetic local fixtures only. W17 supports humans and third-party agents; W21 requires evidence provenance and chain of custody; W23 requires versioned dry-run and rollback; W24 requires takeover and shift handover; W28 includes MTTD, MTTR and investigation quality; W29 includes adversarial simulations. Each milestone requires regression tests, explicit limitations and review before merge.
+W01–W49 are stable backlog IDs, not assigned PR numbers. Implement tenant isolation (W27), scoped identity (W18), independent approvals (W25) and execution isolation (W34) before enabling external provider access (W26) or live agent actions. Earlier milestones may use synthetic local fixtures only. W17 supports humans and third-party agents; W21 requires evidence provenance and chain of custody; W23 requires versioned dry-run and rollback; W24 requires takeover and shift handover; W28 includes MTTD, MTTR and investigation quality; W29 includes adversarial simulations. Each milestone requires regression tests, explicit limitations and review before merge.
 
 ## MDR security requirements
 
