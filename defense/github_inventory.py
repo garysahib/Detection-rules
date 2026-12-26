@@ -27,7 +27,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 def _transport(method,path,token,body=None):
     require(TOKEN.fullmatch(token) is not None,"invalid_github_credential")
-    require((method=="GET" and (re.fullmatch(r"/app/installations/[1-9][0-9]{0,19}",path) or re.fullmatch(r"/installation/repositories\?per_page=100&page=[1-9][0-9]{0,5}",path)))
+    require((method=="GET" and (re.fullmatch(r"/app/installations/[1-9][0-9]{0,19}",path) or re.fullmatch(r"/app/hook/deliveries\?per_page=100(?:&cursor=[A-Za-z0-9_.~%+-]{1,2048})?",path) or re.fullmatch(r"/installation/repositories\?per_page=100&page=[1-9][0-9]{0,5}",path)))
             or (method=="POST" and re.fullmatch(r"/app/installations/[1-9][0-9]{0,19}/access_tokens",path) and body=={"permissions":{"metadata":"read"}}),"github_http_scope")
     headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":API_VERSION,"User-Agent":"Wardlattice-inventory"}
     data=None
@@ -70,6 +70,14 @@ class GitHubCloudClient:
         require(isinstance(app_jwt,str) and TOKEN.fullmatch(app_jwt) and len(app_jwt.split("."))==3 and all(app_jwt.split(".")),"invalid_github_app_jwt")
         self._jwt=app_jwt;self._transport=transport;self._clock=clock
     def session(self,scope):return _Installation(self,scope)
+
+    def delivery_page(self, cursor=None):
+        from urllib.parse import quote
+        path = "/app/hook/deliveries?per_page=100"
+        if cursor is not None:
+            require(isinstance(cursor, str) and 0 < len(cursor) <= 512, "invalid_delivery_cursor")
+            path += "&cursor=" + quote(cursor, safe="")
+        return self._transport("GET", path, self._jwt)
 
 class _Installation:
     def __init__(self,client,scope):
