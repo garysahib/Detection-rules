@@ -6,7 +6,7 @@
 
 Wardlattice is an open-source, vendor-neutral, threat-model-centric enterprise defense platform in development. Its vision is to continuously understand what exists in an enterprise, how it changes, what threats matter, whether defenses actually have supporting evidence, and how to respond safely and learn from outcomes.
 
-The expanded vision includes **agentic managed detection and response (MDR)**: human SOC analysts, specialized AI agents and external MDR providers collaborating in a shared incident and evidence workspace. Wardlattice is intended for enterprise SOCs and MSSPs; these MDR capabilities are planned, not an operating managed service.
+The expanded vision is an **open agentic security operations platform enabling managed detection and response (MDR)**: human SOC analysts, specialized AI agents and external MDR providers collaborating in a shared incident and evidence workspace. Wardlattice is intended for enterprise SOCs and MSSPs; these MDR capabilities are planned, not an operating managed service. The same platform targets self-managed enterprise SOCs, provider-managed MDR and hybrid operations with explicit shared responsibility.
 
 ## Why Wardlattice exists
 
@@ -35,7 +35,7 @@ AI may assist reasoning and propose actions; it must never control the enforceme
 
 The following diagram describes the **target architecture**, including implemented reference components and planned production integrations. It is not a claim of live deployment or complete end-to-end automation.
 
-![Wardlattice target architecture: continuous discovery, living threat models, assurance, governed response and reviewed learning](docs/architecture/wardlattice-architecture.svg)
+![Wardlattice target architecture: continuous discovery, living threat models, open agentic SOC, independent enforcement and reviewed learning](docs/architecture/wardlattice-architecture-v3.svg)
 
 [Editable Mermaid source](docs/architecture/wardlattice-architecture.mmd)
 
@@ -44,6 +44,10 @@ Every observed enterprise change should trigger a review of its security implica
 ## Agentic MDR (target architecture)
 
 Shared incident cases connect alerts to assets, living threat hypotheses, evidence, investigation tasks, human decisions and response outcomes. Enterprises may bring their own agents, models, SIEMs and MDR providers through planned portable APIs and adapters. Autonomy ranges from observation and recommendation to independently approved execution and bounded pre-authorized actions. Human takeover, tenant isolation, least privilege, independent approval, emergency stop and verification are mandatory design requirements. No agent may grant itself permissions. External MDR access must be scoped, revocable and audited.
+
+## Open SOC ecosystem (planned)
+
+Support bring-your-own agents and LLMs, portable APIs, MCP and A2A interoperability, isolated execution and independently enforced workload identity. Support federated detection content, portable incident evidence, shared responsibility policies, provider assurance, SOC economics and continuous evaluation. Wardlattice integrates existing SIEM, EDR, cloud, identity and network platforms rather than replacing their data planes. External providers and live agents remain disabled until tenant isolation, authorization, execution security and independent approval gates are validated.
 
 ## What is implemented today
 
@@ -76,7 +80,7 @@ The following roadmap is proposed, not delivered:
 5. Strengthen application-level control, telemetry and detection gap intelligence.
 6. Integrate these capabilities into a unified continuous security orchestration workflow.
 
-The subsequent behavioral analytics and agentic MDR workstreams are tracked in the [ordered implementation queue](docs/architecture/implementation-queue.md). All 30 milestones are proposed; no engineering PRs are implied by their roadmap IDs.
+The subsequent behavioral analytics and agentic MDR workstreams are tracked in the [ordered implementation queue](docs/architecture/implementation-queue.md). All 42 milestones are proposed; no engineering PRs are implied by their roadmap IDs.
 
 Production readiness additionally requires real provider and SIEM validation, independent identity and approval service integration, operational isolation, independently controlled audit, and validated production actuators. Missing or stale evidence must never be interpreted as safety.
 
