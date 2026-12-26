@@ -8,8 +8,10 @@ from defense.discovery import require, asset_id, reconcile
 from defense.engine import ContractError, digest
 from defense.inventory_adapters import identifier
 
+EC2_PREFIX = {"vpc": "vpc", "subnet": "subnet", "route_table": "rtb", "security_group": "sg"}
 ACK = {"vpc": ("ec2.services.k8s.aws", "v1alpha1", "vpcs", "VPC"),
        "subnet": ("ec2.services.k8s.aws", "v1alpha1", "subnets", "Subnet"),
+       "security_group": ("ec2.services.k8s.aws", "v1alpha1", "securitygroups", "SecurityGroup"),
        "route_table": ("ec2.services.k8s.aws", "v1alpha1", "routetables", "RouteTable"),
        "bucket": ("s3.services.k8s.aws", "v1alpha1", "buckets", "Bucket")}
 PAB = {"blockPublicACLs": "BlockPublicAcls", "ignorePublicACLs": "IgnorePublicAcls",
@@ -35,10 +37,10 @@ def aws_clients(scope, profile=None):
 
 
 def _identity(scope, kind, native):
-    pattern = ("rtb" if kind == "route_table" else kind) + r"-(?:[0-9a-f]{8}|[0-9a-f]{17})" if kind in ("vpc", "subnet", "route_table") else r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+    pattern = EC2_PREFIX[kind] + r"-(?:[0-9a-f]{8}|[0-9a-f]{17})" if kind in EC2_PREFIX else r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
     require(isinstance(native, str) and re.fullmatch(pattern, native), "invalid_aws_resource_id")
     return {"tenant_id": scope["tenant_id"], "namespace": "aws." + scope["account_id"] + "." + scope["region"],
-            "kind": "network_resource" if kind in ("vpc", "subnet", "route_table") else "storage", "native_id": native}
+            "kind": "network_resource" if kind in EC2_PREFIX else "storage", "native_id": native}
 
 
 def _flags(values, direct=False):
@@ -49,11 +51,12 @@ def _flags(values, direct=False):
 
 
 def _aws_page(clients, scope, kind, token):
-    if kind in ("vpc", "subnet", "route_table"):
+    if kind in EC2_PREFIX:
         kwargs = {"MaxResults": 100, "Filters": [{"Name": "owner-id", "Values": [scope["account_id"]]}]}
         if token:
             kwargs["NextToken"] = token
         method, field = {"vpc": ("describe_vpcs", "Vpcs"), "subnet": ("describe_subnets", "Subnets"),
+                         "security_group": ("describe_security_groups", "SecurityGroups"),
                          "route_table": ("describe_route_tables", "RouteTables")}[kind]
         result = object_value(getattr(clients["ec2"], method)(**kwargs))
         return result.get(field), result.get("NextToken")
@@ -80,6 +83,16 @@ def _direct_item(clients, scope, kind, item):
                 "invalid_subnet_status")
         data = {"state": item["State"], "vpc_id": parent["native_id"],
                 "map_public_ip_on_launch": item["MapPublicIpOnLaunch"]}
+    elif kind == "security_group":
+        require(item.get("OwnerId") == scope["account_id"], "security_group_owner_mismatch")
+        key = _identity(scope, kind, item.get("GroupId"))
+        data = {"vpc_id": _identity(scope, "vpc", item.get("VpcId"))["native_id"]}
+        for direction, field in (("ingress", "IpPermissions"), ("egress", "IpPermissionsEgress")):
+            permissions = item.get(field)
+            require(isinstance(permissions, list) and all(
+                isinstance(entry, dict) and isinstance(entry.get("IpProtocol"), str)
+                and entry["IpProtocol"] for entry in permissions), "invalid_security_group_permissions")
+            data[direction + "_permission_count"] = len(permissions)
     elif kind == "route_table":
         require(item.get("OwnerId") == scope["account_id"], "route_table_owner_mismatch")
         key = _identity(scope, kind, item.get("RouteTableId"))
@@ -100,7 +113,7 @@ def _direct_item(clients, scope, kind, item):
 
 
 def direct_snapshot(clients, scope, kind):
-    service = "ec2" if kind in ("vpc", "subnet", "route_table") else "s3"
+    service = "ec2" if kind in EC2_PREFIX else "s3"
 
     def verify():
         identity = clients["sts"].get_caller_identity()
@@ -165,15 +178,17 @@ def _controller(item, scope, kind, key):
         record.update(vpc_id=parent, map_public_ip_on_launch=desired)
         if native and metadata.get("arn") and owner and region:
             require(metadata["arn"] == f"arn:aws:ec2:{region}:{owner}:subnet/{native}", "ack_subnet_arn_mismatch")
-    elif kind == "route_table":
-        native = status.get("routeTableID")
-        require(status.get("ownerID") in (None, scope["account_id"]), "ack_route_table_owner_mismatch")
+    elif kind in ("route_table", "security_group"):
+        resource, id_field = ("route-table", "routeTableID") if kind == "route_table" else ("security-group", "id")
+        native = status.get(id_field)
+        require(status.get("ownerID") in (None, scope["account_id"]), f"ack_{kind}_owner_mismatch")
         parent = spec.get("vpcID")
         if parent is not None:
             _identity(scope, "vpc", parent)
         record["vpc_id"] = parent
         if native and metadata.get("arn") and owner and region:
-            require(metadata["arn"] == f"arn:aws:ec2:{region}:{owner}:route-table/{native}", "ack_route_table_arn_mismatch")
+            require(metadata["arn"] == f"arn:aws:ec2:{region}:{owner}:{resource}/{native}",
+                    f"ack_{kind}_arn_mismatch")
     else:
         native = spec.get("name")
         record["flags"] = _flags(spec.get("publicAccessBlock", {}))
@@ -211,7 +226,7 @@ def compare_signals(controllers, cloud):
                     unresolved.append(field)
                 elif cr[field] != observation[field]:
                     differences.append(field)
-        elif cr["resource_kind"] == "route_table":
+        elif cr["resource_kind"] in ("route_table", "security_group"):
             if cr["vpc_id"] is None:
                 unresolved.append("vpc_id")
             elif cr["vpc_id"] != observation["vpc_id"]:
@@ -244,7 +259,7 @@ def _bundle(scope, profile, streams, kinds, at):
         source = "aws-direct-" + kind
         require(any(s["source_id"] == source and s["source_kind"] == "cloud_control_plane"
                     for s in profile["sources"]), "aws_source_not_bound")
-        sl = {"namespace": namespace, "kind": "network_resource" if kind in ("vpc", "subnet", "route_table") else "storage"}
+        sl = {"namespace": namespace, "kind": "network_resource" if kind in EC2_PREFIX else "storage"}
         rows = streams.get(stream, {})
         batch = digest([scope, stream, at, rows])
         observations = []

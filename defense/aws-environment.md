@@ -42,3 +42,9 @@ Select `--kind subnet` explicitly; defaults remain unchanged. Grant EC2 Describe
 ## Route table inventory (experimental)
 
 Opt in with `--kind route_table`. Requires EC2 DescribeRouteTables and/or namespaced list on routetables.ec2.services.k8s.aws. Records exact route table and parent VPC identities and compares explicitly declared VPC association. Does not evaluate routes, implicit subnet associations, reachability or control effectiveness. Live SDK and ACK compatibility remain unverified.
+
+## Security group discovery (experimental)
+
+Opt in with `--kind security_group`. Direct collection needs `ec2:DescribeSecurityGroups` and uses the existing account and region checks. ACK collection needs permission to list namespaced `securitygroups.ec2.services.k8s.aws` (v1alpha1). Compare only the explicit desired VPC ID against the observed parent for an exact group identity. An unresolved VPC reference remains unknown.
+
+Direct observations count ingress and egress permission entries without storing rule bodies. Counts can stay unchanged when peers or ports change. They establish neither rule equivalence nor reachability. Missing permission lists yield unknown coverage.
