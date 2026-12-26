@@ -1,0 +1,36 @@
+# AWS environment signals from ACK and AWS APIs
+
+Wardlattice can poll AWS Controllers for Kubernetes (ACK), AWS APIs, or both in one run. This experimental connector covers VPCs and general-purpose S3 buckets. Use the [EC2 instance collector](live-inventory.md) for EC2 compute inventory. Plan and deployment changes are described in [Argo CD and Terraform](deployment-changes.md).
+
+## Scope and credentials
+
+Use one protected ledger per tenant, environment, AWS account, commercial region, Kubernetes cluster UID and namespace. Start from [config.json](aws_examples/config.json). The environment is an operator assertion. The cluster marker is the kube-system namespace UID. Reserve a distinct scope with stable placeholder cluster and namespace IDs for AWS-only collection. Use an externally scheduled observer on trusted hosts. Retain collection reports to detect stale or failed cycles. Configure source credentials outside the repository.
+
+- ACK requires a reviewed Kubernetes Python client and a verified context. Allow get on the kube-system namespace marker and namespaced list on vpcs.ec2.services.k8s.aws and/or buckets.s3.services.k8s.aws. Grant only the selected resource types. The observer never creates or reconciles a custom resource. Set WARDLATTICE_FINGERPRINT_KEY to a stable random secret of at least 32 bytes for keyed spec fingerprints.
+- Direct reads require an operator-reviewed boto3/botocore version supporting regional paginated S3 ListBuckets. Use workload credentials or a trusted profile. The calls are STS GetCallerIdentity, EC2 DescribeVpcs, S3 ListBuckets and S3 GetPublicAccessBlock. Scope access to the selected services, account and in-scope buckets. IAM actions for S3 are s3:ListAllMyBuckets and s3:GetBucketPublicAccessBlock. Use trusted SDK endpoints and verified TLS. A limited role can produce incomplete observations.
+- Both collector modes require a config and a local database on a protected host. The optional [discovery profile](aws_examples/profile.json) binds direct resources to cloud-control-plane source IDs and namespaces. Replace the synthetic tenant, account and region in both files. A complete coverage claim covers the configured list operation only.
+
+## Run
+
+```sh
+# Compare both authorities. Remove --aws for ACK alone or --kube-context for AWS alone.
+python scripts/aws_environment.py --config config.json --database env.db --aws --kube-context production
+
+# Limit to one resource kind and emit a validated inventory bundle with the report.
+python scripts/aws_environment.py --config config.json --database env.db --aws --kind vpc --discovery-profile profile.json
+
+# Read up to 100 durable review records after the last checkpoint.
+python scripts/aws_environment.py --config config.json --database env.db --after 0
+```
+
+The optional bundle field can be passed to the existing discovery pipeline with the same profile. Only direct list results become graph observations. AWS native identifiers use the account and region namespace and the network_resource or storage asset kind. No public exposure or asset criticality is inferred. ACK custom resources retain their Kubernetes UIDs, controller conditions, desired spec fingerprints, selected settings and scoped AWS identity where available.
+
+## Interpret results
+
+Each complete list advances only its own baseline. A failed list preserves prior observations. A partial S3 control read leaves the bucket visible with an explicit unavailable status. Nonzero collector exit requires operator attention. Distinct resource versions, missing pages, duplicate identities, identity changes and mismatched owners or regions invalidate affected lists. Unavailable stream reports are deliberately sanitized. A first successful listing queues new observations. Identical subsequent observations produce no new reviews. A missing resource requires investigation. It never establishes retirement.
+
+In a dual-source poll, comparisons use exact account, region and native identity from the same collection attempt. VPC checks compare tenancy and controller-reported state. S3 compares the four explicitly requested bucket public access block flags to the direct bucket configuration. Missing identity, unspecified flags, absent configuration, unsynced or failed controllers and unobserved direct resources remain unresolved. Account-level restrictions, policies and effective public access are outside this comparison. A discrepancy may reflect normal controller convergence. Neither source is an atomic snapshot of the other.
+
+Persist the next_after offset after processing. The feed stores scoped identifiers and control settings. It omits arbitrary annotations, tags, error messages and raw specs. Use a separate protected audit sink for operational evidence. Validate SDK compatibility, IAM, Kubernetes RBAC and throughput in a controlled pilot. The tests use injected synthetic clients.
+
+[ACK VPC](https://aws-controllers-k8s.github.io/community/reference/ec2/v1alpha1/vpc/) · [ACK Bucket](https://aws-controllers-k8s.github.io/community/reference/s3/v1alpha1/bucket/) · [EC2 DescribeVpcs](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeVpcs.html) · [ListBuckets](https://docs.aws.amazon.com/AmazonS3/latest/API/API_ListBuckets.html) · [GetPublicAccessBlock](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetPublicAccessBlock.html)

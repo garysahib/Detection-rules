@@ -1,0 +1,254 @@
+"""Compare namespaced ACK controller observations with scoped EC2 and S3 reads."""
+import re
+
+from defense.change_monitor import ChangeFeed, MAX_ITEMS
+from defense.collection_runtime import utc_now
+from defense.deployment_changes import checked_scope, custom_snapshot, object_value, fingerprint
+from defense.discovery import require, asset_id, reconcile
+from defense.engine import ContractError, digest
+from defense.inventory_adapters import identifier
+
+ACK = {"vpc": ("ec2.services.k8s.aws", "v1alpha1", "vpcs", "VPC"),
+       "bucket": ("s3.services.k8s.aws", "v1alpha1", "buckets", "Bucket")}
+PAB = {"blockPublicACLs": "BlockPublicAcls", "ignorePublicACLs": "IgnorePublicAcls",
+       "blockPublicPolicy": "BlockPublicPolicy", "restrictPublicBuckets": "RestrictPublicBuckets"}
+CONDITIONS = {"ACK.ResourceSynced", "ACK.Terminal", "ACK.Recoverable", "ACK.Adopted", "Ready"}
+TOPICS = ["environment_context", "control_evidence", "telemetry_coverage", "risk_assessment"]
+
+
+def aws_scope(config):
+    scope = checked_scope(config, "aws_environment", "account_id region cluster_uid namespace")
+    require(re.fullmatch("[0-9]{12}", scope["account_id"]) and
+            re.fullmatch("[a-z]{2}-[a-z]+-[0-9]+", scope["region"])
+            and not scope["region"].startswith("cn-"), "unsupported_aws_scope")
+    return scope
+
+
+def aws_clients(scope, profile=None):
+    import boto3
+    from botocore.config import Config
+    session = boto3.Session(profile_name=profile, region_name=scope["region"])
+    settings = Config(connect_timeout=5, read_timeout=20, retries={"mode": "standard", "max_attempts": 2})
+    return {service: session.client(service, config=settings) for service in ("sts", "ec2", "s3")}
+
+
+def _identity(scope, kind, native):
+    pattern = r"vpc-(?:[0-9a-f]{8}|[0-9a-f]{17})" if kind == "vpc" else r"[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]"
+    require(isinstance(native, str) and re.fullmatch(pattern, native), "invalid_aws_resource_id")
+    return {"tenant_id": scope["tenant_id"], "namespace": "aws." + scope["account_id"] + "." + scope["region"],
+            "kind": "network_resource" if kind == "vpc" else "storage", "native_id": native}
+
+
+def _flags(values, direct=False):
+    object_value(values)
+    fields = {name: values.get(name if direct else cr) for cr, name in PAB.items()}
+    require(all(type(v) is bool or (v is None and not direct) for v in fields.values()), "invalid_public_access_block")
+    return fields
+
+
+def _aws_page(clients, scope, kind, token):
+    if kind == "vpc":
+        kwargs = {"MaxResults": 100, "Filters": [{"Name": "owner-id", "Values": [scope["account_id"]]}]}
+        if token:
+            kwargs["NextToken"] = token
+        result = object_value(clients["ec2"].describe_vpcs(**kwargs))
+        return result.get("Vpcs"), result.get("NextToken")
+    kwargs = {"BucketRegion": scope["region"], "MaxBuckets": 100}
+    if token:
+        kwargs["ContinuationToken"] = token
+    result = object_value(clients["s3"].list_buckets(**kwargs))
+    return result.get("Buckets"), result.get("ContinuationToken")
+
+
+def _direct_item(clients, scope, kind, item):
+    object_value(item)
+    if kind == "vpc":
+        require(item.get("OwnerId") == scope["account_id"], "vpc_owner_mismatch")
+        key = _identity(scope, kind, item.get("VpcId"))
+        require(item.get("State") in ("pending", "available") and type(item.get("IsDefault")) is bool
+                and item.get("InstanceTenancy") in ("default", "dedicated", "host"), "invalid_vpc_status")
+        data = {"state": item["State"], "is_default": item["IsDefault"], "tenancy": item["InstanceTenancy"]}
+    else:
+        require(item.get("BucketRegion") == scope["region"], "bucket_region_mismatch")
+        key = _identity(scope, kind, item.get("Name"))
+        try:
+            config = clients["s3"].get_public_access_block(Bucket=key["native_id"], ExpectedBucketOwner=scope["account_id"])
+        except Exception as exc:
+            error = getattr(exc, "response", {})
+            missing = error.get("Error", {}).get("Code") == "NoSuchPublicAccessBlockConfiguration"
+            data = {"block_status": "configuration_absent" if missing else "unavailable", "flags": None}
+        else:
+            data = {"block_status": "observed", "flags": _flags(config["PublicAccessBlockConfiguration"], True)}
+    return {"asset": key, "resource_kind": kind, "environment": scope["environment"], **data}
+
+
+def direct_snapshot(clients, scope, kind):
+    service = "ec2" if kind == "vpc" else "s3"
+
+    def verify():
+        identity = clients["sts"].get_caller_identity()
+        require(identity.get("Account") == scope["account_id"] and
+                clients[service].meta.region_name == scope["region"], "aws_authority_mismatch")
+
+    verify()
+    items, seen, token = {}, set(), None
+    for _ in range(64):
+        rows, token = _aws_page(clients, scope, kind, token)
+        require(isinstance(rows, list) and len(rows) <= 100 and len(rows) + len(items) <= MAX_ITEMS,
+                "invalid_aws_inventory_page")
+        for row in rows:
+            record = _direct_item(clients, scope, kind, row)
+            aid = asset_id(record["asset"])
+            require(aid not in items, "duplicate_aws_resource")
+            items[aid] = record
+        if token is None:
+            verify()
+            return items
+        require(isinstance(token, str) and 0 < len(token) <= 16384 and token not in seen, "aws_cursor_cycle")
+        seen.add(token)
+    raise ContractError("aws_environment_page_limit")
+
+
+def _controller(item, scope, kind, key):
+    status = object_value(item.get("status", {}))
+    metadata = object_value(status.get("ackResourceMetadata", {}))
+    spec = object_value(item.get("spec"))
+    owner, region = metadata.get("ownerAccountID"), metadata.get("region")
+    require(owner in (None, scope["account_id"]) and region in (None, scope["region"])
+            and metadata.get("partition") in (None, "aws"), "ack_authority_mismatch")
+    conditions = status.get("conditions", [])
+    require(isinstance(conditions, list) and len(conditions) <= 128, "invalid_ack_conditions")
+    states = {}
+    for condition in conditions:
+        name = object_value(condition).get("type")
+        if name in CONDITIONS:
+            require(name not in states and condition.get("status") in ("True", "False", "Unknown"),
+                    "invalid_ack_condition")
+            states[name] = condition["status"]
+    record = {"resource_kind": kind, "controller_name": identifier(item["metadata"].get("name"), "native_id"),
+              "conditions": states, "spec_fingerprint": fingerprint(key, spec), "asset": None,
+              "deletion_requested": bool(item["metadata"].get("deletionTimestamp"))}
+    if kind == "vpc":
+        native = status.get("vpcID")
+        require(status.get("ownerID") in (None, scope["account_id"]), "ack_vpc_owner_mismatch")
+        require(spec.get("instanceTenancy") in (None, "default", "dedicated", "host"), "invalid_ack_tenancy")
+        require(status.get("state") in (None, "available", "pending"), "invalid_ack_state")
+        record.update(tenancy=spec.get("instanceTenancy"), reported_state=status.get("state"))
+        if native and metadata.get("arn"):
+            require(metadata["arn"] == f'arn:aws:ec2:{region}:{owner}:vpc/{native}' or not (region and owner),
+                    "ack_vpc_arn_mismatch")
+    else:
+        native = spec.get("name")
+        record["flags"] = _flags(spec.get("publicAccessBlock", {}))
+        arn = metadata.get("arn")
+        if arn and native:
+            require(arn == "arn:aws:s3:::" + native, "ack_bucket_arn_mismatch")
+        if not arn:
+            native = None
+    if owner and region and native:
+        record["asset"] = _identity(scope, kind, native)
+    return record
+
+
+def compare_signals(controllers, cloud):
+    """Compare only co-observed exact resource keys, retaining uncertainty."""
+    results = {}
+    for uid, cr in controllers.items():
+        aid = asset_id(cr["asset"]) if cr["asset"] else None
+        observation = cloud.get(aid) if aid else None
+        differences = []
+        unresolved = []
+        if not aid:
+            unresolved.append("controller_identity_incomplete")
+        elif observation is None:
+            unresolved.append("direct_resource_not_observed")
+        elif cr["resource_kind"] == "vpc":
+            for field, actual in (("tenancy", "tenancy"), ("reported_state", "state")):
+                if cr[field] is None:
+                    unresolved.append(field)
+                elif cr[field] != observation[actual]:
+                    differences.append(field)
+        elif observation["flags"] is None:
+            unresolved.append(observation["block_status"])
+        else:
+            for field, desired in cr["flags"].items():
+                if desired is None:
+                    unresolved.append(field)
+                elif desired != observation["flags"][field]:
+                    differences.append(field)
+        if cr["conditions"].get("ACK.ResourceSynced") != "True":
+            unresolved.append("controller_sync_unconfirmed")
+        if any(cr["conditions"].get(f) == "True" for f in ("ACK.Terminal", "ACK.Recoverable")):
+            unresolved.append("controller_error_reported")
+        results[uid] = {"asset_id": aid, "differing_fields": sorted(differences),
+                        "unknown_or_review": sorted(unresolved), "control_effectiveness_verified": False}
+    return results
+
+
+def _bundle(scope, profile, streams, kinds, at):
+    """Project direct observations into the existing discovery graph contract."""
+    tenant = scope["tenant_id"]
+    namespace = "aws." + scope["account_id"] + "." + scope["region"]
+    require(profile["tenant_id"] == tenant, "aws_profile_scope_mismatch")
+    batches = []
+    for kind in kinds:
+        stream = "aws_" + kind
+        source = "aws-direct-" + kind
+        require(any(s["source_id"] == source and s["source_kind"] == "cloud_control_plane"
+                    for s in profile["sources"]), "aws_source_not_bound")
+        sl = {"namespace": namespace, "kind": "network_resource" if kind == "vpc" else "storage"}
+        rows = streams.get(stream, {})
+        batch = digest([scope, stream, at, rows])
+        observations = []
+        for aid, row in sorted(rows.items()):
+            observations.append({"asset": row["asset"], "observed_at": at,
+                "evidence_id": "obs-" + digest([batch, aid]),
+                "attributes": {"environment": scope["environment"], "lifecycle": "unknown",
+                               "criticality": "unknown", "network_exposure": "unknown"}})
+        batches.append({"batch_id": "batch-" + batch, "tenant_id": tenant, "source_id": source,
+                        "slice": sl, "collected_at": at, "coverage": "complete" if stream in streams else "unknown",
+                        "coverage_evidence_id": "coverage-" + batch, "asset_count": len(rows),
+                        "observations": observations, "relationship_count": 0, "relationships": []})
+    bundle = {"record_type": "discovery_bundle", "contract_version": "1.0",
+              "tenant_id": tenant, "bundle_id": "aws-" + digest(batches), "batches": batches}
+    reconcile(bundle, profile, at)
+    return bundle
+
+
+def observe(config, path, key, kube=None, aws=None, kinds=("vpc", "bucket"), clock=utc_now, profile=None):
+    scope = aws_scope(config)
+    require(kube is not None or aws is not None, "enable_observer")
+    require(kinds and len(set(kinds)) == len(kinds) and set(kinds) <= set(ACK), "unsupported_aws_kind")
+    if profile is not None:
+        require(aws is not None, "aws_profile_requires_direct")
+        _bundle(scope, profile, {}, kinds, clock())
+    if kube is not None:
+        fingerprint(key, None)
+    at = clock()
+    streams, reports = {}, {}
+    for kind in kinds:
+        controller, direct = "ack_" + kind, "aws_" + kind
+        if kube is not None:
+            try:
+                streams[controller] = custom_snapshot(kube, scope, ACK[kind],
+                    lambda item: _controller(item, scope, kind, key))
+            except Exception:
+                reports[controller] = {"status": "unavailable", "changes": 0}
+        if aws is not None:
+            try:
+                streams[direct] = direct_snapshot(aws, scope, kind)
+            except Exception:
+                reports[direct] = {"status": "unavailable", "changes": 0}
+        if controller in streams and direct in streams:
+            streams["comparison_" + kind] = compare_signals(streams[controller], streams[direct])
+        elif kube is not None and aws is not None:
+            reports["comparison_" + kind] = {"status": "unavailable", "changes": 0}
+    extra = {"bundle": _bundle(scope, profile, streams, kinds, at)} if profile is not None else {}
+    with ChangeFeed(path, scope) as feed, feed.transaction():
+        for name, rows in streams.items():
+            changes = feed.snapshot(name, at, rows, TOPICS)
+            denied = sum(r.get("block_status") == "unavailable" for r in rows.values())
+            reports[name] = {"observed": len(rows), "changes": changes, "unavailable_controls": denied,
+                             "status": "partial" if denied else "collected"}
+    return {**extra, "streams": reports, "observed_at": at, "live_authorization": False,
+            "enterprise_visibility": "not_established"}
