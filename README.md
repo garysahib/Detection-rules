@@ -29,49 +29,9 @@ AI may assist reasoning and propose actions; it must never control the enforceme
 
 The following diagram describes the **target architecture**, including implemented reference components and planned production integrations. It is not a claim of live deployment or complete end-to-end automation.
 
-```mermaid
-flowchart TD
-    subgraph Sources["Enterprise environment"]
-        GH["GitHub"]
-        AR["Argo CD"]
-        TF["Terraform"]
-        K8["Kubernetes"]
-        AWS["AWS APIs / ACK"]
-        TEL["Security telemetry"]
-    end
-    GH --> DISC
-    AR --> DISC
-    TF --> DISC
-    K8 --> DISC
-    AWS --> DISC
-    DISC["Continuous discovery and change intelligence"] --> GRAPH["Temporal enterprise security knowledge graph<br/>Assets, identities, dependencies, context and trust boundaries"]
-    GRAPH --> TM["Living threat model<br/>STRIDE hypotheses, exposures and risk reassessment"]
-    TM --> CTRL["Control assurance"]
-    TM --> VIS["Telemetry assurance"]
-    TM --> DET["Detection intelligence"]
-    TM --> BEH["Behavioral analytics"]
-    TEL --> VIS
-    TEL --> DET
-    TEL --> BEH
-    CTRL --> RISK
-    VIS --> RISK
-    DET --> RISK
-    BEH --> RISK
-    RISK["Risk-driven defense proposals"] --> GATE["Independent security enforcement<br/>Policy, scoped authorization, approvals and stop controls"]
-    GATE --> RESP["Governed response orchestration"]
-    RESP --> VERIFY["Independent outcome verification and audit"]
-    VERIFY --> LEARN["Reviewed feedback and continuous learning"]
-    LEARN -. "Reviewed improvements" .-> TM
-    LEARN -. "Approved detection changes" .-> DET
-    classDef core fill:#183653,color:#ffffff,stroke:#183653
-    classDef discovery fill:#e4eefc,color:#183653,stroke:#7798bd
-    classDef assurance fill:#e1f1ec,color:#174b3c,stroke:#6a9f8c
-    classDef governance fill:#f6ead6,color:#573d18,stroke:#b99a62
-    class TM core
-    class DISC,GRAPH discovery
-    class CTRL,VIS,DET,BEH assurance
-    class RISK,GATE,RESP,VERIFY,LEARN governance
-```
+![Wardlattice target architecture: continuous discovery, living threat models, assurance, governed response and reviewed learning](docs/architecture/wardlattice-architecture.svg)
+
+[Editable Mermaid source](docs/architecture/wardlattice-architecture.mmd)
 
 Every observed enterprise change should trigger a review of its security implications. Missing or conflicting evidence remains explicit; the reasoning layer cannot authorize its own actions. Feedback is review-gated, not automatic policy or baseline promotion.
 

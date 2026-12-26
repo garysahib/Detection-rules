@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1180" width="1000" height="1180" role="img" aria-labelledby="title desc"><title id="title">Wardlattice target architecture</title><desc id="desc">Enterprise discovery feeds a knowledge graph and living threat model, assurance and detection, independent enforcement, governed response, verification and reviewed learning.</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#64748b"/></marker></defs><rect x="1" y="1" width="998" height="1178" rx="12" fill="#ffffff" stroke="#cbd5e1"/>
+<text x="500" y="40" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" font-weight="600" fill="#183653">WARDLATTICE</text>
+<text x="500" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="400" fill="#475569">Open Autonomous Defense Platform | Target architecture</text>
+<text x="500" y="104" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="600" fill="#183653">ENTERPRISE ENVIRONMENT</text>
+<rect x="28" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="103" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">GitHub</text>
+<rect x="186" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="261" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">Argo CD</text>
+<rect x="344" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="419" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">Terraform</text>
+<rect x="502" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="577" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">Kubernetes</text>
+<rect x="660" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="735" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">AWS / ACK</text>
+<rect x="818" y="118" width="150" height="42" rx="12" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="893" y="144" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#183653">Security telemetry</text>
+<path d="M500 160 L500 184" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="188" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="213" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Continuous discovery &amp; change intelligence</text>
+<text x="500" y="236" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Applications • Assets • Infrastructure • Changes</text>
+<path d="M500 253 L500 278" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="282" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="307" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Temporal enterprise security knowledge graph</text>
+<text x="500" y="330" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Identities • Relationships • Dependencies • Context • Trust boundaries</text>
+<path d="M500 347 L500 372" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="376" width="760" height="76" rx="12" fill="#183653" stroke="#cbd5e1"/>
+<text x="500" y="401" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#ffffff">Living threat model</text>
+<text x="500" y="424" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#ffffff">STRIDE hypotheses • Exposures • Risk reassessment</text>
+<path d="M500 452 V470 H143 V489" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="28" y="493" width="230" height="62" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="143" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Control assurance</text>
+<path d="M143 555 V575 H500 V596" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M500 452 V470 H381 V489" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="266" y="493" width="230" height="62" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="381" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Telemetry assurance</text>
+<path d="M381 555 V575 H500 V596" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M500 452 V470 H619 V489" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="504" y="493" width="230" height="62" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="619" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Detection intelligence</text>
+<path d="M619 555 V575 H500 V596" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<path d="M500 452 V470 H857 V489" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="742" y="493" width="230" height="62" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="857" y="530" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Behavioral analytics</text>
+<path d="M857 555 V575 H500 V596" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="120" y="600" width="760" height="65" rx="12" fill="#f6ead6" stroke="#cbd5e1"/>
+<text x="500" y="625" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#573d18">Risk-driven defense proposals</text>
+<text x="500" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#573d18">Prioritize • Recommend • Assess action impact</text>
+<path d="M500 665 L500 690" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="694" width="760" height="72" rx="12" fill="#f6ead6" stroke="#cbd5e1"/>
+<text x="500" y="719" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#573d18">Independent security enforcement</text>
+<text x="500" y="742" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#573d18">Policy • Scoped authorization • Human approval • Emergency stop</text>
+<path d="M500 766 L500 791" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="795" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="820" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Governed response orchestration</text>
+<text x="500" y="843" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Containment • Visibility repair • Remediation • Recovery</text>
+<path d="M500 860 L500 885" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="889" width="760" height="65" rx="12" fill="#e4eefc" stroke="#cbd5e1"/>
+<text x="500" y="914" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#183653">Independent outcome verification &amp; audit</text>
+<text x="500" y="937" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#183653">Readback • Evidence • Compensating withdrawal</text>
+<path d="M500 954 L500 979" stroke="#64748b" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+<rect x="120" y="983" width="760" height="65" rx="12" fill="#e1f1ec" stroke="#cbd5e1"/>
+<text x="500" y="1008" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="600" fill="#174b3c">Reviewed feedback &amp; continuous learning</text>
+<text x="500" y="1031" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="400" fill="#174b3c">Adjudication • Held-out replay • Governed improvement</text>
+<path d="M880 1015 H966 V414 H880" fill="none" stroke="#16816b" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#arrow)"/>
+<text transform="rotate(-90 950 760)" x="950" y="760" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="600" fill="#16816b">Reviewed feedback</text>
+<text x="500" y="1100" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="600" fill="#183653">Independent enforcement: reasoning cannot authorize its own actions.</text>
+<text x="500" y="1130" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Implemented reference components and planned production integrations.</text>
+<text x="500" y="1154" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" font-weight="400" fill="#475569">Not a claim of live deployment or complete end-to-end automation.</text></svg>
