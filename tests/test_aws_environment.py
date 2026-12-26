@@ -202,3 +202,26 @@ class EnvironmentTests(unittest.TestCase):
         result = self.poll(aws, kinds=("route_table",), at=T2, profile=PROFILE)
         self.assertEqual(result["streams"]["aws_route_table"]["status"], "unavailable")
         self.assertEqual(result["bundle"]["batches"][0]["coverage"], "unknown")
+
+    def test_security_group_counts_and_parent(self):
+        aws = AWS()
+        row = {"GroupId": "sg-aaaaaaaa", "VpcId": VPC["VpcId"], "OwnerId": OWNER,
+               "IpPermissions": [{"IpProtocol": "tcp", "IpRanges": [{"Description": "private-detail"}]}],
+               "IpPermissionsEgress": []}
+        aws.describe_security_groups = lambda **kwargs: {"SecurityGroups": [row]}
+        item = cr("security_group")
+        item["status"]["id"] = row["GroupId"]
+        item["spec"] = {"vpcID": "vpc-bbbbbbbb"}
+        item["status"]["ackResourceMetadata"]["arn"] = f"arn:aws:ec2:{REGION}:{OWNER}:security-group/sg-aaaaaaaa"
+        self.poll(aws, Kube([page(item)]), ("security_group",), profile=PROFILE)
+        current = self.read("aws_security_group")[0]["current"]
+        self.assertEqual(current["ingress_permission_count"], 1)
+        self.assertEqual(current["egress_permission_count"], 0)
+        self.assertNotIn("private-detail", json.dumps(current))
+        self.assertEqual(self.read("comparison_security_group")[0]["current"]["differing_fields"], ["vpc_id"])
+
+        for at, change in ((T2, {"IpPermissions": None}), (T3, {"OwnerId": "111111111111"})):
+            aws.describe_security_groups = lambda **kwargs: {"SecurityGroups": [{**row, **change}]}
+            result = self.poll(aws, kinds=("security_group",), at=at, profile=PROFILE)
+            self.assertEqual(result["streams"]["aws_security_group"]["status"], "unavailable")
+            self.assertEqual(result["bundle"]["batches"][0]["coverage"], "unknown")
