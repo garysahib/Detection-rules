@@ -2,9 +2,11 @@
 
 **Open Autonomous Defense Platform**
 
-*Discover continuously. Understand threats. Defend intelligently.*
+*Discover continuously. Understand threats. Detect intelligently. Respond together.*
 
 Wardlattice is an open-source, vendor-neutral, threat-model-centric enterprise defense platform in development. Its vision is to continuously understand what exists in an enterprise, how it changes, what threats matter, whether defenses actually have supporting evidence, and how to respond safely and learn from outcomes.
+
+The expanded vision includes **agentic managed detection and response (MDR)**: human SOC analysts, specialized AI agents and external MDR providers collaborating in a shared incident and evidence workspace. Wardlattice is intended for enterprise SOCs and MSSPs; these MDR capabilities are planned, not an operating managed service.
 
 ## Why Wardlattice exists
 
@@ -14,7 +16,7 @@ Wardlattice aims to connect these capabilities into one evidence-driven defense 
 
 ## Vision
 
-**Discover → Contextualize → Threat model → Assure → Detect → Assess → Respond → Verify → Learn**
+**Discover → Contextualize → Threat model → Assure → Detect → Investigate → Assess → Respond → Verify → Learn**
 
 - Continuously discover applications and assets from independent sources and reconcile changes into a temporal enterprise knowledge graph.
 - Understand identity, ownership, dependencies, data sensitivity, exposure and trust boundaries with explicit provenance and uncertainty.
@@ -22,6 +24,10 @@ Wardlattice aims to connect these capabilities into one evidence-driven defense 
 - Prioritize zero-day and known vulnerability exposures, behavioral anomalies and visibility gaps in environmental context.
 - Enable proportionate, independently authorized defense actions with verification, emergency stop and reviewed feedback.
 - Remain vendor-neutral through portable Sigma detections, OCSF normalization, extensible adapters and model-agnostic reasoning.
+
+- Support portable behavioral analytics across endpoint, identity, network, cloud, application, database and AI telemetry.
+- Enable human analysts, specialized triage, investigation, hunting, response and recovery agents, and delegated MDR providers to collaborate with human takeover and explicit escalation.
+- Support tenant-scoped case ownership, evidence timelines, configurable autonomy, independently enforced permissions and audited response.
 
 AI may assist reasoning and propose actions; it must never control the enforcement boundary that governs its own permissions.
 
@@ -34,6 +40,10 @@ The following diagram describes the **target architecture**, including implement
 [Editable Mermaid source](docs/architecture/wardlattice-architecture.mmd)
 
 Every observed enterprise change should trigger a review of its security implications. Missing or conflicting evidence remains explicit; the reasoning layer cannot authorize its own actions. Feedback is review-gated, not automatic policy or baseline promotion.
+
+## Agentic MDR (target architecture)
+
+Shared incident cases connect alerts to assets, living threat hypotheses, evidence, investigation tasks, human decisions and response outcomes. Enterprises may bring their own agents, models, SIEMs and MDR providers through planned portable APIs and adapters. Autonomy ranges from observation and recommendation to independently approved execution and bounded pre-authorized actions. Human takeover, tenant isolation, least privilege, independent approval, emergency stop and verification are mandatory design requirements. No agent may grant itself permissions. External MDR access must be scoped, revocable and audited.
 
 ## What is implemented today
 
@@ -65,6 +75,8 @@ The following roadmap is proposed, not delivered:
 4. Connect observed changes to incremental threat-model reassessment.
 5. Strengthen application-level control, telemetry and detection gap intelligence.
 6. Integrate these capabilities into a unified continuous security orchestration workflow.
+
+The subsequent behavioral analytics and agentic MDR workstreams are tracked in the [ordered implementation queue](docs/architecture/implementation-queue.md). All 30 milestones are proposed; no engineering PRs are implied by their roadmap IDs.
 
 Production readiness additionally requires real provider and SIEM validation, independent identity and approval service integration, operational isolation, independently controlled audit, and validated production actuators. Missing or stale evidence must never be interpreted as safety.
 
