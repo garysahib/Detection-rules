@@ -1,0 +1,171 @@
+from copy import deepcopy
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace as NS
+import unittest
+
+from defense.aws_environment import ACK, PAB, aws_scope, observe
+from defense.change_monitor import ChangeFeed
+from defense.collection_runtime import read_cycle
+from defense.discovery import reconcile
+from defense.engine import ContractError
+from test_deployment_changes import Kube, page, T1, T2, T3, KEY
+
+D = Path(__file__).resolve().parents[1] / "defense/aws_examples"
+CFG = read_cycle(D / "config.json")
+PROFILE = read_cycle(D / "profile.json")
+OWNER = CFG["account_id"]
+REGION = CFG["region"]
+VPC = {"VpcId": "vpc-aaaaaaaa", "OwnerId": OWNER, "State": "available", "InstanceTenancy": "default",
+       "IsDefault": False, "Tags": [{"Key": "sensitive-label"}]}
+BUCKET = {"Name": "example-orders", "BucketRegion": REGION}
+
+
+def cr(kind):
+    group, version, _, name = ACK[kind]
+    meta = {"ownerAccountID": OWNER, "region": REGION, "partition": "aws"}
+    status = {"ackResourceMetadata": meta,
+              "conditions": [{"type": "ACK.ResourceSynced", "status": "True", "message": "sensitive-debug"}]}
+    if kind == "bucket":
+        meta["arn"] = "arn:aws:s3:::example-orders"
+        spec = {"name": "example-orders", "publicAccessBlock": {field: True for field in PAB}}
+    else:
+        status.update(vpcID=VPC["VpcId"], state="available")
+        spec = {"instanceTenancy": "dedicated", "tags": [{"value": "sensitive-tag"}]}
+    return {"apiVersion": group + "/" + version, "kind": name,
+            "metadata": {"namespace": "ack", "uid": kind+"-uid", "name": "example-"+kind},
+            "spec": spec, "status": status}
+
+
+class AWS:
+    def __init__(self):
+        self.meta = NS(region_name=REGION)
+        self.owner = OWNER
+        self.vpcs = [{"Vpcs": [VPC]}]
+        self.buckets = [{"Buckets": [BUCKET]}]
+        self.flags = {field: True for field in PAB.values()}
+        self.calls = []
+        self.clients = dict(sts=self, ec2=self, s3=self)
+
+    def get_caller_identity(self):
+        return {"Account": self.owner}
+
+    def describe_vpcs(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.vpcs.pop(0)
+
+    def list_buckets(self, **kwargs):
+        self.calls.append(kwargs)
+        return self.buckets.pop(0)
+
+    def get_public_access_block(self, **kwargs):
+        self.calls.append(kwargs)
+        if isinstance(self.flags, Exception):
+            raise self.flags
+        return {"PublicAccessBlockConfiguration": self.flags}
+
+
+class EnvironmentTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.db = Path(tmp.name) / "env.db"
+
+    def poll(self, aws=None, kube=None, kinds=("vpc", "bucket"), at=T1, profile=None):
+        return observe(CFG, self.db, KEY, (kube, kube) if kube else None,
+                       aws.clients if aws else None, kinds, lambda: at, profile)
+
+    def read(self, stream):
+        with ChangeFeed(self.db, aws_scope(CFG)) as feed:
+            return [r["evidence"] for r in feed.read()["records"] if r["evidence"]["source"] == stream]
+
+    def test_two_authorities_and_graph_identity(self):
+        aws = AWS()
+        aws.flags["BlockPublicAcls"] = False
+        kube = Kube([page(cr("vpc")), page(cr("bucket"))])
+        result = self.poll(aws, kube, profile=PROFILE)
+        self.assertTrue(all(s["status"] == "collected" for s in result["streams"].values()))
+        graph = reconcile(result["bundle"], PROFILE, T1)
+        self.assertEqual(len(graph["assets"]), 2)
+        ids = {a["asset_id"] for a in graph["assets"]}
+        for stream, field in (("comparison_vpc", "tenancy"), ("comparison_bucket", "BlockPublicAcls")):
+            current = self.read(stream)[0]["current"]
+            self.assertEqual(current["differing_fields"], [field])
+            self.assertIn(current["asset_id"], ids)
+            self.assertFalse(current["control_effectiveness_verified"])
+        self.assertEqual(aws.calls[-1]["ExpectedBucketOwner"], OWNER)
+        self.assertEqual(aws.calls[1]["BucketRegion"], REGION)
+        self.assertEqual(kube.calls[0]["group"], "ec2.services.k8s.aws")
+        self.assertEqual(kube.calls[1]["plural"], "buckets")
+        self.assertNotIn(b"sensitive-", self.db.read_bytes())
+        self.assertTrue(all(a["attributes"]["network_exposure"]["status"] == "unknown" for a in graph["assets"]))
+
+    def test_aws_only_pagination(self):
+        aws = AWS()
+        aws.vpcs = [{"Vpcs": [], "NextToken": "cursor-vpc"}, {"Vpcs": [VPC]}]
+        aws.buckets = [{"Buckets": [], "ContinuationToken": "cursor-bucket"}, {"Buckets": [BUCKET]}]
+        r = self.poll(aws)
+        self.assertEqual(set(r["streams"]), {"aws_vpc", "aws_bucket"})
+        self.assertEqual(aws.calls[1]["NextToken"], "cursor-vpc")
+        self.assertEqual(aws.calls[3]["ContinuationToken"], "cursor-bucket")
+        self.assertNotIn(b"cursor-", self.db.read_bytes())
+
+    def test_ack_only_and_pending_controller(self):
+        item = cr("vpc")
+        item["status"] = {}
+        r = self.poll(kube=Kube([page(item)]), kinds=("vpc",))
+        self.assertEqual(r["streams"]["ack_vpc"]["changes"], 1)
+        self.assertIsNone(self.read("ack_vpc")[0]["current"]["asset"])
+        item["status"] = cr("vpc")["status"]
+        item["status"]["conditions"].append({"type": "ACK.Terminal", "status": "True"})
+        self.poll(AWS(), Kube([page(item)]), ("vpc",), T2)
+        self.assertIn("controller_error_reported", self.read("comparison_vpc")[0]["current"]["unknown_or_review"])
+
+    def test_no_silent_reset_on_account_pagination_or_region_failure(self):
+        self.poll(AWS())
+        for mutate in (lambda a: setattr(a, "owner", "111111111111"),
+                       lambda a: setattr(a.meta, "region_name", "us-east-1"),
+                       lambda a: setattr(a, "vpcs", [{"Vpcs": [dict(VPC, OwnerId="111111111111")]}]),
+                       lambda a: setattr(a, "vpcs", [{"Vpcs": [], "NextToken": "a"}]*2)):
+            aws = AWS()
+            mutate(aws)
+            r = self.poll(aws, kinds=("vpc",), at=T2, profile=PROFILE)
+            self.assertEqual(r["streams"]["aws_vpc"]["status"], "unavailable")
+            self.assertEqual(r["bundle"]["batches"][0]["coverage"], "unknown")
+        self.assertEqual(len(self.read("aws_vpc")), 1)
+        r = self.poll(AWS(), at=T3)
+        self.assertEqual(r["streams"]["aws_vpc"]["changes"], 0)
+
+    def test_unavailable_control_is_unknown_and_can_recover(self):
+        aws = AWS()
+        aws.flags = PermissionError("sensitive-error")
+        k = Kube([page(cr("bucket"))])
+        r = self.poll(aws, k, ("bucket",))
+        self.assertEqual(r["streams"]["aws_bucket"]["status"], "partial")
+        result = self.read("comparison_bucket")[0]["current"]
+        self.assertEqual(result["differing_fields"], [])
+        self.assertIn("unavailable", result["unknown_or_review"])
+        self.poll(AWS(), Kube([page(cr("bucket"))]), ("bucket",), T2)
+        self.assertEqual(self.read("comparison_bucket")[-1]["current"]["unknown_or_review"], [])
+        self.assertNotIn(b"sensitive-error", self.db.read_bytes())
+
+    def test_ack_owner_mismatch_preserves_other_source(self):
+        item = cr("bucket")
+        item["status"]["ackResourceMetadata"]["ownerAccountID"] = "111111111111"
+        r = self.poll(AWS(), Kube([page(item)]), ("bucket",))
+        self.assertEqual(r["streams"]["ack_bucket"]["status"], "unavailable")
+        self.assertEqual(r["streams"]["aws_bucket"]["status"], "collected")
+        self.assertEqual(self.read("comparison_bucket"), [])
+
+    def test_wrong_arn_missing_direct_and_tenant(self):
+        item = cr("bucket")
+        item["status"]["ackResourceMetadata"]["arn"] = "arn:aws:s3:::another"
+        r = self.poll(kube=Kube([page(item)]), kinds=("bucket",))
+        self.assertEqual(r["streams"]["ack_bucket"]["status"], "unavailable")
+        aws = AWS()
+        aws.buckets = [{"Buckets": []}]
+        self.poll(aws, Kube([page(cr("bucket"))]), ("bucket",), T2)
+        self.assertIn("direct_resource_not_observed", self.read("comparison_bucket")[0]["current"]["unknown_or_review"])
+        with self.assertRaises(ContractError):
+            self.poll(AWS(), profile=dict(PROFILE, tenant_id="other"))

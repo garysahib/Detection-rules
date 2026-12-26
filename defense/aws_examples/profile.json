@@ -1,0 +1,37 @@
+{
+  "record_type": "discovery_profile",
+  "contract_version": "1.0",
+  "tenant_id": "lab",
+  "profile_id": "aws-direct",
+  "profile_version": "1",
+  "sources": [
+    {
+      "source_id": "aws-direct-vpc",
+      "source_kind": "cloud_control_plane",
+      "independence_group": "aws-control-plane",
+      "max_age_seconds": 900,
+      "expected_slices": [
+        {
+          "namespace": "aws.000000000000.us-west-2",
+          "kind": "network_resource"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    },
+    {
+      "source_id": "aws-direct-bucket",
+      "source_kind": "cloud_control_plane",
+      "independence_group": "aws-control-plane",
+      "max_age_seconds": 900,
+      "expected_slices": [
+        {
+          "namespace": "aws.000000000000.us-west-2",
+          "kind": "storage"
+        }
+      ],
+      "relationship_kinds": [],
+      "relationship_targets": []
+    }
+  ]
+}

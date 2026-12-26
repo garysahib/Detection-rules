@@ -1,0 +1,8 @@
+{
+  "tenant_id": "lab",
+  "environment": "nonproduction",
+  "account_id": "000000000000",
+  "region": "us-west-2",
+  "cluster_uid": "cluster-1",
+  "namespace": "ack"
+}
