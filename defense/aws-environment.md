@@ -38,3 +38,7 @@ Persist the next_after offset after processing. The feed stores scoped identifie
 ## Subnet discovery (experimental)
 
 Select `--kind subnet` explicitly; defaults remain unchanged. Grant EC2 DescribeSubnets and/or namespaced list on subnets.ec2.services.k8s.aws. The existing account/region checks, pagination and change ledger are reused. Subnet observations retain parent VPC ID and public-IP-on-launch setting; these are not proof of internet reachability. The parent ID is recorded in evidence, not yet a graph edge. ACK comparisons use explicit desired settings only; missing values remain unknown. The example profile includes the subnet source. Synthetic tests are provided; live SDK and ACK compatibility are not verified.
+
+## Route table inventory (experimental)
+
+Opt in with `--kind route_table`. Requires EC2 DescribeRouteTables and/or namespaced list on routetables.ec2.services.k8s.aws. Records exact route table and parent VPC identities and compares explicitly declared VPC association. Does not evaluate routes, implicit subnet associations, reachability or control effectiveness. Live SDK and ACK compatibility remain unverified.

@@ -187,3 +187,18 @@ class EnvironmentTests(unittest.TestCase):
         result = self.poll(aws, kinds=("subnet",), at=T2, profile=PROFILE)
         self.assertEqual(result["streams"]["aws_subnet"]["status"], "unavailable")
         self.assertEqual(result["bundle"]["batches"][0]["coverage"], "unknown")
+
+    def test_route_table_scoped_discovery(self):
+        aws = AWS()
+        row = {"RouteTableId": "rtb-aaaaaaaa", "VpcId": VPC["VpcId"], "OwnerId": OWNER}
+        aws.describe_route_tables = lambda **kwargs: {"RouteTables": [row]}
+        item = cr("route_table")
+        item["status"]["routeTableID"] = row["RouteTableId"]
+        item["spec"] = {"vpcID": row["VpcId"]}
+        result = self.poll(aws, Kube([page(item)]), ("route_table",), profile=PROFILE)
+        self.assertEqual(result["streams"]["aws_route_table"]["status"], "collected")
+        self.assertEqual(self.read("comparison_route_table")[0]["current"]["differing_fields"], [])
+        row["OwnerId"] = "111111111111"
+        result = self.poll(aws, kinds=("route_table",), at=T2, profile=PROFILE)
+        self.assertEqual(result["streams"]["aws_route_table"]["status"], "unavailable")
+        self.assertEqual(result["bundle"]["batches"][0]["coverage"], "unknown")
