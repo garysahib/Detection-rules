@@ -2,13 +2,66 @@
 
 **Open Autonomous Defense Platform**
 
-*Defense that learns. Protection that acts.*
+*Discover continuously. Understand threats. Defend intelligently.*
 
-Wardlattice is an open-source, vendor-neutral project building toward governed, risk-driven autonomous enterprise defense. Its detection-engineering foundation makes detections reusable across telemetry sources and SIEM platforms. The long-term goal is to continuously discover enterprise assets, establish the reliability of their security telemetry, and turn trustworthy security evidence into adaptive detection, proportionate response, and verified recovery without giving AI agents unrestricted control.
+Wardlattice is an open-source, vendor-neutral, threat-model-centric enterprise defense platform in development. Its vision is to continuously understand what exists in an enterprise, how it changes, what threats matter, whether defenses actually have supporting evidence, and how to respond safely and learn from outcomes.
 
-**Current status:** detection-engineering foundation, offline behavioral reference engines, an experimental [governed defense simulation](defense/README.md), [enterprise context and vulnerability-aware triage](defense/enterprise-risk.md), [offline vulnerability intelligence correlation](defense/vulnerability-intelligence.md), an experimental [asset discovery and inventory graph](defense/asset-discovery.md), and an executable [governed response laboratory](defense/lab-response.md). Live discovery collectors, telemetry assurance, continuous learning, real autonomous remediation, independently authenticated approval services, and production response execution are planned, not implemented. See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+## Why Wardlattice exists
 
-Formerly known as Detection-rules; the existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
+Enterprises continually introduce applications, infrastructure, identities, dependencies and AI workloads. Security teams often discover them late, lack reliable environmental context, maintain static threat models, and cannot establish whether the right controls and detections cover each asset. Fragmented inventory, telemetry and security products make it difficult to connect a change to its security consequences.
+
+Wardlattice aims to connect these capabilities into one evidence-driven defense loop rather than replace existing SIEM, EDR, cloud or deployment platforms.
+
+## Vision
+
+**Discover → Contextualize → Threat model → Assure → Detect → Assess → Respond → Verify → Learn**
+
+- Continuously discover applications and assets from independent sources and reconcile changes into a temporal enterprise knowledge graph.
+- Understand identity, ownership, dependencies, data sensitivity, exposure and trust boundaries with explicit provenance and uncertainty.
+- Maintain living threat hypotheses and map each to expected controls, telemetry and detection coverage.
+- Prioritize zero-day and known vulnerability exposures, behavioral anomalies and visibility gaps in environmental context.
+- Enable proportionate, independently authorized defense actions with verification, emergency stop and reviewed feedback.
+- Remain vendor-neutral through portable Sigma detections, OCSF normalization, extensible adapters and model-agnostic reasoning.
+
+AI may assist reasoning and propose actions; it must never control the enforcement boundary that governs its own permissions.
+
+## What is implemented today
+
+The repository contains executable reference implementations and experimental components, not a production-validated autonomous defense service.
+
+| Capability | Implemented scope |
+| --- | --- |
+| Detection engineering | Sigma catalog, OCSF-oriented adapters, Elastic and Splunk backend references, synthetic replay and conformance checks |
+| Behavioral analytics | Linux command frequency, Windows process lineage, identity sequences, cloud API and AI-agent behavior references |
+| Continuous discovery | Scoped EC2, Kubernetes and GitHub metadata collectors; bounded local collection runtime |
+| Change intelligence | Signed GitHub webhook intake and reconciliation, Argo CD deployment changes, Terraform plan and drift intake |
+| AWS environment signals | Independently selectable ACK and direct AWS collectors for VPCs and general-purpose S3 buckets, with scoped comparison |
+| Enterprise knowledge graph | Temporal asset sightings, directed relationships, environmental context and trust-boundary claims |
+| Living threat models | Deterministic STRIDE-style hypotheses, scoped control and telemetry requirements, explicit detection mappings |
+| Security assurance | Asset-specific telemetry profiles, receipt-based assurance, catalog coverage and vulnerability exposure correlation |
+| Continuous risk review | Evidence-based temporal comparisons and bounded reported flow/dependency review paths |
+| Governed response | Signed approval gateway, local execution and repair intents, independent local outcome verification and compensating withdrawal |
+| Governed learning | Offline baseline evaluation, drift review, adjudicated feedback and manual replay nominations |
+
+The latest AWS environment change ([PR #53](https://github.com/garysahib/wardlattice/pull/53)) reports 489 passing local tests using synthetic provider clients. This is historical test evidence, not a fresh test run or proof of live integration, production coverage or remediation efficacy.
+
+## Next implementation milestones
+
+The following roadmap is proposed, not delivered:
+
+1. Expand AWS resource discovery beyond the initial VPC and S3 scope.
+2. Correlate source repositories, deployment declarations and runtime assets into application identities.
+3. Expand enterprise context enrichment and cross-source reconciliation.
+4. Connect observed changes to incremental threat-model reassessment.
+5. Strengthen application-level control, telemetry and detection gap intelligence.
+6. Integrate these capabilities into a unified continuous security orchestration workflow.
+
+Production readiness additionally requires real provider and SIEM validation, independent identity and approval service integration, operational isolation, independently controlled audit, and validated production actuators. Missing or stale evidence must never be interpreted as safety.
+
+See the [autonomous defense vision and roadmap](docs/architecture/autonomous-defense-roadmap.md).
+
+Formerly known as Detection-rules; existing detection IDs, paths, schemas, evidence contracts, and Apache 2.0 license are retained.
+
 
 [Adopt this project](docs/adoption/README.md) · [Entra ID audit mapping](docs/adoption/entra-id-identity-audit-mapping.md) · [CloudTrail event fidelity](docs/adoption/aws-cloudtrail-event-fidelity.md) · [Add a source](docs/adoption/add-a-source.md) · [Add a backend](docs/adoption/add-a-backend.md) · [Architecture](docs/architecture/README.md) · [Interoperability](docs/architecture/interoperability.md) · [Backend conformance](docs/architecture/backend-conformance.md) · [Adopter SIEM testing](docs/architecture/adopter-siem-conformance.md) · [Detection catalog](catalog/README.md) · [Cross-domain detection starter pack](docs/detection-packs/cross-domain-starter-pack.md) · [Detection quality coverage phase 1](docs/detection-packs/detection-quality-coverage-phase1.md) · [Identity, cloud, and endpoint coverage phase 2](docs/detection-packs/identity-cloud-endpoint-phase2.md) · [Real telemetry fidelity](docs/detection-packs/real-telemetry-fidelity-phase1.md) · [Quality and evidence standard](docs/detection-quality-standard.md) · [Detection testing](docs/detection-testing.md) · [Contributing](CONTRIBUTING.md) · [License](LICENSE)
 
