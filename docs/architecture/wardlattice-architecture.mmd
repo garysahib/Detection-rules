@@ -14,6 +14,13 @@ flowchart TD
     AWS --> DISC
     DISC["Continuous discovery and change intelligence"] --> GRAPH["Temporal enterprise security knowledge graph<br/>Assets, identities, dependencies, context and trust boundaries"]
     GRAPH --> TM["Living threat model<br/>STRIDE hypotheses, exposures and risk reassessment"]
+    INTEL["Vulnerability and exploitability evidence"] --> GRAPH
+    TM --> RED["Red-team validation proposals (planned)"]
+    RED --> GATE
+    GATE --> LAB["Authorized isolated simulation (planned)"]
+    LAB --> PURPLE["Purple-team evidence correlation (planned)"]
+    PURPLE --> VERIFY
+    PURPLE -. "Detection evidence" .-> DET
     TM --> CTRL["Control assurance"]
     TM --> VIS["Telemetry assurance"]
     TM --> DET["Detection intelligence"]
