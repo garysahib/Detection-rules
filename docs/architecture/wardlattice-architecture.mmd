@@ -25,7 +25,11 @@ flowchart TD
     VIS --> RISK
     DET --> RISK
     BEH --> RISK
-    RISK["Risk-driven defense proposals"] --> GATE["Independent security enforcement<br/>Policy, scoped authorization, approvals and stop controls"]
+    RISK["Risk-driven defense proposals"] --> MDR["Agentic MDR (planned)<br/>Shared incident and evidence workspace"]
+    AGENTS["Specialized security agents"] --> MDR
+    HUMANS["Human SOC analysts and incident commanders"] --> MDR
+    PROVIDERS["External MDR providers"] --> MDR
+    MDR --> GATE["Independent security enforcement<br/>Policy, scoped authorization, approvals and stop controls"]
     GATE --> RESP["Governed response orchestration"]
     RESP --> VERIFY["Independent outcome verification and audit"]
     VERIFY --> LEARN["Reviewed feedback and continuous learning"]
